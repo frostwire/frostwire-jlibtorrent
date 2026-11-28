@@ -1246,4 +1246,322 @@ public final class SettingsPack {
         sp.set_int(settings_pack.int_types.natpmp_lease_duration.swigValue(), value);
         return this;
     }
+
+    // ------------------------------------------------------------------
+    // I2P
+    // ------------------------------------------------------------------
+
+    /**
+     * @return the hostname of the I2P SAM bridge, empty when I2P is disabled
+     * @see #i2pHostname(String)
+     */
+    public String i2pHostname() {
+        return sp.get_str(settings_pack.string_types.i2p_hostname.swigValue());
+    }
+
+    /**
+     * Sets the hostname of the I2P SAM bridge to use for I2P torrents and peers. An empty
+     * string (the default) disables I2P: that is how to turn I2P off in a running session.
+     * <pre>{@code
+     * session.applySettings(new SettingsPack().i2pHostname("")); // disable I2P
+     * }</pre>
+     *
+     * @param value the SAM bridge host, or "" to disable I2P
+     * @return this SettingsPack for fluent chaining
+     * @see #i2p(String, int)
+     */
+    public SettingsPack i2pHostname(String value) {
+        sp.set_str(settings_pack.string_types.i2p_hostname.swigValue(), value);
+        return this;
+    }
+
+    /**
+     * @return the port of the I2P SAM bridge
+     * @see #i2pPort(int)
+     */
+    public int i2pPort() {
+        return sp.get_int(settings_pack.int_types.i2p_port.swigValue());
+    }
+
+    /**
+     * Sets the port of the I2P SAM bridge, 7656 on a default I2P router.
+     *
+     * @param value the SAM port
+     * @return this SettingsPack for fluent chaining
+     */
+    public SettingsPack i2pPort(int value) {
+        sp.set_int(settings_pack.int_types.i2p_port.swigValue(), value);
+        return this;
+    }
+
+    /**
+     * Enables I2P by setting the SAM bridge address.
+     * <pre>{@code
+     * SettingsPack sp = new SettingsPack()
+     *     .i2p("127.0.0.1", 7656)
+     *     .allowI2pMixed(false)
+     *     .i2pInboundQuantity(3).i2pOutboundQuantity(3)
+     *     .i2pInboundLength(3).i2pOutboundLength(3);
+     * session.applySettings(sp);
+     * }</pre>
+     * To disable I2P use {@code i2pHostname("")}.
+     *
+     * @param host the SAM bridge host
+     * @param port the SAM bridge port
+     * @return this SettingsPack for fluent chaining
+     */
+    public SettingsPack i2p(String host, int port) {
+        return i2pHostname(host).i2pPort(port);
+    }
+
+    /**
+     * @return true if I2P peers can be mixed with clearnet peers in the same torrent
+     */
+    public boolean allowI2pMixed() {
+        return sp.get_bool(settings_pack.bool_types.allow_i2p_mixed.swigValue());
+    }
+
+    /**
+     * Sets whether I2P torrents can also connect to peers on the clearnet. Defaults to false.
+     *
+     * @param value true to allow mixed mode
+     * @return this SettingsPack for fluent chaining
+     */
+    public SettingsPack allowI2pMixed(boolean value) {
+        sp.set_bool(settings_pack.bool_types.allow_i2p_mixed.swigValue(), value);
+        return this;
+    }
+
+    /**
+     * @return the number of inbound I2P tunnels
+     */
+    public int i2pInboundQuantity() {
+        return sp.get_int(settings_pack.int_types.i2p_inbound_quantity.swigValue());
+    }
+
+    /**
+     * Sets the number of inbound I2P tunnels (default 3).
+     *
+     * @param value the quantity
+     * @return this SettingsPack for fluent chaining
+     */
+    public SettingsPack i2pInboundQuantity(int value) {
+        sp.set_int(settings_pack.int_types.i2p_inbound_quantity.swigValue(), value);
+        return this;
+    }
+
+    /**
+     * @return the number of outbound I2P tunnels
+     */
+    public int i2pOutboundQuantity() {
+        return sp.get_int(settings_pack.int_types.i2p_outbound_quantity.swigValue());
+    }
+
+    /**
+     * Sets the number of outbound I2P tunnels (default 3).
+     *
+     * @param value the quantity
+     * @return this SettingsPack for fluent chaining
+     */
+    public SettingsPack i2pOutboundQuantity(int value) {
+        sp.set_int(settings_pack.int_types.i2p_outbound_quantity.swigValue(), value);
+        return this;
+    }
+
+    /**
+     * @return the number of hops of inbound I2P tunnels
+     */
+    public int i2pInboundLength() {
+        return sp.get_int(settings_pack.int_types.i2p_inbound_length.swigValue());
+    }
+
+    /**
+     * Sets the number of hops of inbound I2P tunnels (default 3). Fewer hops are faster and
+     * less anonymous.
+     *
+     * @param value the length
+     * @return this SettingsPack for fluent chaining
+     */
+    public SettingsPack i2pInboundLength(int value) {
+        sp.set_int(settings_pack.int_types.i2p_inbound_length.swigValue(), value);
+        return this;
+    }
+
+    /**
+     * @return the number of hops of outbound I2P tunnels
+     */
+    public int i2pOutboundLength() {
+        return sp.get_int(settings_pack.int_types.i2p_outbound_length.swigValue());
+    }
+
+    /**
+     * Sets the number of hops of outbound I2P tunnels (default 3).
+     *
+     * @param value the length
+     * @return this SettingsPack for fluent chaining
+     */
+    public SettingsPack i2pOutboundLength(int value) {
+        sp.set_int(settings_pack.int_types.i2p_outbound_length.swigValue(), value);
+        return this;
+    }
+
+    // ------------------------------------------------------------------
+    // Proxy
+    // ------------------------------------------------------------------
+
+    /**
+     * @return the configured proxy type, {@link ProxyType#NONE} by default
+     * @throws IllegalArgumentException if the native value is not a known type
+     */
+    public ProxyType proxyType() {
+        return ProxyType.fromSwig(sp.get_int(settings_pack.int_types.proxy_type.swigValue()));
+    }
+
+    /**
+     * Sets the proxy type only.
+     *
+     * @param value the type, {@link ProxyType#NONE} disables the proxy
+     * @return this SettingsPack for fluent chaining
+     * @see #proxy(ProxyType, String, int)
+     */
+    public SettingsPack proxyType(ProxyType value) {
+        sp.set_int(settings_pack.int_types.proxy_type.swigValue(), value.swig());
+        return this;
+    }
+
+    /**
+     * @return the proxy host
+     */
+    public String proxyHostname() {
+        return sp.get_str(settings_pack.string_types.proxy_hostname.swigValue());
+    }
+
+    /**
+     * @param value the proxy host
+     * @return this SettingsPack for fluent chaining
+     */
+    public SettingsPack proxyHostname(String value) {
+        sp.set_str(settings_pack.string_types.proxy_hostname.swigValue(), value);
+        return this;
+    }
+
+    /**
+     * @return the proxy port
+     */
+    public int proxyPort() {
+        return sp.get_int(settings_pack.int_types.proxy_port.swigValue());
+    }
+
+    /**
+     * @param value the proxy port
+     * @return this SettingsPack for fluent chaining
+     */
+    public SettingsPack proxyPort(int value) {
+        sp.set_int(settings_pack.int_types.proxy_port.swigValue(), value);
+        return this;
+    }
+
+    /**
+     * Sets the proxy type, host and port at once.
+     * <pre>{@code
+     * // SOCKS5 with login
+     * session.applySettings(new SettingsPack()
+     *     .proxy(ProxyType.SOCKS5_PW, "proxy.example.com", 1080)
+     *     .proxyCredentials("user", "secret"));
+     *
+     * // no proxy
+     * session.applySettings(new SettingsPack().proxy(ProxyType.NONE, "", 0));
+     * }</pre>
+     *
+     * @param type the proxy type
+     * @param host the proxy host
+     * @param port the proxy port
+     * @return this SettingsPack for fluent chaining
+     */
+    public SettingsPack proxy(ProxyType type, String host, int port) {
+        return proxyType(type).proxyHostname(host).proxyPort(port);
+    }
+
+    /**
+     * @return the proxy user name
+     */
+    public String proxyUsername() {
+        return sp.get_str(settings_pack.string_types.proxy_username.swigValue());
+    }
+
+    /**
+     * @return the proxy password
+     */
+    public String proxyPassword() {
+        return sp.get_str(settings_pack.string_types.proxy_password.swigValue());
+    }
+
+    /**
+     * Sets the proxy login, used by the {@link ProxyType#SOCKS5_PW} and {@link ProxyType#HTTP_PW}
+     * types (and as user id by {@link ProxyType#SOCKS4}).
+     *
+     * @param user     the user name
+     * @param password the password
+     * @return this SettingsPack for fluent chaining
+     */
+    public SettingsPack proxyCredentials(String user, String password) {
+        sp.set_str(settings_pack.string_types.proxy_username.swigValue(), user);
+        sp.set_str(settings_pack.string_types.proxy_password.swigValue(), password);
+        return this;
+    }
+
+    /**
+     * @return true if host names are resolved by the proxy
+     */
+    public boolean proxyHostnames() {
+        return sp.get_bool(settings_pack.bool_types.proxy_hostnames.swigValue());
+    }
+
+    /**
+     * Sets whether host names are resolved by the proxy (SOCKS5 and HTTP), instead of locally.
+     * Defaults to true.
+     *
+     * @param value true to resolve names through the proxy
+     * @return this SettingsPack for fluent chaining
+     */
+    public SettingsPack proxyHostnames(boolean value) {
+        sp.set_bool(settings_pack.bool_types.proxy_hostnames.swigValue(), value);
+        return this;
+    }
+
+    /**
+     * @return true if peer connections go through the proxy
+     */
+    public boolean proxyPeerConnections() {
+        return sp.get_bool(settings_pack.bool_types.proxy_peer_connections.swigValue());
+    }
+
+    /**
+     * Sets whether peer connections go through the proxy. Defaults to true.
+     *
+     * @param value true to proxy peer connections
+     * @return this SettingsPack for fluent chaining
+     */
+    public SettingsPack proxyPeerConnections(boolean value) {
+        sp.set_bool(settings_pack.bool_types.proxy_peer_connections.swigValue(), value);
+        return this;
+    }
+
+    /**
+     * @return true if tracker connections go through the proxy
+     */
+    public boolean proxyTrackerConnections() {
+        return sp.get_bool(settings_pack.bool_types.proxy_tracker_connections.swigValue());
+    }
+
+    /**
+     * Sets whether tracker connections go through the proxy. Defaults to true.
+     *
+     * @param value true to proxy tracker connections
+     * @return this SettingsPack for fluent chaining
+     */
+    public SettingsPack proxyTrackerConnections(boolean value) {
+        sp.set_bool(settings_pack.bool_types.proxy_tracker_connections.swigValue(), value);
+        return this;
+    }
 }
