@@ -3,25 +3,25 @@
 ## Before (Current State)
 
 ```
-maven/com/frostwire/jlibtorrent/2.0.12.5/
-├── jlibtorrent-2.0.12.5.jar
-├── jlibtorrent-2.0.12.5.jar.sha1
-├── jlibtorrent-2.0.12.5.pom
-└── jlibtorrent-2.0.12.5.pom.sha1
+maven/com/frostwire/jlibtorrent/2.1.3.0/
+├── jlibtorrent-2.1.3.0.jar
+├── jlibtorrent-2.1.3.0.jar.sha1
+├── jlibtorrent-2.1.3.0.pom
+└── jlibtorrent-2.1.3.0.pom.sha1
 ```
 
 ## After (With Sources and Javadoc)
 
 ```
-maven/com/frostwire/jlibtorrent/2.0.12.5/
-├── jlibtorrent-2.0.12.5.jar                  (Java class files)
-├── jlibtorrent-2.0.12.5.jar.sha1
-├── jlibtorrent-2.0.12.5-sources.jar          ✨ NEW - Source code
-├── jlibtorrent-2.0.12.5-sources.jar.sha1     ✨ NEW
-├── jlibtorrent-2.0.12.5-javadoc.jar          ✨ NEW - Javadoc
-├── jlibtorrent-2.0.12.5-javadoc.jar.sha1     ✨ NEW
-├── jlibtorrent-2.0.12.5.pom
-└── jlibtorrent-2.0.12.5.pom.sha1
+maven/com/frostwire/jlibtorrent/2.1.3.0/
+├── jlibtorrent-2.1.3.0.jar                  (Java class files)
+├── jlibtorrent-2.1.3.0.jar.sha1
+├── jlibtorrent-2.1.3.0-sources.jar          ✨ NEW - Source code
+├── jlibtorrent-2.1.3.0-sources.jar.sha1     ✨ NEW
+├── jlibtorrent-2.1.3.0-javadoc.jar          ✨ NEW - Javadoc
+├── jlibtorrent-2.1.3.0-javadoc.jar.sha1     ✨ NEW
+├── jlibtorrent-2.1.3.0.pom
+└── jlibtorrent-2.1.3.0.pom.sha1
 ```
 
 ## Complete Maven Repository Structure
@@ -30,22 +30,22 @@ maven/com/frostwire/jlibtorrent/2.0.12.5/
 dl.frostwire.com/maven/
 └── com/frostwire/
     ├── jlibtorrent/
-    │   ├── 2.0.12.5/
-    │   │   ├── jlibtorrent-2.0.12.5.jar
-    │   │   ├── jlibtorrent-2.0.12.5.jar.sha1
-    │   │   ├── jlibtorrent-2.0.12.5-sources.jar       ✨ NEW
-    │   │   ├── jlibtorrent-2.0.12.5-sources.jar.sha1  ✨ NEW
-    │   │   ├── jlibtorrent-2.0.12.5-javadoc.jar       ✨ NEW
-    │   │   ├── jlibtorrent-2.0.12.5-javadoc.jar.sha1  ✨ NEW
-    │   │   ├── jlibtorrent-2.0.12.5.pom
-    │   │   └── jlibtorrent-2.0.12.5.pom.sha1
+    │   ├── 2.1.3.0/
+    │   │   ├── jlibtorrent-2.1.3.0.jar
+    │   │   ├── jlibtorrent-2.1.3.0.jar.sha1
+    │   │   ├── jlibtorrent-2.1.3.0-sources.jar       ✨ NEW
+    │   │   ├── jlibtorrent-2.1.3.0-sources.jar.sha1  ✨ NEW
+    │   │   ├── jlibtorrent-2.1.3.0-javadoc.jar       ✨ NEW
+    │   │   ├── jlibtorrent-2.1.3.0-javadoc.jar.sha1  ✨ NEW
+    │   │   ├── jlibtorrent-2.1.3.0.pom
+    │   │   └── jlibtorrent-2.1.3.0.pom.sha1
     │   └── maven-metadata.xml
     ├── jlibtorrent-macosx-arm64/
-    │   ├── 2.0.12.5/
-    │   │   ├── jlibtorrent-macosx-arm64-2.0.12.5.jar
-    │   │   ├── jlibtorrent-macosx-arm64-2.0.12.5.jar.sha1
-    │   │   ├── jlibtorrent-macosx-arm64-2.0.12.5.pom
-    │   │   └── jlibtorrent-macosx-arm64-2.0.12.5.pom.sha1
+    │   ├── 2.1.3.0/
+    │   │   ├── jlibtorrent-macosx-arm64-2.1.3.0.jar
+    │   │   ├── jlibtorrent-macosx-arm64-2.1.3.0.jar.sha1
+    │   │   ├── jlibtorrent-macosx-arm64-2.1.3.0.pom
+    │   │   └── jlibtorrent-macosx-arm64-2.1.3.0.pom.sha1
     │   └── maven-metadata.xml
     ├── jlibtorrent-macosx-x86_64/
     │   └── ... (similar structure, no sources/javadoc)
@@ -66,14 +66,14 @@ dl.frostwire.com/maven/
 ## IDE Experience
 
 ### Before
-When users add `com.frostwire:jlibtorrent:2.0.12.5` to their project:
+When users add `com.frostwire:jlibtorrent:2.1.3.0` to their project:
 - Can see class names and method signatures
 - **Cannot** see source code
 - **Cannot** see javadoc comments
 - Must visit GitHub to read source or documentation
 
 ### After
-When users add `com.frostwire:jlibtorrent:2.0.12.5` to their project:
+When users add `com.frostwire:jlibtorrent:2.1.3.0` to their project:
 - Can see class names and method signatures ✅
 - **Can** see full source code in IDE ✅ NEW
 - **Can** see javadoc comments inline ✅ NEW
@@ -110,10 +110,10 @@ AFTER:  Shows full source code with implementation
 
 ```groovy
 dependencies {
-    implementation 'com.frostwire:jlibtorrent:2.0.12.5'
+    implementation 'com.frostwire:jlibtorrent:2.1.3.0'
     // IDE will automatically download and attach:
-    // - jlibtorrent-2.0.12.5-sources.jar (for source code viewing)
-    // - jlibtorrent-2.0.12.5-javadoc.jar (for documentation)
+    // - jlibtorrent-2.1.3.0-sources.jar (for source code viewing)
+    // - jlibtorrent-2.1.3.0-javadoc.jar (for documentation)
 }
 ```
 
@@ -123,10 +123,10 @@ dependencies {
 <dependency>
     <groupId>com.frostwire</groupId>
     <artifactId>jlibtorrent</artifactId>
-    <version>2.0.12.5</version>
+    <version>2.1.3.0</version>
     <!-- IDE will automatically download and attach:
-         - jlibtorrent-2.0.12.5-sources.jar (for source code viewing)
-         - jlibtorrent-2.0.12.5-javadoc.jar (for documentation) -->
+         - jlibtorrent-2.1.3.0-sources.jar (for source code viewing)
+         - jlibtorrent-2.1.3.0-javadoc.jar (for documentation) -->
 </dependency>
 ```
 
@@ -146,11 +146,11 @@ After deploying, users can verify the files are available:
 ```bash
 # Check GitHub Packages
 curl -u username:token \
-  https://maven.pkg.github.com/frostwire/frostwire-jlibtorrent/com/frostwire/jlibtorrent/2.0.12.5/jlibtorrent-2.0.12.5-sources.jar \
+  https://maven.pkg.github.com/frostwire/frostwire-jlibtorrent/com/frostwire/jlibtorrent/2.1.3.0/jlibtorrent-2.1.3.0-sources.jar \
   -o jlibtorrent-sources.jar
 
 # Check Custom Maven Repository
-curl https://dl.frostwire.com/maven/com/frostwire/jlibtorrent/2.0.12.5/jlibtorrent-2.0.12.5-sources.jar \
+curl https://dl.frostwire.com/maven/com/frostwire/jlibtorrent/2.1.3.0/jlibtorrent-2.1.3.0-sources.jar \
   -o jlibtorrent-sources.jar
 
 # Verify it's a valid jar
