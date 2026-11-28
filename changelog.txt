@@ -1,3 +1,15 @@
+2.1.4.0 (unreleased)
+ * high level API, additive only (the swig() accessors and every existing method are unchanged):
+   - IpFilter: wrapper of the native ip_filter with add(from, to, flags) for Address or v4/v6 strings,
+     blocked()/access() lookups, clear(), export() of the merged ranges, BLOCKED/ALLOWED constants and
+     AutoCloseable native lifetime
+   - SessionManager.ipFilter() (snapshot copy, null when not running), ipFilter(IpFilter) (no-op when not
+     running) and listenPort() (0 when not running)
+   - SettingsPack: typed I2P accessors (i2p(host, port), i2pHostname, i2pPort, allowI2pMixed, i2pInbound/
+     OutboundQuantity, i2pInbound/OutboundLength; an empty hostname disables I2P) and proxy accessors
+     (new ProxyType enum, proxy(type, host, port), proxyCredentials, proxyHostnames, proxyPeerConnections,
+     proxyTrackerConnections)
+
 2.1.3.0 (unreleased)
  * libtorrent upgraded to f29e8b533 (RC_2_1 tip after v2.1.3), from 2fdc87690 (RC_2_1, 2.1.2 + fixes). The only
    public API change is the new info_hash_t.contains() (SWIG glue regenerated). Natives of 2.1.2.x are replaced by
