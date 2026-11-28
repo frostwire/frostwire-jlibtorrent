@@ -133,6 +133,8 @@ public class SessionManager {
     private int externalPort;
     private Thread alertsLoop;
     private Throwable lastAlertError;
+    // the ranges of the filter set through ipFilter(IpFilter), null if unknown
+    private volatile List<IpFilter.Range> ipFilterRanges;
 
     /**
      * Creates a new SessionManager instance.
@@ -186,6 +188,8 @@ public class SessionManager {
      * @see SessionManager#start() - Check if the session is running before calling this
      */
     public session swig() {
+        // the caller may change the filter behind our back: the ranges we remember can be stale
+        ipFilterRanges = null;
         return session;
     }
 
@@ -622,6 +626,83 @@ public class SessionManager {
             return;
         }
         applySettings(new SettingsPack().listenInterfaces(value));
+    }
+
+    /**
+     * The port the session listens on, the one libtorrent reports for the first listen socket.
+     * <p>
+     * Returns 0 if the session is not running (see {@link #isRunning()}) or is not listening.
+     * <pre>{@code
+     * SessionManager s = new SessionManager();
+     * s.listenPort();          // 0, not started
+     * s.start();
+     * int port = s.listenPort(); // e.g. 6881
+     * }</pre>
+     *
+     * @return the listen port or 0
+     */
+    public int listenPort() {
+        session s = session;
+        return s != null ? s.listen_port() : 0;
+    }
+
+    /**
+     * Returns a snapshot of the IP filter of the running session, as an independent
+     * {@link IpFilter} that the caller must {@link IpFilter#close() close}. Changing the snapshot
+     * does not change the session until it is passed to {@link #ipFilter(IpFilter)}.
+     * <p>
+     * Returns null if the session is not running. The call asks the session thread, so it can
+     * block while the session is busy: don't call it from a UI thread.
+     * <p>
+     * {@link IpFilter#export()} of the snapshot works when the session filter was set through
+     * {@link #ipFilter(IpFilter)} (or is empty) and {@link #swig()} was not called since: asking
+     * for the native session may change the filter behind our back, so the remembered ranges are
+     * dropped and {@link IpFilter#canExport()} is false until the next {@link #ipFilter(IpFilter)}.
+     * <pre>{@code
+     * try (IpFilter f = s.ipFilter()) {
+     *     f.add("10.0.0.0", "10.255.255.255");
+     *     s.ipFilter(f);
+     * }
+     * }</pre>
+     *
+     * @return a copy of the session filter, or null
+     */
+    public IpFilter ipFilter() {
+        session s = session;
+        if (s == null) {
+            return null;
+        }
+        IpFilter f = new IpFilter(s.get_ip_filter(), true);
+        List<IpFilter.Range> ranges = ipFilterRanges;
+        if (!f.canExport()) {
+            // not empty: only the ranges we set can be known
+            if (ranges != null) {
+                f.adopt(ranges);
+            }
+        }
+        return f;
+    }
+
+    /**
+     * Replaces the IP filter of the running session. The session copies the filter, so the
+     * argument stays owned by the caller and can be closed right after the call.
+     * <p>
+     * Does nothing if the session is not running. To remove the filter pass an empty
+     * {@code IpFilter}.
+     *
+     * @param filter the new filter, can't be null
+     * @throws IllegalArgumentException if the filter is null
+     */
+    public void ipFilter(IpFilter filter) {
+        if (filter == null) {
+            throw new IllegalArgumentException("filter can't be null");
+        }
+        session s = session;
+        if (s == null) {
+            return;
+        }
+        s.set_ip_filter(filter.swig());
+        ipFilterRanges = filter.canExport() ? filter.export() : null;
     }
 
     //--------------------------------------------------
@@ -1359,6 +1440,7 @@ public class SessionManager {
         listenEndpoints.clear();
         externalAddress = null;
         alertsLoop = null;
+        ipFilterRanges = new ArrayList<>();
     }
 
     private void modifyListeners(boolean add, AlertListener listener) {
