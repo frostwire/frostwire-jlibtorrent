@@ -305,6 +305,14 @@ public class SessionManager {
                 sp.setDhtBootstrapNodes(defaultDHTBootstrapNodes());
             }
 
+            // identify as FrostWire (-FW2130-) instead of libtorrent (-LT2130-) unless the
+            // application chose its own peer id fingerprint
+            int fingerprintKey = settings_pack.string_types.peer_fingerprint.swigValue();
+            if (!sp.hasValue(fingerprintKey)
+                    || sp.getString(fingerprintKey).equals(peerFingerprint("LT"))) {
+                sp.setString(fingerprintKey, peerFingerprint("FW"));
+            }
+
             session = new session(params.swig());
             alertsLoop();
 
@@ -321,6 +329,30 @@ public class SessionManager {
         } finally {
             sync.unlock();
         }
+    }
+
+    /**
+     * The peer id fingerprint (for example {@code -FW2130-}) made of a two letter client
+     * {@code prefix} and the libtorrent version libtorrent itself uses for its default
+     * ({@code -LT2130-}), so that "LT" gives libtorrent's own default.
+     * <p>
+     * The tag (last) digit must be between 0 and 19 or libtorrent returns an invalid
+     * character, so it is reduced to a single digit.
+     *
+     * @param prefix the two letter client id
+     * @return the fingerprint, in the {@code -XXNNNN-} form
+     */
+    static String peerFingerprint(String prefix) {
+        String[] parts = LibTorrent.version().split("\\.");
+        int[] v = new int[4];
+        for (int i = 0; i < v.length && i < parts.length; i++) {
+            try {
+                v[i] = Integer.parseInt(parts[i].replaceAll("\\D.*$", ""));
+            } catch (NumberFormatException e) {
+                v[i] = 0;
+            }
+        }
+        return libtorrent.generate_fingerprint(prefix, v[0], v[1], v[2], v[3] % 10);
     }
 
     /**
