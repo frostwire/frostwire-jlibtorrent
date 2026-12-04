@@ -95,11 +95,18 @@ public final class TorrentInfo {
     // field; created on first use for a TorrentInfo made from a bare torrent_info
     private add_torrent_params atp;
 
+    /**
+     * Wraps a native torrent info.
+     *
+     * @param ti the native object: the info dictionary only, see the class documentation
+     */
     public TorrentInfo(torrent_info ti) {
         this.ti = ti;
     }
 
     /**
+     * Wraps the metadata that came with a set of {@link AddTorrentParams}.
+     *
      * @param atp what {@code load_torrent_buffer()} (or {@code load_torrent_file()},
      *            {@code read_resume_data()}) returned: its {@code ti} must be set
      */
@@ -137,11 +144,19 @@ public final class TorrentInfo {
         this(bdecode0(data));
     }
 
+    /**
+     * Loads the metadata of a .torrent file held in a memory-mapped buffer.
+     *
+     * @param buffer the contents of the .torrent file
+     * @throws IllegalArgumentException if the data cannot be loaded as a torrent
+     */
     public TorrentInfo(MappedByteBuffer buffer) {
         this(load0(buffer));
     }
 
     /**
+     * Returns the native object this class wraps.
+     *
      * @return the native object: the info dictionary only, see the class documentation
      */
     public torrent_info swig() {
@@ -414,6 +429,11 @@ public final class TorrentInfo {
         return new Sha1Hash(h);
     }
 
+    /**
+     * Returns the v2 (SHA-256) info-hash of the torrent.
+     *
+     * @return the info-hash, or {@code null} when the torrent has no v2 info-hash
+     */
     public Sha256Hash infoHashV2() {
         info_hash_t infohashes = ti.info_hashes();
 
@@ -430,6 +450,11 @@ public final class TorrentInfo {
         return new Sha256Hash(h);
     }
 
+    /**
+     * Returns the native object holding both info-hashes of the torrent, v1 and v2.
+     *
+     * @return the native info-hashes
+     */
     public info_hash_t infoHashType() {
         return ti.info_hashes();
     }
@@ -666,6 +691,11 @@ public final class TorrentInfo {
         return new Sha1Hash(ti.hash_for_piece(index));
     }
 
+    /**
+     * Returns whether the metadata is loaded in memory.
+     *
+     * @return {@code true} if it is
+     */
     public boolean isLoaded() {
         return ti.is_loaded();
     }
@@ -764,7 +794,6 @@ public final class TorrentInfo {
      * is invalid, null is returned.
      * <p>
      * For more information about magnet links, see magnet-links_.
-     *
      */
     public String makeMagnetUri() {
         if (!ti.is_valid()) {
@@ -829,6 +858,13 @@ public final class TorrentInfo {
         return toEntry().bencode();
     }
 
+    /**
+     * Decodes the bencoded bytes of a .torrent file.
+     *
+     * @param data the contents of the .torrent file
+     * @return the torrent info
+     * @throws IllegalArgumentException if the data cannot be decoded as a torrent
+     */
     public static TorrentInfo bdecode(byte[] data) {
         return new TorrentInfo(bdecode0(data));
     }

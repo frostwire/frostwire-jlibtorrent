@@ -118,6 +118,8 @@ public final class TorrentStatus implements Cloneable {
     }
 
     /**
+     * Returns the native object this snapshot wraps.
+     *
      * @return the native object
      */
     public torrent_status swig() {
@@ -759,36 +761,81 @@ public final class TorrentStatus implements Cloneable {
         return infoHashV1();
     }
 
+    /**
+     * Returns the v1 (SHA-1) info-hash of the torrent.
+     *
+     * @return the info-hash; all zeros for a v2-only torrent
+     */
     public Sha1Hash infoHashV1() {
         info_hash_t infoHashes = ts.getInfo_hashes();
         return new Sha1Hash(infoHashes.getV1());
     }
 
+    /**
+     * Returns the v2 (SHA-256) info-hash of the torrent.
+     *
+     * @return the info-hash; all zeros for a v1-only torrent
+     */
     public Sha256Hash infoHashV2() {
         info_hash_t infoHashes = ts.getInfo_hashes();
         return new Sha256Hash(infoHashes.getV2());
     }
 
+    /**
+     * Returns when the torrent last uploaded payload to any peer.
+     *
+     * @return milliseconds since the epoch of libtorrent's monotonic clock, which is not the Unix epoch:
+     *     use it only for comparisons with values from the same clock
+     */
     public long lastUpload() {
         return ts.get_last_upload();
     }
 
+    /**
+     * Returns when the torrent last downloaded payload from any peer.
+     *
+     * @return milliseconds since the epoch of libtorrent's monotonic clock, which is not the Unix epoch:
+     *     use it only for comparisons with values from the same clock
+     */
     public long lastDownload() {
         return ts.get_last_download();
     }
 
+    /**
+     * Returns for how long the torrent has been active, cumulatively: not paused and added to the session,
+     * whether or not it has found peers.
+     *
+     * @return milliseconds
+     */
     public long activeDuration() {
         return ts.get_active_duration();
     }
 
+    /**
+     * Returns for how long the torrent has been finished, cumulatively: all selected files and pieces were
+     * downloaded and are available to other peers. It is always a part of {@link #activeDuration()}.
+     *
+     * @return milliseconds
+     */
     public long finishedDuration() {
         return ts.get_finished_duration();
     }
 
+    /**
+     * Returns for how long the torrent has been seeding, cumulatively: all of its files and pieces were
+     * downloaded and are available to peers, whether or not any peer asks for them.
+     *
+     * @return milliseconds
+     */
     public long seedingDuration() {
         return ts.get_seeding_duration();
     }
 
+    /**
+     * Returns the torrent's state flags at the time of this snapshot, see {@link TorrentFlags}.
+     *
+     * @return the flags
+     */
     public torrent_flags_t flags() {
         return ts.getFlags();
     }
@@ -849,7 +896,7 @@ public final class TorrentStatus implements Cloneable {
         CHECKING_RESUME_DATA(torrent_status.state_t.checking_resume_data.swigValue()),
 
         /**
-         *
+         * The state reported by libtorrent is not one of the known values.
          */
         UNKNOWN(-1);
 
@@ -860,6 +907,8 @@ public final class TorrentStatus implements Cloneable {
         private final int swigValue;
 
         /**
+         * Returns the value libtorrent uses for this state.
+         *
          * @return the native value
          */
         public int swig() {
@@ -867,8 +916,10 @@ public final class TorrentStatus implements Cloneable {
         }
 
         /**
-         * @param swigValue
-         * @return
+         * Returns the state for a native value.
+         *
+         * @param swigValue the native value
+         * @return the matching state, or {@link #UNKNOWN} when the value is not known
          */
         public static State fromSwig(int swigValue) {
             State[] enumValues = State.class.getEnumConstants();

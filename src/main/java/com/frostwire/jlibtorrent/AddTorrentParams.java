@@ -158,6 +158,8 @@ public final class AddTorrentParams {
     }
 
     /**
+     * Returns the native object these parameters wrap.
+     *
      * @return the native object
      */
     public add_torrent_params swig() {
@@ -275,6 +277,12 @@ public final class AddTorrentParams {
         return l;
     }
 
+    /**
+     * Returns which leaf hashes of the BitTorrent v2 merkle trees are known to be verified, per file. It
+     * is part of the resume data of a v2 torrent.
+     *
+     * @return one list of flags per file, or an empty list when there is no such data
+     */
     public List<List<Boolean>> get_verified_leaf_hashes() {
         bitfield_vector verifiedLeafHashes = p.get_verified_leaf_hashes();
 
@@ -312,13 +320,19 @@ public final class AddTorrentParams {
     }
 
     /**
-     * @return the name
+     * Returns the display name of the torrent. It is used while the torrent has no metadata and is
+     * replaced by the name in the metadata once it arrives.
+     *
+     * @return the name; empty when none is set
      */
     public String name() {
         return p.getName();
     }
 
     /**
+     * Sets the display name of the torrent, used while the torrent has no metadata (for example when
+     * adding a magnet link). It is replaced by the name in the metadata once it arrives.
+     *
      * @param value the name
      */
     public void name(String value) {
@@ -358,16 +372,18 @@ public final class AddTorrentParams {
     }
 
     /**
-     * @return the storage mode
-     * @see StorageMode
+     * Returns how the downloaded files are laid out on disk.
+     *
+     * @return the storage mode, see {@link StorageMode}
      */
     public StorageMode storageMode() {
         return StorageMode.fromSwig(p.getStorage_mode().swigValue());
     }
 
     /**
-     * @param value the storage mode
-     * @see StorageMode
+     * Sets how the downloaded files are laid out on disk. The default is sparse files.
+     *
+     * @param value the storage mode, see {@link StorageMode}
      */
     public void storageMode(StorageMode value) {
         p.setStorage_mode(storage_mode_t.swigToEnum(value.swig()));
@@ -420,56 +436,76 @@ public final class AddTorrentParams {
     }
 
     /**
-     * @return max uploads limit
+     * Returns the maximum number of simultaneous upload slots (unchoked peers) of the torrent, as set in
+     * these parameters.
+     *
+     * @return the maximum; {@code -1} for no limit of its own
      */
     public int maxUploads() {
         return p.getMax_uploads();
     }
 
     /**
-     * @param value max uploads limit
+     * Sets the maximum number of simultaneous upload slots (unchoked peers) of the torrent when it is
+     * added.
+     *
+     * @param value the maximum; {@code -1} for no limit of its own
      */
     public void maxUploads(int value) {
         p.setMax_uploads(value);
     }
 
     /**
-     * @return max connections limit
+     * Returns the maximum number of peer connections of the torrent, as set in these parameters.
+     *
+     * @return the maximum; {@code -1} for no limit of its own
      */
     public int maxConnections() {
         return p.getMax_connections();
     }
 
     /**
-     * @param value max connections limit
+     * Sets the maximum number of peer connections of the torrent when it is added.
+     *
+     * @param value the maximum; {@code -1} for no limit of its own
      */
     public void maxConnections(int value) {
         p.setMax_connections(value);
     }
 
     /**
-     * @return upload limit
+     * Returns the upload rate limit of the torrent, as set in these parameters.
+     *
+     * @return bytes per second; {@code -1} for no limit of its own
      */
     public int uploadLimit() {
         return p.getUpload_limit();
     }
 
     /**
-     * @param value upload limit
+     * Sets the upload rate limit of the torrent when it is added. See {@link
+     * TorrentHandle#setUploadLimit(int)} for how limits combine with the session-wide one.
+     *
+     * @param value bytes per second; {@code -1} for no limit of its own
      */
     public void uploadLimit(int value) {
         p.setUpload_limit(value);
     }
 
     /**
-     * @return download limit
+     * Returns the download rate limit of the torrent, as set in these parameters.
+     *
+     * @return bytes per second; {@code -1} for no limit of its own
      */
     public int downloadLimit() {
         return p.getDownload_limit();
     }
 
     /**
-     * @param value download limit
+     * Sets the download rate limit of the torrent when it is added. See {@link
+     * TorrentHandle#setDownloadLimit(int)} for how limits combine with the session-wide one.
+     *
+     * @param value bytes per second; {@code -1} for no limit of its own
      */
     public void downloadLimit(int value) {
         p.setDownload_limit(value);
@@ -598,7 +634,9 @@ public final class AddTorrentParams {
     }
 
     /**
-     * @return an instance with the default storage
+     * Creates parameters with libtorrent's default storage (files on disk).
+     *
+     * @return a new instance
      */
     public static AddTorrentParams createInstance() {
         return new AddTorrentParams(add_torrent_params.create_instance());
