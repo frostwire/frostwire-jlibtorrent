@@ -225,13 +225,13 @@ tasks.register('cleanNativeAndroidX64Jar', Delete) {
 }
 
 // Configure javadoc to exclude auto-generated SWIG classes
-tasks.withType(Javadoc).configureEach {
+tasks.named('javadoc', Javadoc) {
     exclude '**/swig/**'
     options.addBooleanOption('html5', true)
-    // Disable doclint to ignore common javadoc warnings
-    if (JavaVersion.current().isJava8Compatible()) {
-        options.addStringOption('Xdoclint:none', '-quiet')
-    }
+    options.windowTitle = "jlibtorrent ${project.version} API"
+    options.docTitle = "jlibtorrent ${project.version}"
+    options.addBooleanOption('notimestamp', true)
+    options.addStringOption('Xdoclint:none', '-quiet')
 }
 
 artifacts {
