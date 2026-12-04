@@ -118,11 +118,21 @@ public final class TorrentHandle {
     private long lastStatusRequestTime;
     private TorrentStatus lastStatus;
 
+    /**
+     * Wraps a native torrent handle. A handle does not own the torrent: it refers to it by identity and stops
+     * being valid when the torrent is removed from the session.
+     *
+     * @param th the native object
+     */
     public TorrentHandle(torrent_handle th) {
         this.th = th;
     }
 
     /**
+     * Returns the native object this handle wraps.
+     *
+     * @return the native object
+     *
      * @return the native object
      */
     public torrent_handle swig() {
@@ -499,18 +509,44 @@ public final class TorrentHandle {
         th.resume();
     }
 
+    /**
+     * Returns the torrent's state flags (paused, auto-managed, sequential download, ...), see {@link TorrentFlags}.
+     *
+     * @return the current flags
+     */
     public torrent_flags_t flags() {
         return th.flags();
     }
 
+    /**
+     * Sets the flags selected by {@code mask} to the values they have in {@code flags}, which allows setting and
+     * clearing flags in one call. Flags outside the mask are left unchanged.
+     * <p>
+     * The {@code seed_mode} flag is special: once the torrent has been added it can only be cleared, and it can only
+     * be set through {@link AddTorrentParams} when adding the torrent.
+     *
+     * @param flags the new values of the flags in the mask
+     * @param mask the flags to change, see {@link TorrentFlags}
+     */
     public void setFlags(torrent_flags_t flags, torrent_flags_t mask) {
         th.set_flags(flags, mask);
     }
 
+    /**
+     * Sets the given flags and leaves every other flag unchanged. See {@link #setFlags(torrent_flags_t, torrent_flags_t)}
+     * for the special case of the {@code seed_mode} flag.
+     *
+     * @param flags the flags to set, see {@link TorrentFlags}
+     */
     public void setFlags(torrent_flags_t flags) {
         th.set_flags(flags);
     }
 
+    /**
+     * Clears the given flags and leaves every other flag unchanged.
+     *
+     * @param flags the flags to clear, see {@link TorrentFlags}
+     */
     public void unsetFlags(torrent_flags_t flags) {
         th.unset_flags(flags);
     }
@@ -910,66 +946,50 @@ public final class TorrentHandle {
         return th.is_valid() ? th.make_magnet_uri() : null;
     }
 
-    // ``set_upload_limit`` will limit the upload bandwidth used by this
-    // particular torrent to the limit you set. It is given as the number of
-    // bytes per second the torrent is allowed to upload.
-    // ``set_download_limit`` works the same way but for download bandwidth
-    // instead of upload bandwidth. Note that setting a higher limit on a
-    // torrent then the global limit
-    // (``session_settings::upload_rate_limit``) will not override the global
-    // rate limit. The torrent can never upload more than the global rate
-    // limit.
-    //
-    // ``upload_limit`` and ``download_limit`` will return the current limit
-    // setting, for upload and download, respectively.
+    /**
+     * Returns this torrent's upload rate limit.
+     *
+     * @return the limit in bytes per second, or {@code -1} when the torrent has no limit of its own
+     * @see #setUploadLimit(int)
+     */
     public int getUploadLimit() {
         return th.upload_limit();
     }
 
-    // ``set_upload_limit`` will limit the upload bandwidth used by this
-    // particular torrent to the limit you set. It is given as the number of
-    // bytes per second the torrent is allowed to upload.
-    // ``set_download_limit`` works the same way but for download bandwidth
-    // instead of upload bandwidth. Note that setting a higher limit on a
-    // torrent then the global limit
-    // (``session_settings::upload_rate_limit``) will not override the global
-    // rate limit. The torrent can never upload more than the global rate
-    // limit.
-    //
-    // ``upload_limit`` and ``download_limit`` will return the current limit
-    // setting, for upload and download, respectively.
+    /**
+     * Limits the upload bandwidth used by this torrent.
+     * <p>
+     * A value of zero or less removes the limit. Setting a limit higher than the session-wide upload rate limit
+     * ({@link SettingsPack#uploadRateLimit(int)}) does not override it: a torrent can never upload more than the global
+     * limit. Local peers are not rate limited by default.
+     *
+     * @param limit the limit in bytes per second
+     * @see #getUploadLimit()
+     */
     public void setUploadLimit(int limit) {
         th.set_upload_limit(limit);
     }
 
-    // ``set_upload_limit`` will limit the upload bandwidth used by this
-    // particular torrent to the limit you set. It is given as the number of
-    // bytes per second the torrent is allowed to upload.
-    // ``set_download_limit`` works the same way but for download bandwidth
-    // instead of upload bandwidth. Note that setting a higher limit on a
-    // torrent then the global limit
-    // (``session_settings::upload_rate_limit``) will not override the global
-    // rate limit. The torrent can never upload more than the global rate
-    // limit.
-    //
-    // ``upload_limit`` and ``download_limit`` will return the current limit
-    // setting, for upload and download, respectively.
+    /**
+     * Returns this torrent's download rate limit.
+     *
+     * @return the limit in bytes per second, or {@code -1} when the torrent has no limit of its own
+     * @see #setDownloadLimit(int)
+     */
     public int getDownloadLimit() {
         return th.download_limit();
     }
 
-    // ``set_upload_limit`` will limit the upload bandwidth used by this
-    // particular torrent to the limit you set. It is given as the number of
-    // bytes per second the torrent is allowed to upload.
-    // ``set_download_limit`` works the same way but for download bandwidth
-    // instead of upload bandwidth. Note that setting a higher limit on a
-    // torrent then the global limit
-    // (``session_settings::upload_rate_limit``) will not override the global
-    // rate limit. The torrent can never upload more than the global rate
-    // limit.
-    //
-    // ``upload_limit`` and ``download_limit`` will return the current limit
-    // setting, for upload and download, respectively.
+    /**
+     * Limits the download bandwidth used by this torrent.
+     * <p>
+     * A value of zero or less removes the limit. Setting a limit higher than the session-wide download rate limit
+     * ({@link SettingsPack#downloadRateLimit(int)}) does not override it: a torrent can never download more than the global
+     * limit. Local peers are not rate limited by default.
+     *
+     * @param limit the limit in bytes per second
+     * @see #getDownloadLimit()
+     */
     public void setDownloadLimit(int limit) {
         th.set_download_limit(limit);
     }
@@ -1218,30 +1238,25 @@ public final class TorrentHandle {
         th.add_tracker(tracker.swig());
     }
 
-    // ``add_url_seed()`` adds another url to the torrent's list of url
-    // seeds. If the given url already exists in that list, the call has no
-    // effect. The torrent will connect to the server and try to download
-    // pieces from it, unless it's paused, queued, checking or seeding.
-    // ``remove_url_seed()`` removes the given url if it exists already.
-    // ``url_seeds()`` return a set of the url seeds currently in this
-    // torrent. Note that urls that fails may be removed automatically from
-    // the list.
-    //
-    // See http-seeding_ for more information.
+    /**
+     * Adds a URL to the torrent's list of web seeds (BEP 19). If the URL is already in the list the call has no
+     * effect. The torrent connects to the server and downloads pieces from it unless the torrent is paused, queued,
+     * checking or seeding.
+     *
+     * @param url the URL of the web seed
+     * @see #removeUrlSeed(String)
+     * @see #urlSeeds()
+     */
     public void addUrlSeed(String url) {
         th.add_url_seed(url);
     }
 
-    // ``add_url_seed()`` adds another url to the torrent's list of url
-    // seeds. If the given url already exists in that list, the call has no
-    // effect. The torrent will connect to the server and try to download
-    // pieces from it, unless it's paused, queued, checking or seeding.
-    // ``remove_url_seed()`` removes the given url if it exists already.
-    // ``url_seeds()`` return a set of the url seeds currently in this
-    // torrent. Note that urls that fails may be removed automatically from
-    // the list.
-    //
-    // See http-seeding_ for more information.
+    /**
+     * Removes a URL from the torrent's list of web seeds, if it is in the list.
+     *
+     * @param url the URL of the web seed
+     * @see #addUrlSeed(String)
+     */
     public void removeUrlSeed(String url) {
         th.remove_url_seed(url);
     }
@@ -1440,6 +1455,8 @@ public final class TorrentHandle {
     }
 
     /**
+     * Flag for {@link #setPieceDeadline(int, int, deadline_flags_t)}: ask libtorrent to deliver the piece's data in a
+     * {@code read_piece_alert} once the piece has been downloaded.
      *
      */
     public static final deadline_flags_t ALERT_WHEN_AVAILABLE = torrent_handle.alert_when_available;

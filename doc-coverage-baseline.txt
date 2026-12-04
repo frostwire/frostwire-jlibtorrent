@@ -123,21 +123,6 @@ src/main/java/com/frostwire/jlibtorrent/Operation.java|public static Operation f
 src/main/java/com/frostwire/jlibtorrent/Pair.java|public Pair(T1 first, T2 second) {
 src/main/java/com/frostwire/jlibtorrent/PartialPieceInfo.java|public PartialPieceInfo(partial_piece_info p) {
 src/main/java/com/frostwire/jlibtorrent/PartialPieceInfo.java|public partial_piece_info swig() {
-src/main/java/com/frostwire/jlibtorrent/PeerInfo.java|UNKNOWN(-1);
-src/main/java/com/frostwire/jlibtorrent/PeerInfo.java|protected ConnectionType connectionType;
-src/main/java/com/frostwire/jlibtorrent/PeerInfo.java|protected String client;
-src/main/java/com/frostwire/jlibtorrent/PeerInfo.java|protected String ip;
-src/main/java/com/frostwire/jlibtorrent/PeerInfo.java|protected byte source;
-src/main/java/com/frostwire/jlibtorrent/PeerInfo.java|protected float progress;
-src/main/java/com/frostwire/jlibtorrent/PeerInfo.java|protected int downSpeed;
-src/main/java/com/frostwire/jlibtorrent/PeerInfo.java|protected int flags;
-src/main/java/com/frostwire/jlibtorrent/PeerInfo.java|protected int progressPpm;
-src/main/java/com/frostwire/jlibtorrent/PeerInfo.java|protected int upSpeed;
-src/main/java/com/frostwire/jlibtorrent/PeerInfo.java|protected long totalDownload;
-src/main/java/com/frostwire/jlibtorrent/PeerInfo.java|protected long totalUpload;
-src/main/java/com/frostwire/jlibtorrent/PeerInfo.java|public PeerInfo(peer_info p) {
-src/main/java/com/frostwire/jlibtorrent/PeerInfo.java|public int swig() {
-src/main/java/com/frostwire/jlibtorrent/PeerInfo.java|public static ConnectionType fromSwig(int swigValue) {
 src/main/java/com/frostwire/jlibtorrent/PeerRequest.java|public PeerRequest(peer_request r) {
 src/main/java/com/frostwire/jlibtorrent/PeerRequest.java|public peer_request swig() {
 src/main/java/com/frostwire/jlibtorrent/PieceIndexBitfield.java|public PieceIndexBitfield(bitfield f) {
@@ -166,27 +151,6 @@ src/main/java/com/frostwire/jlibtorrent/PortmapTransport.java|public static Port
 src/main/java/com/frostwire/jlibtorrent/Priority.java|public int swig() {
 src/main/java/com/frostwire/jlibtorrent/Priority.java|public static Priority fromSwig(int swigValue) {
 src/main/java/com/frostwire/jlibtorrent/Priority.java|public static Priority[] array(Priority value, int size) {
-src/main/java/com/frostwire/jlibtorrent/SessionHandle.java|protected final session_handle s;
-src/main/java/com/frostwire/jlibtorrent/SessionHandle.java|public SessionHandle(session_handle s) {
-src/main/java/com/frostwire/jlibtorrent/SessionHandle.java|public SettingsPack settings() {
-src/main/java/com/frostwire/jlibtorrent/SessionHandle.java|public boolean isDhtRunning() {
-src/main/java/com/frostwire/jlibtorrent/SessionHandle.java|public boolean isPaused() {
-src/main/java/com/frostwire/jlibtorrent/SessionHandle.java|public boolean isValid() {
-src/main/java/com/frostwire/jlibtorrent/SessionHandle.java|public int getSslListenPort() {
-src/main/java/com/frostwire/jlibtorrent/SessionHandle.java|public session_handle swig() {
-src/main/java/com/frostwire/jlibtorrent/SessionHandle.java|public static final int DHT_ANNOUNCE_IMPLIED_PORT = 1 << 1;
-src/main/java/com/frostwire/jlibtorrent/SessionHandle.java|public static final int DHT_ANNOUNCE_SEED = 1;
-src/main/java/com/frostwire/jlibtorrent/SessionHandle.java|public static final int DHT_ANNOUNCE_SSL_TORRENT = 1 << 2;
-src/main/java/com/frostwire/jlibtorrent/SessionHandle.java|public static final portmap_protocol TCP = session_handle.tcp;
-src/main/java/com/frostwire/jlibtorrent/SessionHandle.java|public static final portmap_protocol UDP = session_handle.udp;
-src/main/java/com/frostwire/jlibtorrent/SessionHandle.java|public void asyncAddTorrent(AddTorrentParams params) {
-src/main/java/com/frostwire/jlibtorrent/SessionHandle.java|public void deletePortMapping(int handle) {
-src/main/java/com/frostwire/jlibtorrent/SessionHandle.java|public void dhtAnnounce(Sha1Hash infoHash) {
-src/main/java/com/frostwire/jlibtorrent/SessionHandle.java|public void dhtAnnounce(Sha1Hash infoHash, int port, byte flags) {
-src/main/java/com/frostwire/jlibtorrent/SessionHandle.java|public void dhtDirectRequest(UdpEndpoint endp, Entry entry) {
-src/main/java/com/frostwire/jlibtorrent/SessionHandle.java|public void dhtDirectRequest(UdpEndpoint endp, Entry entry, long userdata) {
-src/main/java/com/frostwire/jlibtorrent/SessionHandle.java|public void dhtGetPeers(Sha1Hash infoHash) {
-src/main/java/com/frostwire/jlibtorrent/SessionHandle.java|public void dhtPutItem(byte[] publicKey, byte[] privateKey, Entry entry, byte[] salt) {
 src/main/java/com/frostwire/jlibtorrent/SessionManager.java|protected void onAfterStart() {
 src/main/java/com/frostwire/jlibtorrent/SessionManager.java|protected void onAfterStop() {
 src/main/java/com/frostwire/jlibtorrent/SessionManager.java|protected void onApplySettings(SettingsPack sp) {
@@ -350,19 +314,6 @@ src/main/java/com/frostwire/jlibtorrent/TorrentFlags.java|public static final to
 src/main/java/com/frostwire/jlibtorrent/TorrentFlags.java|public static final torrent_flags_t SUPER_SEEDING = libtorrent.getSuper_seeding();
 src/main/java/com/frostwire/jlibtorrent/TorrentFlags.java|public static final torrent_flags_t UPDATE_SUBSCRIBE = libtorrent.getUpdate_subscribe();
 src/main/java/com/frostwire/jlibtorrent/TorrentFlags.java|public static final torrent_flags_t UPLOAD_MODE = libtorrent.getUpload_mode();
-src/main/java/com/frostwire/jlibtorrent/TorrentHandle.java|public TorrentHandle(torrent_handle th) {
-src/main/java/com/frostwire/jlibtorrent/TorrentHandle.java|public int getDownloadLimit() {
-src/main/java/com/frostwire/jlibtorrent/TorrentHandle.java|public int getUploadLimit() {
-src/main/java/com/frostwire/jlibtorrent/TorrentHandle.java|public static final deadline_flags_t ALERT_WHEN_AVAILABLE = torrent_handle.alert_when_available;
-src/main/java/com/frostwire/jlibtorrent/TorrentHandle.java|public torrent_flags_t flags() {
-src/main/java/com/frostwire/jlibtorrent/TorrentHandle.java|public torrent_handle swig() {
-src/main/java/com/frostwire/jlibtorrent/TorrentHandle.java|public void addUrlSeed(String url) {
-src/main/java/com/frostwire/jlibtorrent/TorrentHandle.java|public void removeUrlSeed(String url) {
-src/main/java/com/frostwire/jlibtorrent/TorrentHandle.java|public void setDownloadLimit(int limit) {
-src/main/java/com/frostwire/jlibtorrent/TorrentHandle.java|public void setFlags(torrent_flags_t flags) {
-src/main/java/com/frostwire/jlibtorrent/TorrentHandle.java|public void setFlags(torrent_flags_t flags, torrent_flags_t mask) {
-src/main/java/com/frostwire/jlibtorrent/TorrentHandle.java|public void setUploadLimit(int limit) {
-src/main/java/com/frostwire/jlibtorrent/TorrentHandle.java|public void unsetFlags(torrent_flags_t flags) {
 src/main/java/com/frostwire/jlibtorrent/TorrentInfo.java|public Sha256Hash infoHashV2() {
 src/main/java/com/frostwire/jlibtorrent/TorrentInfo.java|public TorrentInfo(MappedByteBuffer buffer) {
 src/main/java/com/frostwire/jlibtorrent/TorrentInfo.java|public TorrentInfo(add_torrent_params atp) {
