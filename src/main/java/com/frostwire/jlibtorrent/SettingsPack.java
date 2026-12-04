@@ -17,6 +17,11 @@ public final class SettingsPack {
 
     private final settings_pack sp;
 
+    /**
+     * Wraps a native settings pack.
+     *
+     * @param sp the native object
+     */
     public SettingsPack(settings_pack sp) {
         this.sp = sp;
     }
@@ -34,23 +39,30 @@ public final class SettingsPack {
     }
 
     /**
-     * @return
+     * Returns the native object this pack wraps.
+     *
+     * @return the native object
      */
     public settings_pack swig() {
         return sp;
     }
 
     /**
-     * @param name
-     * @return
+     * Returns a boolean setting by its numeric id.
+     *
+     * @param name the id: the {@code swigValue()} of a {@code settings_pack.bool_types} constant
+     * @return the value of the setting
      */
     public boolean getBoolean(int name) {
         return sp.get_bool(name);
     }
 
     /**
-     * @param name
-     * @param value
+     * Sets a boolean setting by its numeric id.
+     *
+     * @param name the id: the {@code swigValue()} of a {@code settings_pack.bool_types} constant
+     * @param value the new value
+     * @return this pack, for chaining
      */
     public SettingsPack setBoolean(int name, boolean value) {
         sp.set_bool(name, value);
@@ -58,16 +70,21 @@ public final class SettingsPack {
     }
 
     /**
-     * @param name
-     * @return
+     * Returns an integer setting by its numeric id.
+     *
+     * @param name the id: the {@code swigValue()} of a {@code settings_pack.int_types} constant
+     * @return the value of the setting
      */
     public int getInteger(int name) {
         return sp.get_int(name);
     }
 
     /**
-     * @param name
-     * @param value
+     * Sets an integer setting by its numeric id.
+     *
+     * @param name the id: the {@code swigValue()} of a {@code settings_pack.int_types} constant
+     * @param value the new value
+     * @return this pack, for chaining
      */
     public SettingsPack setInteger(int name, int value) {
         sp.set_int(name, value);
@@ -75,27 +92,46 @@ public final class SettingsPack {
     }
 
     /**
-     * @param name
-     * @return
+     * Returns a string setting by its numeric id.
+     *
+     * @param name the id: the {@code swigValue()} of a {@code settings_pack.string_types} constant
+     * @return the value of the setting
      */
     public String getString(int name) {
         return sp.get_str(name);
     }
 
     /**
-     * @param name
-     * @param value
+     * Sets a string setting by its numeric id.
+     *
+     * @param name the id: the {@code swigValue()} of a {@code settings_pack.string_types} constant
+     * @param value the new value
+     * @return this pack, for chaining
      */
     public SettingsPack setString(int name, String value) {
         sp.set_str(name, value);
         return this;
     }
 
+    /**
+     * Returns a string setting by its numeric id as raw bytes, for values that are not text such as the
+     * peer fingerprint.
+     *
+     * @param name the id: the {@code swigValue()} of a {@code settings_pack.string_types} constant
+     * @return the value of the setting
+     */
     public byte[] getBytes(int name) {
         byte_vector v = sp.get_bytes(name);
         return Vectors.byte_vector2bytes(v);
     }
 
+    /**
+     * Sets a string setting by its numeric id from raw bytes, for values that are not text such as the
+     * peer fingerprint.
+     *
+     * @param name the id: the {@code swigValue()} of a {@code settings_pack.string_types} constant
+     * @param value the new value
+     */
     public void setBytes(int name, byte[] value) {
         byte_vector v = Vectors.bytes2byte_vector(value);
         try {
@@ -105,10 +141,18 @@ public final class SettingsPack {
         }
     }
 
+    /**
+     * Removes every setting from this pack, so that it applies none of them.
+     */
     public void clear() {
         sp.clear();
     }
 
+    /**
+     * Removes one setting from this pack, so that it no longer applies it.
+     *
+     * @param name the id of the setting, as for {@link #getInteger(int)}
+     */
     public void clear(int name) {
         sp.clear(name);
     }
@@ -166,7 +210,10 @@ public final class SettingsPack {
     }
 
     /**
-     * @return the session-global upload rate limit in bytes per second. (0 for unlimited)
+     * Returns the session-wide upload rate limit in bytes per second; {@code 0} means unlimited. See
+     * {@link #uploadRateLimit(int)}.
+     *
+     * @return bytes per second
      */
     public int uploadRateLimit() {
         return sp.get_int(settings_pack.int_types.upload_rate_limit.swigValue());
@@ -221,7 +268,18 @@ public final class SettingsPack {
     }
 
     /**
-     * @param value
+     * Sets {@code active_downloads}, the upper limit on the number of downloading auto-managed torrents
+     * the queuing mechanism allows; {@code -1} means unlimited. The target number of active torrents is
+     * {@code min(active_downloads + active_seeds, active_limit)}. Torrents that are not auto-managed do
+     * not count against the limit.
+     * <p>
+     * For example, with 10 seeding and 10 downloading torrents, {@code active_downloads} 4 and {@code
+     * active_seeds} 4 give 4 downloading and 4 seeding torrents, and {@code active_downloads} 2 with
+     * {@code active_seeds} 4 give 2 downloading and 4 seeding.
+     *
+     * @param value the limit
+     * @return this pack, for chaining
+     *
      * @see #activeDownloads()
      */
     public SettingsPack activeDownloads(int value) {
@@ -241,7 +299,13 @@ public final class SettingsPack {
     }
 
     /**
-     * @param value
+     * Sets {@code active_seeds}, the upper limit on the number of seeding auto-managed torrents the
+     * queuing mechanism allows; {@code -1} means unlimited. See {@link #activeDownloads(int)} for how it
+     * combines with the other limits.
+     *
+     * @param value the limit
+     * @return this pack, for chaining
+     *
      * @see #activeSeeds()
      */
     public SettingsPack activeSeeds(int value) {
@@ -261,7 +325,12 @@ public final class SettingsPack {
     }
 
     /**
-     * @param value
+     * Sets {@code active_checking}, the limit on the number of torrents that check their files at the same
+     * time.
+     *
+     * @param value the limit
+     * @return this pack, for chaining
+     *
      * @see #activeChecking()
      */
     public SettingsPack activeChecking(int value) {
@@ -282,7 +351,11 @@ public final class SettingsPack {
     }
 
     /**
-     * @param value
+     * Sets {@code active_dht_limit}, the maximum number of torrents to announce to the DHT.
+     *
+     * @param value the limit
+     * @return this pack, for chaining
+     *
      * @see #activeDhtLimit()
      */
     public SettingsPack activeDhtLimit(int value) {
@@ -290,10 +363,24 @@ public final class SettingsPack {
         return this;
     }
 
+    /**
+     * Returns the number of bytes per second, on average, that the DHT is allowed to send.
+     *
+     * @return bytes per second
+     * @see #dhtUploadRate(int)
+     */
     public int dhtUploadRate() {
         return sp.get_int(settings_pack.int_types.dht_upload_rate_limit.swigValue());
     }
 
+    /**
+     * Sets {@code dht_upload_rate_limit}, the number of bytes per second, on average, that the DHT is
+     * allowed to send. When incoming requests would cause more to be sent in responses, they are dropped
+     * until the quota has been replenished.
+     *
+     * @param value bytes per second
+     * @return this pack, for chaining
+     */
     public SettingsPack dhtUploadRate(int value) {
         sp.set_int(settings_pack.int_types.dht_upload_rate_limit.swigValue(), value);
         return this;
@@ -312,7 +399,11 @@ public final class SettingsPack {
     }
 
     /**
-     * @param value
+     * Sets {@code active_tracker_limit}, the maximum number of torrents to announce to their trackers.
+     *
+     * @param value the limit
+     * @return this pack, for chaining
+     *
      * @see #activeTrackerLimit()
      */
     public SettingsPack activeTrackerLimit(int value) {
@@ -334,7 +425,12 @@ public final class SettingsPack {
     }
 
     /**
-     * @param value
+     * Sets {@code active_lsd_limit}, the maximum number of torrents to announce to the local network with
+     * the local service discovery protocol.
+     *
+     * @param value the limit
+     * @return this pack, for chaining
+     *
      * @see #activeLsdLimit()
      */
     public SettingsPack activeLsdLimit(int value) {
@@ -366,7 +462,9 @@ public final class SettingsPack {
     }
 
     /**
-     * @return global limit on the number of connections opened.
+     * Returns the global limit on the number of connections. See {@link #connectionsLimit(int)}.
+     *
+     * @return the limit
      */
     public int connectionsLimit() {
         return sp.get_int(settings_pack.int_types.connections_limit.swigValue());
@@ -386,7 +484,10 @@ public final class SettingsPack {
     }
 
     /**
-     * @return the maximum number of peers in the list of known peers. (0 for unlimited)
+     * Returns the maximum number of known peers kept in the peer list; {@code 0} means no limit. Known
+     * peers are not necessarily connected.
+     *
+     * @return the limit
      */
     public int maxPeerlistSize() {
         return sp.get_int(settings_pack.int_types.max_peerlist_size.swigValue());
@@ -409,8 +510,11 @@ public final class SettingsPack {
     }
 
     /**
-     * @return the maximum number of bytes a connection may have pending in the disk
-     * write queue before its download rate is being throttled.
+     * Returns the maximum number of bytes to be written to disk that can wait in the disk I/O thread
+     * queue. When the limit is reached, peer connections stop reading from their sockets until the disk
+     * thread catches up; too low a value severely limits the download rate.
+     *
+     * @return bytes
      */
     public int maxQueuedDiskBytes() {
         return sp.get_int(settings_pack.int_types.max_queued_disk_bytes.swigValue());
@@ -436,7 +540,11 @@ public final class SettingsPack {
     }
 
     /**
-     * @return the upper limit of the send buffer low-watermark.
+     * Returns the upper limit of the send buffer watermark: if a peer's send buffer has fewer bytes,
+     * another 16 KiB block is read onto it. Too small a value hurts upload capacity, too large wastes
+     * memory.
+     *
+     * @return bytes
      */
     public int sendBufferWatermark() {
         return sp.get_int(settings_pack.int_types.send_buffer_watermark.swigValue());
@@ -458,7 +566,10 @@ public final class SettingsPack {
     }
 
     /**
-     * @return
+     * Returns the number of milliseconds between internal ticks, the frequency with which bandwidth quota
+     * is distributed to peers.
+     *
+     * @return milliseconds
      */
     public int tickInterval() {
         return sp.get_int(settings_pack.int_types.tick_interval.swigValue());
@@ -479,7 +590,10 @@ public final class SettingsPack {
     }
 
     /**
-     * @return
+     * Returns the number of seconds after which a peer that is uninteresting and uninterested is
+     * disconnected.
+     *
+     * @return the timeout in seconds
      */
     public int inactivityTimeout() {
         return sp.get_int(settings_pack.int_types.inactivity_timeout.swigValue());
@@ -497,7 +611,10 @@ public final class SettingsPack {
     }
 
     /**
-     * @return
+     * Returns whether seeding and finished torrents make outgoing connections. See {@link
+     * #seedingOutgoingConnections(boolean)}.
+     *
+     * @return {@code true} if they do
      */
     public boolean seedingOutgoingConnections() {
         return sp.get_bool(settings_pack.bool_types.seeding_outgoing_connections.swigValue());
@@ -519,7 +636,9 @@ public final class SettingsPack {
     }
 
     /**
-     * @return
+     * Returns whether anonymous mode is on. See {@link #anonymousMode(boolean)}.
+     *
+     * @return {@code true} if anonymous mode is on
      */
     public boolean anonymousMode() {
         return sp.get_bool(settings_pack.bool_types.anonymous_mode.swigValue());
@@ -659,8 +778,10 @@ public final class SettingsPack {
     }
 
     /**
-     * @return the minimum announce interval, in seconds, accepted from a WebTorrent (wss://)
-     * tracker; libtorrent's default is 60
+     * Returns the minimum allowed announce interval, in seconds, of a WebSocket tracker used by WebTorrent
+     * to signal WebRTC connections. It is a sanity check on what a tracker returns.
+     *
+     * @return seconds
      */
     public int minWebsocketAnnounceInterval() {
         return sp.get_int(settings_pack.int_types.min_websocket_announce_interval.swigValue());
@@ -680,8 +801,9 @@ public final class SettingsPack {
     }
 
     /**
-     * @return the WebRTC connection timeout of WebTorrent peers, in seconds; libtorrent's
-     * default is 120
+     * Returns the WebRTC connection timeout used by WebTorrent, in seconds.
+     *
+     * @return seconds
      */
     public int webtorrentConnectionTimeout() {
         return sp.get_int(settings_pack.int_types.webtorrent_connection_timeout.swigValue());
@@ -699,8 +821,11 @@ public final class SettingsPack {
     }
 
     /**
-     * @return the maximum number of WebRTC offers per WebTorrent tracker announce; libtorrent's
-     * default is 10
+     * Returns the maximum number of WebRTC offers generated and advertised per WebTorrent tracker
+     * announce, which also limits the number of concurrent incoming WebRTC negotiations per torrent;
+     * {@code 0} disables WebTorrent offers.
+     *
+     * @return the maximum
      */
     public int maxWebtorrentOffers() {
         return sp.get_int(settings_pack.int_types.max_webtorrent_offers.swigValue());
@@ -721,7 +846,9 @@ public final class SettingsPack {
     }
 
     /**
-     * @return whether the IP filter also applies to DHT nodes (libtorrent 2.1)
+     * Returns whether the IP filter also applies to the DHT. See {@link #applyFilterToDht(boolean)}.
+     *
+     * @return {@code true} if the filter applies to the DHT
      */
     public boolean applyFilterToDht() {
         return sp.get_bool(settings_pack.bool_types.apply_filter_to_dht.swigValue());
@@ -739,15 +866,29 @@ public final class SettingsPack {
     }
 
     /**
-     * @return
+     * Returns the {@code listen_interfaces} setting: the comma-separated list of {@code address:port} or
+     * {@code device:port} pairs libtorrent binds to. See {@link #listenInterfaces(String)}.
+     *
+     * @return the interfaces
      */
     public String listenInterfaces() {
         return sp.get_str(settings_pack.string_types.listen_interfaces.swigValue());
     }
 
     /**
-     * @param value
-     * @return this
+     * Sets {@code listen_interfaces}: a comma-separated list of {@code address:port} or {@code
+     * device:port} pairs to accept connections on, for example {@code 0.0.0.0:6881,[::]:6881}. A suffix
+     * {@code s} on the port makes the socket an SSL one, and {@code l} makes it local-only: it only talks
+     * to peers on the same network and is not announced to trackers. A device name that does not exist
+     * opens no socket.
+     * <p>
+     * When binding fails a {@code listen_failed_alert} is posted, and when it succeeds a {@code
+     * listen_succeeded_alert}. If no listen port is configured, for example with an empty string,
+     * networking is disabled: no DHT starts, no outgoing uTP or tracker connections are made and no
+     * incoming connection is accepted.
+     *
+     * @param value the interfaces
+     * @return this pack, for chaining
      */
     public SettingsPack listenInterfaces(String value) {
         sp.set_str(settings_pack.string_types.listen_interfaces.swigValue(), value);
@@ -755,7 +896,11 @@ public final class SettingsPack {
     }
 
     /**
-     * @return the current value
+     * Returns the number of seconds to wait when sending a stopped message before considering a tracker
+     * timed out; {@code 0} suppresses the connections to trackers with the stopped event.
+     *
+     * @return seconds
+     *
      * @see #stopTrackerTimeout(int)
      */
     public int stopTrackerTimeout() {
@@ -778,7 +923,10 @@ public final class SettingsPack {
     }
 
     /**
-     * @return the current value
+     * Returns the maximum number of alerts queued up internally. See {@link #alertQueueSize(int)}.
+     *
+     * @return the maximum
+     *
      * @see #alertQueueSize(int)
      */
     public int alertQueueSize() {
@@ -810,6 +958,12 @@ public final class SettingsPack {
         return this;
     }
 
+    /**
+     * Returns whether the certificates of HTTPS trackers, HTTPS web seeds and WebTorrent trackers are
+     * validated. See {@link #validateHttpsTrackers(boolean)}.
+     *
+     * @return {@code true} if they are validated
+     */
     public boolean validateHttpsTrackers() {
         return sp.get_bool(settings_pack.bool_types.validate_https_trackers.swigValue());
     }
