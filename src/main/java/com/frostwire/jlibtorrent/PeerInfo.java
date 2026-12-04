@@ -349,7 +349,6 @@ public class PeerInfo {
 
         /**
          * The connection type reported by libtorrent is not one of the known values.
-         *
          */
         UNKNOWN(-1);
 
@@ -363,8 +362,6 @@ public class PeerInfo {
          * Returns the value libtorrent uses for this connection type, {@code -1} for {@link #UNKNOWN}.
          *
          * @return the native value
-         *
-         * @return the native value
          */
         public int swig() {
             return swigValue;
@@ -375,9 +372,6 @@ public class PeerInfo {
          *
          * @param swigValue the native value
          * @return the matching constant
-         *
-         * @param swigValue the swig value
-         * @return the enum value
          */
         public static ConnectionType fromSwig(int swigValue) {
             ConnectionType[] enumValues = ConnectionType.class.getEnumConstants();

@@ -132,8 +132,6 @@ public final class TorrentHandle {
      * Returns the native object this handle wraps.
      *
      * @return the native object
-     *
-     * @return the native object
      */
     public torrent_handle swig() {
         return th;
@@ -1457,7 +1455,6 @@ public final class TorrentHandle {
     /**
      * Flag for {@link #setPieceDeadline(int, int, deadline_flags_t)}: ask libtorrent to deliver the piece's data in a
      * {@code read_piece_alert} once the piece has been downloaded.
-     *
      */
     public static final deadline_flags_t ALERT_WHEN_AVAILABLE = torrent_handle.alert_when_available;
 

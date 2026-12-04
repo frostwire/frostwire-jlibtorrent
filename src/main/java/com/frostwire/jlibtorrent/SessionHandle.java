@@ -109,8 +109,6 @@ public class SessionHandle {
      * while the session exists, see {@link #isValid()}.
      *
      * @param s the native object
-     *
-     * @param s the native object
      */
     public SessionHandle(session_handle s) {
         this.s = s;
@@ -118,8 +116,6 @@ public class SessionHandle {
 
     /**
      * Returns the native object this handle wraps.
-     *
-     * @return the native object
      *
      * @return the native object
      */
@@ -431,8 +427,6 @@ public class SessionHandle {
      * with {@code applySettings}.
      *
      * @return a copy of the internal settings
-     *
-     * @return a copy of the internal settings
      */
     public SettingsPack settings() {
         return new SettingsPack(s.get_settings());
@@ -571,8 +565,6 @@ public class SessionHandle {
      * {@code dht_get_peers_reply_alert}.
      *
      * @param infoHash the info-hash to look up
-     *
-     * @param infoHash
      */
     public void dhtGetPeers(Sha1Hash infoHash) {
         s.dht_get_peers(infoHash.swig());
@@ -588,10 +580,6 @@ public class SessionHandle {
      * @param port the port to advertise; {@code 0} implies the source port of the DHT message
      * @param flags a combination of {@link #DHT_ANNOUNCE_SEED}, {@link #DHT_ANNOUNCE_IMPLIED_PORT} and
      *              {@link #DHT_ANNOUNCE_SSL_TORRENT}
-     *
-     * @param infoHash
-     * @param port
-     * @param flags
      */
     public void dhtAnnounce(Sha1Hash infoHash, int port, byte flags) {
         s.dht_announce_ex(infoHash.swig(), port, flags);
@@ -602,8 +590,6 @@ public class SessionHandle {
      * port of the DHT message) and no flags. See {@link #dhtAnnounce(Sha1Hash, int, byte)}.
      *
      * @param infoHash the info-hash to announce
-     *
-     * @param infoHash
      */
     public void dhtAnnounce(Sha1Hash infoHash) {
         s.dht_announce_ex(infoHash.swig());
@@ -619,10 +605,6 @@ public class SessionHandle {
      * @param endp the node to send the request to
      * @param entry the request, a bencoded dictionary
      * @param userdata a value handed back in the response alert
-     *
-     * @param endp
-     * @param entry
-     * @param userdata
      */
     public void dhtDirectRequest(UdpEndpoint endp, Entry entry, long userdata) {
         s.dht_direct_request(endp.swig(), entry.swig(), userdata);
@@ -634,9 +616,6 @@ public class SessionHandle {
      *
      * @param endp the node to send the request to
      * @param entry the request, a bencoded dictionary
-     *
-     * @param endp
-     * @param entry
      */
     public void dhtDirectRequest(UdpEndpoint endp, Entry entry) {
         s.dht_direct_request(endp.swig(), entry.swig());
