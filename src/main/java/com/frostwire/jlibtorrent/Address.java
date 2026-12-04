@@ -185,7 +185,9 @@ public final class Address implements Comparable<Address>, Cloneable {
     private final address addr;
 
     /**
-     * @param addr the native object
+     * Wraps an existing native libtorrent {@code address} object. No copy is made.
+     *
+     * @param addr the native object to wrap
      */
     public Address(address addr) {
         this.addr = addr;
@@ -218,7 +220,11 @@ public final class Address implements Comparable<Address>, Cloneable {
     }
 
     /**
-     * @return native object
+     * Gives access to the native libtorrent object this class wraps.
+     * <p>
+     * Advanced use only: the {@code swig} package is generated code and not part of the stable API.
+     *
+     * @return the underlying native object
      */
     public address swig() {
         return addr;

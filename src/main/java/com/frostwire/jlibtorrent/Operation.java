@@ -349,7 +349,7 @@ public enum Operation {
     private final int swigValue;
 
     /**
-     * @return the native value.
+     * @return the native libtorrent value of this constant
      */
     public int swig() {
         return swigValue;
@@ -364,8 +364,10 @@ public enum Operation {
     }
 
     /**
+     * Finds the constant for a native libtorrent value.
+     *
      * @param swigValue the native value
-     * @return the swig enum.
+     * @return the matching constant, or {@code UNKNOWN} if jlibtorrent does not know the value (for example one added by a newer libtorrent)
      */
     public static Operation fromSwig(int swigValue) {
         Operation[] enumValues = Operation.class.getEnumConstants();
@@ -378,8 +380,10 @@ public enum Operation {
     }
 
     /**
-     * @param swigValue the native enum
-     * @return the swig enum.
+     * Finds the constant for a native libtorrent value.
+     *
+     * @param swigValue the native value
+     * @return the matching constant
      */
     public static Operation fromSwig(operation_t swigValue) {
         return fromSwig(swigValue.swigValue());

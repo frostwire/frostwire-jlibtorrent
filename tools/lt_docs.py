@@ -503,6 +503,7 @@ def declaration_lines_public(path):
 
 
 def empty_javadoc(lines, i):
+    """True for an empty javadoc block and for one that only has tags (no main description)."""
     j = i - 1
     while j >= 0 and (lines[j].strip().startswith('@') or lines[j].strip() == ''):
         j -= 1
@@ -512,6 +513,7 @@ def empty_javadoc(lines, i):
     txt = ' '.join(lines[k:j + 1])
     txt = re.sub(r'/\*\*|\*/|^\s*\*', '', txt)
     txt = re.sub(r'\s\*\s', ' ', txt)
+    txt = re.sub(r'@\w+.*$', '', txt)
     return not txt.strip().strip('*').strip()
 
 
@@ -570,7 +572,16 @@ def fill(index, dry, only=None, verbose=True):
                 j -= 1
             if j >= 0 and lines[j].strip().endswith('*/') and is_javadoc_end(lines, j) and empty_javadoc(lines, i):
                 k = block_start(lines, j)
-                lines[k:j + 1] = text.rstrip('\n').split('\n')
+                new = text.rstrip('\n').split('\n')
+                old_tags = [l for l in lines[k:j + 1] if re.match(r'^\s*\*\s*@', l)]
+                generic = re.compile(r'@(return|param \w+)\s+(the |a )?(native|swig|java|enum|operation|corresponding)', re.I)
+                if sym == 'boilerplate':
+                    # keep a hand written, informative tag instead of the generic one
+                    if any(not generic.search(t) for t in old_tags):
+                        continue
+                elif old_tags:
+                    new = new[:-1] + [t for t in old_tags if t.split()[1] not in ' '.join(n for n in new if '@' in n)] + new[-1:]
+                lines[k:j + 1] = new
             else:
                 lines[j + 1:j + 1] = text.rstrip('\n').split('\n')
             total += 1

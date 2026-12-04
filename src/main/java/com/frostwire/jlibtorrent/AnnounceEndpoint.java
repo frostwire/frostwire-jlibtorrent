@@ -25,6 +25,8 @@ public class AnnounceEndpoint {
     }
 
     /**
+     * the local endpoint of the listen interface associated with this endpoint
+     * <!-- libtorrent:announce_endpoint::local_endpoint -->
      * @return the native object
      */
     public announce_endpoint swig() {

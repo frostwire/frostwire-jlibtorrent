@@ -139,7 +139,9 @@ public final class AnnounceEntry {
     private final announce_entry e;
 
     /**
-     * @param e the native object
+     * Wraps an existing native libtorrent {@code announce_entry} object. No copy is made.
+     *
+     * @param e the native object to wrap
      */
     public AnnounceEntry(announce_entry e) {
         this.e = e;
@@ -155,6 +157,8 @@ public final class AnnounceEntry {
     }
 
     /**
+     * each local listen socket (endpoint) will announce to the tracker. This list contains state per endpoint.
+     * <!-- libtorrent:announce_entry::endpoints -->
      * @return the native object
      */
     public announce_entry swig() {

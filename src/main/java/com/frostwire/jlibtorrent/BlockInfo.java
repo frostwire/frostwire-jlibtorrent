@@ -215,14 +215,20 @@ public final class BlockInfo {
     private final block_info b;
 
     /**
-     * @param b the native object
+     * Wraps an existing native libtorrent {@code block_info} object. No copy is made.
+     *
+     * @param b the native object to wrap
      */
     public BlockInfo(block_info b) {
         this.b = b;
     }
 
     /**
-     * @return the native object
+     * Gives access to the native libtorrent object this class wraps.
+     * <p>
+     * Advanced use only: the {@code swig} package is generated code and not part of the stable API.
+     *
+     * @return the underlying native object
      */
     public block_info swig() {
         return b;
@@ -313,7 +319,7 @@ public final class BlockInfo {
         private final int swigValue;
 
         /**
-         * @return the native value
+         * @return the native libtorrent value of this constant
          */
         public int swig() {
             return swigValue;

@@ -604,7 +604,7 @@ public enum AlertType {
     private final int swigValue;
 
     /**
-     * @return the native swig value
+     * @return the native libtorrent value of this constant
      */
     public int swig() {
         return swigValue;

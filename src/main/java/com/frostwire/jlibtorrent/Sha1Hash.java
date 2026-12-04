@@ -76,7 +76,9 @@ public final class Sha1Hash implements Comparable<Sha1Hash>, Cloneable {
     private final sha1_hash h;
 
     /**
-     * @param h native object
+     * Wraps an existing native libtorrent {@code sha1_hash} object. No copy is made.
+     *
+     * @param h the native object to wrap
      */
     public Sha1Hash(sha1_hash h) {
         this.h = h;
@@ -117,7 +119,11 @@ public final class Sha1Hash implements Comparable<Sha1Hash>, Cloneable {
     }
 
     /**
-     * @return the native object
+     * Gives access to the native libtorrent object this class wraps.
+     * <p>
+     * Advanced use only: the {@code swig} package is generated code and not part of the stable API.
+     *
+     * @return the underlying native object
      */
     public sha1_hash swig() {
         return h;

@@ -102,7 +102,9 @@ public final class Sha256Hash implements Comparable<Sha256Hash>, Cloneable {
     private final sha256_hash h;
 
     /**
-     * @param h native object
+     * Wraps an existing native libtorrent {@code sha256_hash} object. No copy is made.
+     *
+     * @param h the native object to wrap
      */
     public Sha256Hash(sha256_hash h) {
         this.h = h;

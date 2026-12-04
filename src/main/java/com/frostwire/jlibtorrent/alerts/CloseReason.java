@@ -283,7 +283,7 @@ public enum CloseReason {
     private final int swigValue;
 
     /**
-     * @return the native value
+     * @return the native libtorrent value of this constant
      */
     public int swig() {
         return swigValue;

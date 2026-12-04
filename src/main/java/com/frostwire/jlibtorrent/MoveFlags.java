@@ -154,14 +154,21 @@ public enum MoveFlags {
     private final move_flags_t swigValue;
 
     /**
-     * @return the native value
+     * Gives access to the native libtorrent object this class wraps.
+     * <p>
+     * Advanced use only: the {@code swig} package is generated code and not part of the stable API.
+     *
+     * @return the underlying native object
      */
     public move_flags_t swig() {
         return swigValue;
     }
 
     /**
+     * Finds the constant for a native libtorrent value.
+     *
      * @param swigValue the native value
+     * @return the matching constant
      */
     public static MoveFlags fromSwig(move_flags_t swigValue) {
         MoveFlags[] enumValues = MoveFlags.class.getEnumConstants();

@@ -16,7 +16,9 @@ public final class PieceIndexBitfield {
     private final torrent_status ts;
 
     /**
-     * @param f the native object
+     * Wraps an existing native libtorrent {@code bitfield} object. No copy is made.
+     *
+     * @param f the native object to wrap
      */
     public PieceIndexBitfield(bitfield f) {
         this(f, null);
@@ -34,7 +36,11 @@ public final class PieceIndexBitfield {
     }
 
     /**
-     * @return the native object
+     * Gives access to the native libtorrent object this class wraps.
+     * <p>
+     * Advanced use only: the {@code swig} package is generated code and not part of the stable API.
+     *
+     * @return the underlying native object
      */
     public bitfield swig() {
         return f;

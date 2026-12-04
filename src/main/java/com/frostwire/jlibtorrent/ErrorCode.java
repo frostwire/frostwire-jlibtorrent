@@ -51,7 +51,9 @@ public final class ErrorCode {
     private boolean isError;
 
     /**
-     * @param ec the native object
+     * Wraps an existing native libtorrent {@code error_code} object. No copy is made.
+     *
+     * @param ec the native object to wrap
      */
     public ErrorCode(error_code ec) {
         assign(ec);

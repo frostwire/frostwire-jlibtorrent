@@ -179,6 +179,8 @@ public final class PeerRequest {
     }
 
     /**
+     * The index of the piece in which the range starts.
+     * <!-- libtorrent:peer_request::piece -->
      * @return native object
      */
     public peer_request swig() {

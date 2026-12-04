@@ -85,7 +85,11 @@ public class SessionParams {
     private final session_params s_p;
 
     /**
-     * @return the native object
+     * Gives access to the native libtorrent object this class wraps.
+     * <p>
+     * Advanced use only: the {@code swig} package is generated code and not part of the stable API.
+     *
+     * @return the underlying native object
      */
     public session_params swig() {
         return s_p;
@@ -93,7 +97,9 @@ public class SessionParams {
 
 
     /**
-     * @param p the native object
+     * Wraps an existing native libtorrent {@code session_params} object. No copy is made.
+     *
+     * @param p the native object to wrap
      */
     public SessionParams(session_params p) {
         this.s_p = p;

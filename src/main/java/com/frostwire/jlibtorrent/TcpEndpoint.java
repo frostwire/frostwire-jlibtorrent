@@ -124,7 +124,9 @@ public final class TcpEndpoint implements Cloneable {
     private final tcp_endpoint endp;
 
     /**
-     * @param endp the native object
+     * Wraps an existing native libtorrent {@code tcp_endpoint} object. No copy is made.
+     *
+     * @param endp the native object to wrap
      */
     public TcpEndpoint(tcp_endpoint endp) {
         this.endp = endp;
@@ -164,7 +166,11 @@ public final class TcpEndpoint implements Cloneable {
     }
 
     /**
-     * @return the native object
+     * Gives access to the native libtorrent object this class wraps.
+     * <p>
+     * Advanced use only: the {@code swig} package is generated code and not part of the stable API.
+     *
+     * @return the underlying native object
      */
     public tcp_endpoint swig() {
         return endp;

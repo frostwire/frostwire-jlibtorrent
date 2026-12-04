@@ -222,6 +222,8 @@ public final class PartialPieceInfo {
     private final partial_piece_info p;
 
     /**
+     * the index of the piece in question. <code>blocks_in_piece</code> is the number of blocks in this particular piece. This number will be the same for most pieces, but the last piece may have fewer blocks than the standard pieces.
+     * <!-- libtorrent:partial_piece_info::piece_index -->
      * @param p the native object
      */
     public PartialPieceInfo(partial_piece_info p) {
@@ -229,6 +231,8 @@ public final class PartialPieceInfo {
     }
 
     /**
+     * the index of the piece in question. <code>blocks_in_piece</code> is the number of blocks in this particular piece. This number will be the same for most pieces, but the last piece may have fewer blocks than the standard pieces.
+     * <!-- libtorrent:partial_piece_info::piece_index -->
      * @return the native object
      */
     public partial_piece_info swig() {
