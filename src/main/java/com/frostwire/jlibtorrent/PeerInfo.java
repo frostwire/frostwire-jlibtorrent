@@ -132,18 +132,62 @@ import com.frostwire.jlibtorrent.swig.peer_info;
  */
 public class PeerInfo {
 
+    /**
+     * The client software string, see {@link #client()}.
+     */
     protected String client;
+    /**
+     * Payload bytes downloaded from this peer, see {@link #totalDownload()}.
+     */
     protected long totalDownload;
+    /**
+     * Payload bytes uploaded to this peer, see {@link #totalUpload()}.
+     */
     protected long totalUpload;
+    /**
+     * The peer flags, see {@link #flags()}.
+     */
     protected int flags;
+    /**
+     * The peer-source flags, see {@link #source()}.
+     */
     protected byte source;
+    /**
+     * The upload speed in bytes per second, see {@link #upSpeed()}.
+     */
     protected int upSpeed;
+    /**
+     * The download speed in bytes per second, see {@link #downSpeed()}.
+     */
     protected int downSpeed;
+    /**
+     * The kind of connection, see {@link #connectionType()}.
+     */
     protected ConnectionType connectionType;
+    /**
+     * The peer's progress in [0, 1], see {@link #progress()}.
+     */
     protected float progress;
+    /**
+     * The peer's progress in parts per million, see {@link #progressPpm()}.
+     */
     protected int progressPpm;
+    /**
+     * The remote endpoint as text, see {@link #ip()}.
+     */
     protected String ip;
 
+    /**
+     * Takes a snapshot of a native peer description: every value is copied here, so this object stays
+     * valid after the native {@code peer_info} is released.
+     * <p>
+     * Not copied: the I2P destination of an I2P peer. For a peer with the {@code i2p_socket} flag
+     * {@link #ip()} is not meaningful and the destination (a SHA-256 hash of it) is only available from
+     * the native object, {@code peer_info.get_i2p_destination()}, for example from
+     * {@code TorrentHandle.swig().get_peer_info(peer_info_vector)}.
+     *
+     * @param p the native object to copy
+     */
     public PeerInfo(peer_info p) {
         init(p);
     }
@@ -253,7 +297,10 @@ public class PeerInfo {
     }
 
     /**
-     * The IP-address to this peer.
+     * The remote endpoint of this peer as {@code address:port}.
+     * <p>
+     * Not meaningful for I2P peers (those with the {@code i2p_socket} peer flag): they have no IP
+     * address, see {@link #PeerInfo(peer_info)} for how to get their destination.
      *
      * @return a string representing the endpoint.
      */
@@ -301,6 +348,7 @@ public class PeerInfo {
         HTTP_SEED(peer_info.http_seed.to_int()),
 
         /**
+         * The connection type reported by libtorrent is not one of the known values.
          *
          */
         UNKNOWN(-1);
@@ -312,6 +360,10 @@ public class PeerInfo {
         private final int swigValue;
 
         /**
+         * Returns the value libtorrent uses for this connection type, {@code -1} for {@link #UNKNOWN}.
+         *
+         * @return the native value
+         *
          * @return the native value
          */
         public int swig() {
@@ -319,6 +371,11 @@ public class PeerInfo {
         }
 
         /**
+         * Returns the connection type for a native value; {@link #UNKNOWN} when the value is not known.
+         *
+         * @param swigValue the native value
+         * @return the matching constant
+         *
          * @param swigValue the swig value
          * @return the enum value
          */
