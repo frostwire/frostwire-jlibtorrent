@@ -13,10 +13,18 @@ import com.frostwire.jlibtorrent.swig.invalid_request_alert;
  */
 public final class InvalidRequestAlert extends PeerAlert<invalid_request_alert> {
 
+    /**
+     * the request we received from the peer
+     * <!-- libtorrent:invalid_request_alert::request -->
+     */
     public InvalidRequestAlert(invalid_request_alert alert) {
         super(alert);
     }
 
+    /**
+     * the request we received from the peer
+     * <!-- libtorrent:invalid_request_alert::request -->
+     */
     public PeerRequest getRequest() {
         return new PeerRequest(alert.getRequest());
     }

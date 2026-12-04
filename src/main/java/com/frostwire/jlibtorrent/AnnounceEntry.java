@@ -161,6 +161,10 @@ public final class AnnounceEntry {
         return e;
     }
 
+    /**
+     * each local listen socket (endpoint) will announce to the tracker. This list contains state per endpoint.
+     * <!-- libtorrent:announce_entry::endpoints -->
+     */
     public List<AnnounceEndpoint> endpoints() {
         announce_endpoint_vector v = e.getEndpoints();
         int size = (int) v.size();
@@ -182,6 +186,10 @@ public final class AnnounceEntry {
         return Vectors.byte_vector2ascii(e.get_url());
     }
 
+    /**
+     * tracker URL as it appeared in the torrent file
+     * <!-- libtorrent:announce_entry::url -->
+     */
     public void url(String value) {
         e.set_url(Vectors.ascii2byte_vector(value));
     }
@@ -197,6 +205,10 @@ public final class AnnounceEntry {
         return Vectors.byte_vector2ascii(e.get_trackerid());
     }
 
+    /**
+     * the current <code>&amp;trackerid=</code> argument passed to the tracker. this is optional and is normally empty (in which case no trackerid is sent).
+     * <!-- libtorrent:announce_entry::trackerid -->
+     */
     public void trackerId(String value) {
         e.set_trackerid(Vectors.ascii2byte_vector(value));
     }

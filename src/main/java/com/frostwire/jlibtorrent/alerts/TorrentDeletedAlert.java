@@ -19,10 +19,18 @@ import com.frostwire.jlibtorrent.swig.torrent_deleted_alert;
  */
 public final class TorrentDeletedAlert extends TorrentAlert<torrent_deleted_alert> {
 
+    /**
+     * The info-hash of the torrent that was just deleted. Most of the time the torrent_handle in the <code>torrent_alert</code> will be invalid by the time this alert arrives, since the torrent is being deleted. The <code>info_hashes</code> member is hence the main way of identifying which torrent just completed the delete.
+     * <!-- libtorrent:torrent_deleted_alert::info_hashes -->
+     */
     public TorrentDeletedAlert(torrent_deleted_alert alert) {
         super(alert);
     }
 
+    /**
+     * The info-hash of the torrent that was just deleted. Most of the time the torrent_handle in the <code>torrent_alert</code> will be invalid by the time this alert arrives, since the torrent is being deleted. The <code>info_hashes</code> member is hence the main way of identifying which torrent just completed the delete.
+     * <!-- libtorrent:torrent_deleted_alert::info_hashes -->
+     */
     @SuppressWarnings("unused")
     public InfoHash getInfoHashes() {
         return new InfoHash(alert.getInfo_hashes());

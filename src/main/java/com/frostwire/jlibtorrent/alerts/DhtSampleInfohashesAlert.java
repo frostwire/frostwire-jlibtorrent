@@ -18,10 +18,18 @@ public final class DhtSampleInfohashesAlert extends AbstractAlert<dht_sample_inf
         super(alert);
     }
 
+    /**
+     * the node the request was sent to (and this response was received from)
+     * <!-- libtorrent:dht_sample_infohashes_alert::endpoint -->
+     */
     public UdpEndpoint endpoint() {
         return new UdpEndpoint(alert.get_endpoint());
     }
 
+    /**
+     * the interval to wait before making another request to this node
+     * <!-- libtorrent:dht_sample_infohashes_alert::interval -->
+     */
     public long interval() {
         return alert.get_interval();
     }
@@ -41,6 +49,10 @@ public final class DhtSampleInfohashesAlert extends AbstractAlert<dht_sample_inf
         return alert.getNum_infohashes();
     }
 
+    /**
+     * returns the number of info-hashes returned by the node, as well as the actual info-hashes. <code>num_samples()</code> is more efficient than <code>samples().size()</code>.
+     * <!-- libtorrent:dht_sample_infohashes_alert::num_samples -->
+     */
     public int numSamples() {
         return alert.num_samples();
     }

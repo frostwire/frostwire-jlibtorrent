@@ -10,6 +10,10 @@ import com.frostwire.jlibtorrent.swig.scrape_reply_alert;
  */
 public final class ScrapeReplyAlert extends TrackerAlert<scrape_reply_alert> {
 
+    /**
+     * the data returned in the scrape response. These numbers may be -1 if the response was malformed.
+     * <!-- libtorrent:scrape_reply_alert::incomplete -->
+     */
     public ScrapeReplyAlert(scrape_reply_alert alert) {
         super(alert);
     }

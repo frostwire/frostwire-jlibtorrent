@@ -11,6 +11,10 @@ import com.frostwire.jlibtorrent.swig.state_changed_alert;
  */
 public final class StateChangedAlert extends TorrentAlert<state_changed_alert> {
 
+    /**
+     * the new state of the torrent.
+     * <!-- libtorrent:state_changed_alert::state -->
+     */
     public StateChangedAlert(state_changed_alert alert) {
         super(alert);
     }

@@ -170,6 +170,10 @@ public final class PeerRequest {
     private final peer_request r;
 
     // internal
+    /**
+     * The index of the piece in which the range starts.
+     * <!-- libtorrent:peer_request::piece -->
+     */
     public PeerRequest(peer_request r) {
         this.r = r;
     }

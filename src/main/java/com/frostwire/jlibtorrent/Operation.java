@@ -253,77 +253,92 @@ public enum Operation {
     ENUM_IF(operation_t.enum_if.swigValue()),
 
     /**
-     *
+     * invoking stat() on a file
+     * <!-- libtorrent:operation_t::file_stat -->
      */
     FILE_STAT(operation_t.file_stat.swigValue()),
 
     /**
-     *
+     * copying a file
+     * <!-- libtorrent:operation_t::file_copy -->
      */
     FILE_COPY(operation_t.file_copy.swigValue()),
 
     /**
-     *
+     * allocating storage for a file
+     * <!-- libtorrent:operation_t::file_fallocate -->
      */
     FILE_FALLOCATE(operation_t.file_fallocate.swigValue()),
 
     /**
-     *
+     * creating a hard link
+     * <!-- libtorrent:operation_t::file_hard_link -->
      */
     FILE_HARD_LINK(operation_t.file_hard_link.swigValue()),
 
     /**
-     *
+     * removing a file
+     * <!-- libtorrent:operation_t::file_remove -->
      */
     FILE_REMOVE(operation_t.file_remove.swigValue()),
 
     /**
-     *
+     * renaming a file
+     * <!-- libtorrent:operation_t::file_rename -->
      */
     FILE_RENAME(operation_t.file_rename.swigValue()),
 
     /**
-     *
+     * opening a file
+     * <!-- libtorrent:operation_t::file_open -->
      */
     FILE_OPEN(operation_t.file_open.swigValue()),
 
     /**
-     *
+     * creating a directory
+     * <!-- libtorrent:operation_t::mkdir -->
      */
     MKDIR(operation_t.mkdir.swigValue()),
 
     /**
-     *
+     * check fast resume data against files on disk
+     * <!-- libtorrent:operation_t::check_resume -->
      */
     CHECK_RESUME(operation_t.check_resume.swigValue()),
 
     /**
-     *
+     * an unknown exception
+     * <!-- libtorrent:operation_t::exception -->
      */
     EXCEPTION(operation_t.exception.swigValue()),
 
     /**
-     *
+     * allocate space for a piece in the cache
+     * <!-- libtorrent:operation_t::alloc_cache_piece -->
      */
     ALLOC_CACHE_PIECE(operation_t.alloc_cache_piece.swigValue()),
 
     /**
-     *
+     * move a part-file
+     * <!-- libtorrent:operation_t::partfile_move -->
      */
     PARTFILE_MOVE(operation_t.partfile_move.swigValue()),
 
     /**
-     *
+     * read from a part file
+     * <!-- libtorrent:operation_t::partfile_read -->
      */
     PARTFILE_READ(operation_t.partfile_read.swigValue()),
 
     /**
-     *
+     * write to a part-file
+     * <!-- libtorrent:operation_t::partfile_write -->
      */
     PARTFILE_WRITE(operation_t.partfile_write.swigValue()),
 
     /**
-     *
+     * a hostname lookup
+     * <!-- libtorrent:operation_t::hostname_lookup -->
      */
     HOSTNAME_LOOKUP(operation_t.hostname_lookup.swigValue());
 

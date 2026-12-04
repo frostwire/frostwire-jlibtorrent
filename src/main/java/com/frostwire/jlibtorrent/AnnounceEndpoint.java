@@ -16,6 +16,10 @@ import com.frostwire.jlibtorrent.swig.announce_endpoint;
 public class AnnounceEndpoint {
     private final announce_endpoint h;
 
+    /**
+     * the local endpoint of the listen interface associated with this endpoint
+     * <!-- libtorrent:announce_endpoint::local_endpoint -->
+     */
     public AnnounceEndpoint(announce_endpoint endpoint) {
         this.h = endpoint;
     }

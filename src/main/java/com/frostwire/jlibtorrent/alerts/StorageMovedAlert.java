@@ -13,10 +13,18 @@ import com.frostwire.jlibtorrent.swig.storage_moved_alert;
  */
 public final class StorageMovedAlert extends TorrentAlert<storage_moved_alert> {
 
+    /**
+     * the path the torrent was moved to and from, respectively.
+     * <!-- libtorrent:storage_moved_alert::storage_path -->
+     */
     public StorageMovedAlert(storage_moved_alert alert) {
         super(alert);
     }
 
+    /**
+     * the path the torrent was moved to and from, respectively.
+     * <!-- libtorrent:storage_moved_alert::storage_path -->
+     */
     public String storagePath() {
         return alert.storage_path();
     }

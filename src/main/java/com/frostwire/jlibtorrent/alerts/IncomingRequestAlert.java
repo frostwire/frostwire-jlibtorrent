@@ -14,6 +14,10 @@ import com.frostwire.jlibtorrent.swig.incoming_request_alert;
  */
 public final class IncomingRequestAlert extends PeerAlert<incoming_request_alert> {
 
+    /**
+     * the request this peer sent to us
+     * <!-- libtorrent:incoming_request_alert::req -->
+     */
     public IncomingRequestAlert(incoming_request_alert alert) {
         super(alert);
     }

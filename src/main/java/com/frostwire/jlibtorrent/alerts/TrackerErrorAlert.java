@@ -22,10 +22,18 @@ public final class TrackerErrorAlert extends TrackerAlert<tracker_error_alert> {
         super(alert);
     }
 
+    /**
+     * This member says how many times in a row this tracker has failed.
+     * <!-- libtorrent:tracker_error_alert::times_in_row -->
+     */
     public int timesInRow() {
         return alert.getTimes_in_row();
     }
 
+    /**
+     * the error code indicating why the tracker announce failed. If it is is <code>lt::errors::tracker_failure</code> the failure_reason() might contain a more detailed description of why the tracker rejected the request. HTTP status codes indicating errors are also set in this field.
+     * <!-- libtorrent:tracker_error_alert::error -->
+     */
     public ErrorCode error() {
         return new ErrorCode(alert.getError());
     }

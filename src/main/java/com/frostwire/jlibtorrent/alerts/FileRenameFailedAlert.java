@@ -12,6 +12,10 @@ import com.frostwire.jlibtorrent.swig.file_rename_failed_alert;
  */
 public final class FileRenameFailedAlert extends TorrentAlert<file_rename_failed_alert> {
 
+    /**
+     * refers to the index of the file that was supposed to be renamed, <code>error</code> is the error code returned from the filesystem.
+     * <!-- libtorrent:file_rename_failed_alert::index -->
+     */
     public FileRenameFailedAlert(file_rename_failed_alert alert) {
         super(alert);
     }

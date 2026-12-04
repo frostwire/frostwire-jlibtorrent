@@ -222,6 +222,20 @@ public final class Entry {
         }
     }
 
+    /**
+     * The <code>integer()</code>, <code>string()</code>, <code>list()</code>, <code>dict()</code> and <code>preformatted()</code> functions are accessors that return the respective type. If the <code>entry</code> object isn't of the type you request, the accessor will throw system_error. You can ask an <code>entry</code> for its type through the <code>type()</code> function.
+     * <p>If you want to create an <code>entry</code> you give it the type you want it to have in its constructor, and then use one of the non-const accessors to get a reference which you then can assign the value you want it to have.
+     * <p>The typical code to get info from a torrent file will then look like this:
+     * <pre></pre>
+     * <p>entry torrent_file; // ...
+     * <p>// throws if this is not a dictionary entry::dictionary_type const&amp; dict = torrent_file.dict(); entry::dictionary_type::const_iterator i; i = dict.find("announce"); if (i != dict.end()) &#123; std::string tracker_url = i-&gt;second.string(); std::cout &lt;&lt; tracker_url &lt;&lt; "\n"; &#125;
+     * <p>The following code is equivalent, but a little bit shorter:
+     * <pre></pre>
+     * <p>entry torrent_file; // ...
+     * <p>// throws if this is not a dictionary if (entry* i = torrent_file.find_key("announce")) &#123; std::string tracker_url = i-&gt;string(); std::cout &lt;&lt; tracker_url &lt;&lt; "\n"; &#125;
+     * <p>To make it easier to extract information from a torrent file, the class torrent_info exists.
+     * <!-- libtorrent:entry::integer -->
+     */
     public long integer() {
         return e.integer();
     }

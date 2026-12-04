@@ -32,6 +32,10 @@ public final class PortmapErrorAlert extends AbstractAlert<portmap_error_alert> 
         return alert.get_mapping();
     }
 
+    /**
+     * UPnP or NAT-PMP
+     * <!-- libtorrent:portmap_error_alert::map_transport -->
+     */
     @SuppressWarnings("unused")
     public PortmapTransport mapTransport() {
         return PortmapTransport.fromSwig(alert.getMap_transport().swigValue());
