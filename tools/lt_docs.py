@@ -20,6 +20,7 @@ marker is hand written and is never touched.
 
 Usage (run from the repository root):
 
+  tools/lt_docs.py export  [--out FILE] [--libtorrent DIR]  symbol -> Markdown JSON, the shared source for rlibtorrent
   tools/lt_docs.py index   [--out FILE]   dump the upstream symbol index as JSON
   tools/lt_docs.py fill    [--dry-run]    document the declarations listed in doc-coverage-baseline.txt
                                           (and any other undocumented public declaration) that map
@@ -169,7 +170,7 @@ def record(code, doc, scopes, index, path, group=None):
     names = []
     if kind.startswith('enum'):
         m = re.match(r'(\w+)\s*(?:=[^,]*)?,?$', code)
-        if m:
+        if m and not m.group(1).startswith('deprecated'):
             names = [(m.group(1), 'enum_value')]
     else:
         m = re.search(r'\b(\w+)\s*(?:\[[^\]]*\])?\s*=\s*[^=;]*;?$', code)
@@ -331,6 +332,57 @@ def rst_to_html(text):
         out.append('<p>' + inline(' '.join(l.strip() for l in lines)) + '</p>')
     html_text = '\n'.join(out)
     return html_text
+
+
+def rst_to_md(text):
+    """libtorrent's reStructuredText comments as Markdown, for rustdoc."""
+    out = []
+    lit = False
+    for para in re.split(r'\n\s*\n', text):
+        lines = para.split('\n')
+        if len(lines) == 1 and re.match(r'\s*\.\.\s+(code|code-block|parsed-literal)', para):
+            lit = True
+            continue
+        if lit and para[:1] in ' \t':
+            import textwrap
+            blk = '```text\n' + textwrap.dedent(para).strip('\n') + '\n```'
+            if out and out[-1].startswith('```text') and out[-1].endswith('```') and lit == 2:
+                out[-1] = out[-1][:-3] + '\n' + textwrap.dedent(para).strip('\n') + '\n```'
+            else:
+                out.append(blk)
+            lit = 2
+            continue
+        lit = False
+        if para.rstrip().endswith('::') and not para.lstrip().startswith('..'):
+            para = para.rstrip()[:-1]
+            lit = True
+        t = '\n'.join(l.strip() if not re.match(r'^\s*([*\-]|\d+\.)\s', l) else l.strip() for l in lines)
+        t = re.sub(r'``([^`]+)``', r'`\1`', t)
+        t = re.sub(r'`([^`<]+?)(?:\s*<[^`]*>)?`_{1,2}', r'\1', t)
+        t = re.sub(r':\w+:`([^`]+)`', r'`\1`', t)
+        if not re.match(r'^([*\-]|\d+\.)\s', t):
+            t = ' '.join(l.strip() for l in lines)
+            t = re.sub(r'``([^`]+)``', r'`\1`', t)
+            t = re.sub(r'`([^`<]+?)(?:\s*<[^`]*>)?`_{1,2}', r'\1', t)
+            t = re.sub(r':\w+:`([^`]+)`', r'`\1`', t)
+        out.append(t)
+    return '\n\n'.join(out)
+
+
+def export_json(index, path):
+    """One source of truth for other bindings: symbol -> {kind, type, markdown}. Internal rows are left out."""
+    data = {}
+    for k, e in sorted(index.items()):
+        if not e['doc'].strip():
+            continue
+        row = {'kind': e['kind'], 'md': rst_to_md(e['doc'])}
+        if e.get('type'):
+            row['type'] = e['type']
+        data[k] = row
+    with open(path, 'w', encoding='utf-8') as f:
+        json.dump({'libtorrent_revision': REV or 'worktree', 'symbols': data}, f, indent=1, sort_keys=True)
+        f.write('\n')
+    print('%d symbols -> %s' % (len(data), path))
 
 
 def to_javadoc(symbol, entry, indent, extra_tags=None, first_paragraph=False):
@@ -830,17 +882,25 @@ def units(strict):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument('cmd', choices=['index', 'fill', 'sync', 'check', 'unmapped', 'units', 'fill-tags'])
+    ap.add_argument('cmd', choices=['export', 'index', 'fill', 'sync', 'check', 'unmapped', 'units', 'fill-tags'])
     ap.add_argument('--out')
     ap.add_argument('--strict', action='store_true', help='units: exit 1 when something is reported')
     ap.add_argument('--dry-run', action='store_true')
     ap.add_argument('--only', help='only Java files whose path contains this text')
     ap.add_argument('--rev', help='libtorrent revision to read (default: the pin, LibTorrent.revision(); "worktree" reads ./libtorrent as is)')
+    ap.add_argument('--libtorrent', help='libtorrent checkout to read (default: ./libtorrent)')
     a = ap.parse_args()
-    global REV
+    global REV, LT
+    if a.libtorrent:
+        LT = os.path.abspath(a.libtorrent)
+        if not a.rev:
+            a.rev = 'worktree'
     REV = None if a.rev == 'worktree' else (a.rev or pinned_revision())
     print('libtorrent revision: %s' % (REV or 'working tree'), file=sys.stderr)
     index = build_index()
+    if a.cmd == 'export':
+        export_json(index, a.out or 'lt-docs.json')
+        return
     if a.cmd == 'index':
         txt = json.dumps(index, indent=1, sort_keys=True)
         if a.out:
