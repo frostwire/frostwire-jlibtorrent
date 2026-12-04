@@ -24,6 +24,8 @@ public final class ReadPieceAlert extends TorrentAlert<read_piece_alert> {
     }
 
     /**
+     * Why the read failed. Empty if the read succeeded.
+     *
      * @return the error
      */
     public ErrorCode error() {
@@ -31,13 +33,19 @@ public final class ReadPieceAlert extends TorrentAlert<read_piece_alert> {
     }
 
     /**
-     * @return the native buffer pointer
+     * Address of the native buffer that holds the data of the piece, or 0 if the read failed.
+     * <p>
+     * Advanced use only: the memory belongs to libtorrent and is released with the alert, do not keep the pointer after that.
+     *
+     * @return the native buffer address
      */
     public long bufferPtr() {
         return alert.buffer_ptr();
     }
 
     /**
+     * Index of the piece that was read, counted from 0.
+     *
      * @return the piece index
      */
     public int piece() {
@@ -45,7 +53,11 @@ public final class ReadPieceAlert extends TorrentAlert<read_piece_alert> {
     }
 
     /**
-     * @return the piece size
+     * Number of bytes that were read, the size of the piece.
+     * <p>
+     * Unit: bytes.
+     *
+     * @return the size in bytes
      */
     public int size() {
         return alert.getSize();

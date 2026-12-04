@@ -4,11 +4,17 @@ import com.frostwire.jlibtorrent.swig.alert;
 import com.frostwire.jlibtorrent.swig.alert_category_t;
 
 /**
- * @author gubatron
- * @author aldenml
+ * Base class of every alert wrapper: keeps the native libtorrent alert and its {@link AlertType}.
+ * <p>
+ * Alerts are created by {@link Alerts#cast(com.frostwire.jlibtorrent.swig.alert)}, not by applications.
+ *
+ * @param <T> the native alert type this wrapper exposes
  */
 public abstract class AbstractAlert<T extends alert> implements Alert<T> {
 
+    /**
+     * The wrapped native alert; subclasses read the alert fields from it.
+     */
     protected final T alert;
     private final AlertType type;
 

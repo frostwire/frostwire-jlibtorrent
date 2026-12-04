@@ -40,6 +40,11 @@ public final class PortmapAlert extends AbstractAlert<portmap_alert> {
         return alert.getExternal_port();
     }
 
+    /**
+     * The port mapping mechanism that created the mapping: NAT-PMP or UPnP.
+     *
+     * @return the transport
+     */
     public PortmapTransport mapTransport() {
         return PortmapTransport.fromSwig(alert.getMap_transport().swigValue());
     }

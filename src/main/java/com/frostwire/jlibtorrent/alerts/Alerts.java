@@ -6,11 +6,17 @@ import com.frostwire.jlibtorrent.swig.libtorrent;
 import static com.frostwire.jlibtorrent.swig.alert.*;
 
 /**
+ * Turns native libtorrent alerts into their typed Java wrappers.
  * @author gubatron
  * @author aldenml
  */
 public final class Alerts {
 
+    /**
+     * Number of alert types libtorrent defines, that is the highest alert type id plus one.
+     * <p>
+     * It is the size of tables indexed by {@link AlertType#swig()}.
+     */
     public static final int NUM_ALERT_TYPES = libtorrent.getNum_alert_types();
 
     private static final CastLambda[] TABLE = buildTable();
@@ -18,6 +24,12 @@ public final class Alerts {
     private Alerts() {
     }
 
+    /**
+     * Wraps a native alert in the Java class matching its type.
+     *
+     * @param a the native alert
+     * @return the typed wrapper, chosen by {@code a.type()}
+     */
     public static Alert cast(alert a) {
         return TABLE[a.type()].cast(a);
     }

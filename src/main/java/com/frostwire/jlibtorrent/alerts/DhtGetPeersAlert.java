@@ -17,7 +17,9 @@ public final class DhtGetPeersAlert extends AbstractAlert<dht_get_peers_alert> {
     }
 
     /**
-     * @return the hash
+     * The info-hash the DHT node asked peers for in its {@code get_peers} message.
+     *
+     * @return the info-hash
      */
     public Sha1Hash infoHash() {
         return new Sha1Hash(alert.getInfo_hash());

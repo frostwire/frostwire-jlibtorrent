@@ -18,20 +18,26 @@ public final class DhtAnnounceAlert extends AbstractAlert<dht_announce_alert> {
     }
 
     /**
-     * @return the ip
+     * Address of the DHT node that announced.
+     *
+     * @return the announcing node address
      */
     public Address ip() {
         return new Address(alert.get_ip());
     }
 
     /**
-     * @return the port
+     * Port the node announced; the TCP/uTP port at which it accepts BitTorrent connections for the info-hash.
+     *
+     * @return the port number
      */
     public int port() {
         return alert.getPort();
     }
 
     /**
+     * The info-hash the node announced to.
+     *
      * @return the info-hash
      */
     public Sha1Hash infoHash() {

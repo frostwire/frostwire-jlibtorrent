@@ -19,6 +19,11 @@ public final class FastresumeRejectedAlert extends TorrentAlert<fastresume_rejec
         super(alert);
     }
 
+    /**
+     * Why the resume data was rejected.
+     *
+     * @return the error
+     */
     public ErrorCode error() {
         return new ErrorCode(alert.getError());
     }

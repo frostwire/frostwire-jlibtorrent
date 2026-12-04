@@ -14,6 +14,13 @@ public final class PeerConnectAlert extends PeerAlert<peer_connect_alert> {
         super(alert);
     }
 
+    /**
+     * The kind of socket of the connection, as the native {@code socket_type_t} value.
+     * <p>
+     * Compare with {@link SocketType#swig()}.
+     *
+     * @return the native socket type value
+     */
     public int socketType() {
         return alert.getSocket_type().swigValue();
     }

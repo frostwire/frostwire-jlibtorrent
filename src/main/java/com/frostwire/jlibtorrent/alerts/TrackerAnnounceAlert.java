@@ -28,14 +28,29 @@ public final class TrackerAnnounceAlert extends TrackerAlert<tracker_announce_al
         return TrackerAnnounceEvent.fromSwig(alert.getEvent().swigValue());
     }
 
+    /**
+     * The event sent with a tracker announce, as in the tracker protocol.
+     */
     public enum TrackerAnnounceEvent {
 
+        /**
+         * A regular, periodic announce: no event.
+         */
         NONE(0),
 
+        /**
+         * The torrent finished downloading.
+         */
         COMPLETED(1),
 
+        /**
+         * The first announce of the torrent.
+         */
         STARTED(2),
 
+        /**
+         * The torrent is being stopped; the last announce.
+         */
         STOPPED(3),
 
         /**

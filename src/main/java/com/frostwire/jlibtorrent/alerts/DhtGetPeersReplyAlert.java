@@ -10,6 +10,8 @@ import com.frostwire.jlibtorrent.swig.tcp_endpoint_vector;
 import java.util.ArrayList;
 
 /**
+ * Posted when we receive a response to a DHT get_peers request.
+ * <!-- libtorrent:dht_get_peers_reply_alert -->
  * @author gubatron
  * @author aldenml
  */
@@ -20,14 +22,18 @@ public final class DhtGetPeersReplyAlert extends AbstractAlert<dht_get_peers_rep
     }
 
     /**
-     * @return the hash
+     * The info-hash the get_peers request was about.
+     *
+     * @return the info-hash
      */
     public Sha1Hash infoHash() {
         return new Sha1Hash(alert.getInfo_hash());
     }
 
     /**
-     * @return the number of peers
+     * Number of peers the response contained.
+     *
+     * @return the peer count
      */
     public int numPeers() {
         return alert.num_peers();

@@ -18,7 +18,9 @@ public final class DhtReplyAlert extends TrackerAlert<dht_reply_alert> {
     }
 
     /**
-     * @return
+     * Number of peers received in this packet. Packets usually come from several DHT nodes, so several of these alerts are posted a few at a time.
+     *
+     * @return the peer count of this packet
      */
     public int numPeers() {
         return alert.getNum_peers();

@@ -11,6 +11,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
+ * posted in response to a call to session::dht_live_nodes(). It contains the live nodes from the DHT routing table of one of the DHT nodes running locally.
+ * <!-- libtorrent:dht_live_nodes_alert -->
  * @author gubatron
  * @author aldenml
  */

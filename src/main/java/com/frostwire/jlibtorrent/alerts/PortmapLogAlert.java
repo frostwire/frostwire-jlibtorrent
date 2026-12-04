@@ -18,6 +18,11 @@ public final class PortmapLogAlert extends AbstractAlert<portmap_log_alert> {
         super(alert);
     }
 
+    /**
+     * The port mapping mechanism this log line is about: NAT-PMP or UPnP.
+     *
+     * @return the transport
+     */
     public PortmapTransport mapType() {
         return PortmapTransport.fromSwig(alert.getMap_transport().swigValue());
     }

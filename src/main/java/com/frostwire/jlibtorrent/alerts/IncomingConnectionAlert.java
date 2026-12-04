@@ -42,7 +42,7 @@ public final class IncomingConnectionAlert extends AbstractAlert<incoming_connec
     }
 
     /**
-     *
+     * The kind of socket an incoming connection was accepted on.
      */
     public enum SocketType {
 
@@ -52,37 +52,37 @@ public final class IncomingConnectionAlert extends AbstractAlert<incoming_connec
         NONE(0),
 
         /**
-         *
+         * A plain TCP connection.
          */
         TCP(1),
 
         /**
-         *
+         * A connection through a SOCKS5 proxy.
          */
         SOCKS5(2),
 
         /**
-         *
+         * A connection through an HTTP proxy.
          */
         HTTP(3),
 
         /**
-         *
+         * A uTP connection (BitTorrent over UDP).
          */
         UTP(4),
 
         /**
-         *
+         * A connection through the I2P network.
          */
         I2P(5),
 
         /**
-         *
+         * A TCP connection secured with SSL (SSL torrents).
          */
         SSL_TCP(6),
 
         /**
-         *
+         * A SOCKS5 proxied connection secured with SSL.
          */
         SSL_SOCKS5(7),
 
@@ -92,7 +92,7 @@ public final class IncomingConnectionAlert extends AbstractAlert<incoming_connec
         HTTPS(8),
 
         /**
-         *
+         * A uTP connection secured with SSL.
          */
         SSL_UTP(9),
 

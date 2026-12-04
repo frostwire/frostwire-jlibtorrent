@@ -3,6 +3,8 @@ package com.frostwire.jlibtorrent.alerts;
 import com.frostwire.jlibtorrent.swig.dht_log_alert;
 
 /**
+ * debug logging of the DHT when alert_category::dht_log is set in the alert mask.
+ * <!-- libtorrent:dht_log_alert -->
  * @author gubatron
  * @author aldenml
  */
@@ -31,14 +33,29 @@ public final class DhtLogAlert extends AbstractAlert<dht_log_alert> {
     }
 
     /**
-     *
+     * The part of the DHT that produced a {@link DhtLogAlert} message.
      */
     public enum DhtModule {
 
+        /**
+         * The DHT tracker layer, for example where the DoS blocker logs that it banned a node.
+         */
         TRACKER(dht_log_alert.dht_module_t.tracker.swigValue()),
+        /**
+         * The DHT node itself: handling of incoming requests and node level events.
+         */
         NODE(dht_log_alert.dht_module_t.node.swigValue()),
+        /**
+         * The routing table: nodes being added, replaced or removed.
+         */
         ROUTING_TABLE(dht_log_alert.dht_module_t.routing_table.swigValue()),
+        /**
+         * The RPC manager: outstanding requests to other nodes, their timeouts and responses.
+         */
         RPC_MANAGER(dht_log_alert.dht_module_t.rpc_manager.swigValue()),
+        /**
+         * Traversal algorithms: the lookups (bootstrap, get_peers, announce, get/put item) that walk the DHT.
+         */
         TRAVERSAL(dht_log_alert.dht_module_t.traversal.swigValue()),
         /**
          * A native value jlibtorrent does not know, for example one added by a newer libtorrent.

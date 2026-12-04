@@ -20,10 +20,18 @@ public final class PerformanceAlert extends TorrentAlert<performance_alert> {
         super(alert);
     }
 
+    /**
+     * Which performance limit was hit.
+     *
+     * @return the warning
+     */
     public PerformanceWarning getWarningCode() {
         return PerformanceWarning.fromSwig(alert.getWarning_code().swigValue());
     }
 
+    /**
+     * The limits that make libtorrent post a {@link PerformanceAlert}; each constant says what to tune.
+     */
     public enum PerformanceWarning {
 
         // This warning means that the number of bytes queued to be written to disk
@@ -130,8 +138,14 @@ public final class PerformanceAlert extends TorrentAlert<performance_alert> {
          */
         TOO_FEW_OUTGOING_PORTS(performance_alert.performance_warning_t.too_few_outgoing_ports.swigValue()),
 
+        /**
+         * The process cannot open as many files as the session needs: the file descriptor limit of the operating system is too low for the configured number of connections and open files.
+         */
         TOO_FEW_FILE_DESCRIPTORS(performance_alert.performance_warning_t.too_few_file_descriptors.swigValue()),
 
+        /**
+         * Not a warning: the number of warnings libtorrent defines.
+         */
         NUM_WARNINGS(performance_alert.performance_warning_t.num_warnings.swigValue()),
 
         /**

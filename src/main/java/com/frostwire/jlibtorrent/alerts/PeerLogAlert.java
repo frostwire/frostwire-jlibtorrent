@@ -38,6 +38,8 @@ public final class PeerLogAlert extends PeerAlert<peer_log_alert> {
     }
 
     /**
+     * Whether the logged event is a message coming in or going out, or plain information.
+     *
      * @return the direction
      */
     public Direction direction() {
@@ -60,27 +62,27 @@ public final class PeerLogAlert extends PeerAlert<peer_log_alert> {
     public enum Direction {
 
         /**
-         *
+         * A BitTorrent message received from the peer.
          */
         INCOMING_MESSAGE(peer_log_alert.direction_t.incoming_message.swigValue()),
 
         /**
-         *
+         * A BitTorrent message sent to the peer.
          */
         OUTGOING_MESSAGE(peer_log_alert.direction_t.outgoing_message.swigValue()),
 
         /**
-         *
+         * A log line of the connection when it is an incoming one, that is one the peer opened to us.
          */
         INCOMING(peer_log_alert.direction_t.incoming.swigValue()),
 
         /**
-         *
+         * A log line of the connection when it is an outgoing one, that is one we opened to the peer.
          */
         OUTGOING(peer_log_alert.direction_t.outgoing.swigValue()),
 
         /**
-         *
+         * Informational log line about the peer, not tied to one message.
          */
         INFO(peer_log_alert.direction_t.info.swigValue()),
 

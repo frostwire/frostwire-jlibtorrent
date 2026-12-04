@@ -425,6 +425,10 @@ def map_declaration(path, lines, i, index):
             if k in index:
                 return k, []
         return None
+    # an alert class: DhtLiveNodesAlert -> dht_live_nodes_alert
+    m = re.match(r'^public (?:abstract )?(?:final )?class (\w+Alert)\b', decl)
+    if m and camel_to_snake(m.group(1)) in index:
+        return camel_to_snake(m.group(1)), []
     # Alert category flags: alert.error_notification is alert_category::error
     m = re.match(r'^(?:public static final )?\w+ (\w+) = alert\.(\w+);', decl)
     if m:

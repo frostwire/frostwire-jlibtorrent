@@ -18,7 +18,9 @@ public final class StorageMovedFailedAlert extends TorrentAlert<storage_moved_fa
     }
 
     /**
-     * @return the error.
+     * Why moving the storage failed.
+     *
+     * @return the error
      */
     public ErrorCode error() {
         return new ErrorCode(alert.getError());

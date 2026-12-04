@@ -15,6 +15,11 @@ public final class HashFailedAlert extends TorrentAlert<hash_failed_alert> {
         super(alert);
     }
 
+    /**
+     * Index of the piece that failed its hash check, counted from 0.
+     *
+     * @return the zero based piece index
+     */
     public int pieceIndex() {
         return alert.getPiece_index();
     }

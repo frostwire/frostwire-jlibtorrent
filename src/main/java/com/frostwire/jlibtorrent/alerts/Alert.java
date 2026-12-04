@@ -4,11 +4,19 @@ import com.frostwire.jlibtorrent.swig.alert;
 import com.frostwire.jlibtorrent.swig.alert_category_t;
 
 /**
- * @author gubatron
- * @author aldenml
+ * An event posted by libtorrent: something that happened in the session, a torrent or a peer.
+ * <p>
+ * Which alerts are posted depends on the alert mask of the session (the {@code *_NOTIFICATION} categories below). Each alert is one of the {@link AlertType} kinds and is a typed subclass such as {@code TorrentFinishedAlert}.
+ *
+ * @param <T> the native alert type this wrapper exposes
  */
 public interface Alert<T extends alert> {
 
+    /**
+     * Gives access to the native libtorrent alert this wraps.
+     *
+     * @return the underlying native alert
+     */
     T swig();
 
     /**

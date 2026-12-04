@@ -21,6 +21,8 @@ public final class DhtDirectResponseAlert extends AbstractAlert<dht_direct_respo
     }
 
     /**
+     * The user data that was passed with the {@code dht_direct_request} call, so the response can be matched to the request.
+     *
      * @return the user data
      */
     public long userdata() {
@@ -28,13 +30,17 @@ public final class DhtDirectResponseAlert extends AbstractAlert<dht_direct_respo
     }
 
     /**
-     * @return the endpoint
+     * The DHT node the request was sent to.
+     *
+     * @return the node endpoint
      */
     public UdpEndpoint endpoint() {
         return new UdpEndpoint(alert.get_endpoint());
     }
 
     /**
+     * The bdecoded response message. It is an empty (default constructed) node if the request failed or timed out.
+     *
      * @return the response
      */
     public BDecodeNode response() {

@@ -9,6 +9,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
+ * posted as a response to a call to session::dht_sample_infohashes() with the information from the DHT response message.
+ * <!-- libtorrent:dht_sample_infohashes_alert -->
  * @author gubatron
  * @author aldenml
  */
@@ -57,6 +59,11 @@ public final class DhtSampleInfohashesAlert extends AbstractAlert<dht_sample_inf
         return alert.num_samples();
     }
 
+    /**
+     * The info-hashes the node returned as a sample of what it stores.
+     *
+     * @return the sampled info-hashes
+     */
     public List<Sha1Hash> samples() {
         sha1_hash_vector v = alert.samples();
         int size = (int) v.size();

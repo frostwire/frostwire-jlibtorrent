@@ -7,6 +7,10 @@ import com.frostwire.jlibtorrent.swig.tracker_list_alert;
 
 import java.util.ArrayList;
 
+/**
+ * posted when torrent_handle::post_trackers() is called
+ * <!-- libtorrent:tracker_list_alert -->
+ */
 public final class TrackerListAlert extends TorrentAlert<tracker_list_alert> {
 
     TrackerListAlert(tracker_list_alert alert) {

@@ -140,25 +140,10 @@ src/main/java/com/frostwire/jlibtorrent/Vectors.java|public static void bytes2by
 src/main/java/com/frostwire/jlibtorrent/WebSeedEntry.java|public String url() {
 src/main/java/com/frostwire/jlibtorrent/WebSeedEntry.java|public WebSeedEntry(String url) {
 src/main/java/com/frostwire/jlibtorrent/WebSeedEntry.java|public int swig() {
-src/main/java/com/frostwire/jlibtorrent/alerts/AbstractAlert.java|protected final T alert;
-src/main/java/com/frostwire/jlibtorrent/alerts/AbstractAlert.java|public abstract class AbstractAlert<T extends alert> implements Alert<T> {
 src/main/java/com/frostwire/jlibtorrent/alerts/Alert.java|AlertType type();
-src/main/java/com/frostwire/jlibtorrent/alerts/Alert.java|T swig();
-src/main/java/com/frostwire/jlibtorrent/alerts/Alert.java|public interface Alert<T extends alert> {
 src/main/java/com/frostwire/jlibtorrent/alerts/AlertType.java|public enum AlertType {
 src/main/java/com/frostwire/jlibtorrent/alerts/AlertType.java|public int swig() {
 src/main/java/com/frostwire/jlibtorrent/alerts/AlertType.java|public static AlertType fromSwig(int swigValue) {
-src/main/java/com/frostwire/jlibtorrent/alerts/Alerts.java|public final class Alerts {
-src/main/java/com/frostwire/jlibtorrent/alerts/Alerts.java|public static Alert cast(alert a) {
-src/main/java/com/frostwire/jlibtorrent/alerts/Alerts.java|public static final int NUM_ALERT_TYPES = libtorrent.getNum_alert_types();
-src/main/java/com/frostwire/jlibtorrent/alerts/BlockDownloadingAlert.java|public int blockIndex() {
-src/main/java/com/frostwire/jlibtorrent/alerts/BlockDownloadingAlert.java|public int pieceIndex() {
-src/main/java/com/frostwire/jlibtorrent/alerts/BlockFinishedAlert.java|public int blockIndex() {
-src/main/java/com/frostwire/jlibtorrent/alerts/BlockFinishedAlert.java|public int pieceIndex() {
-src/main/java/com/frostwire/jlibtorrent/alerts/BlockTimeoutAlert.java|public int blockIndex() {
-src/main/java/com/frostwire/jlibtorrent/alerts/BlockTimeoutAlert.java|public int pieceIndex() {
-src/main/java/com/frostwire/jlibtorrent/alerts/BlockUploadedAlert.java|public int blockIndex() {
-src/main/java/com/frostwire/jlibtorrent/alerts/BlockUploadedAlert.java|public int pieceIndex() {
 src/main/java/com/frostwire/jlibtorrent/alerts/CloseReason.java|INVALID_ALLOW_FAST_MESSAGE(close_reason_t.invalid_allow_fast_message.swigValue()),
 src/main/java/com/frostwire/jlibtorrent/alerts/CloseReason.java|INVALID_BITFIELD_MESSAGE(close_reason_t.invalid_bitfield_message.swigValue()),
 src/main/java/com/frostwire/jlibtorrent/alerts/CloseReason.java|INVALID_CANCEL_MESSAGE(close_reason_t.invalid_cancel_message.swigValue()),
@@ -187,115 +172,13 @@ src/main/java/com/frostwire/jlibtorrent/alerts/CloseReason.java|PEX_MESSAGE_TOO_
 src/main/java/com/frostwire/jlibtorrent/alerts/CloseReason.java|PEX_TOO_FREQUENT(close_reason_t.pex_too_frequent.swigValue()),
 src/main/java/com/frostwire/jlibtorrent/alerts/CloseReason.java|SELF_CONNECTION(close_reason_t.self_connection.swigValue()),
 src/main/java/com/frostwire/jlibtorrent/alerts/CloseReason.java|public int swig() {
-src/main/java/com/frostwire/jlibtorrent/alerts/DhtAnnounceAlert.java|public Address ip() {
-src/main/java/com/frostwire/jlibtorrent/alerts/DhtAnnounceAlert.java|public Sha1Hash infoHash() {
-src/main/java/com/frostwire/jlibtorrent/alerts/DhtAnnounceAlert.java|public int port() {
-src/main/java/com/frostwire/jlibtorrent/alerts/DhtDirectResponseAlert.java|public BDecodeNode response() {
-src/main/java/com/frostwire/jlibtorrent/alerts/DhtDirectResponseAlert.java|public UdpEndpoint endpoint() {
-src/main/java/com/frostwire/jlibtorrent/alerts/DhtDirectResponseAlert.java|public long userdata() {
-src/main/java/com/frostwire/jlibtorrent/alerts/DhtGetPeersAlert.java|public Sha1Hash infoHash() {
-src/main/java/com/frostwire/jlibtorrent/alerts/DhtGetPeersReplyAlert.java|public Sha1Hash infoHash() {
-src/main/java/com/frostwire/jlibtorrent/alerts/DhtGetPeersReplyAlert.java|public final class DhtGetPeersReplyAlert extends AbstractAlert<dht_get_peers_reply_alert> {
-src/main/java/com/frostwire/jlibtorrent/alerts/DhtGetPeersReplyAlert.java|public int numPeers() {
-src/main/java/com/frostwire/jlibtorrent/alerts/DhtLiveNodesAlert.java|public final class DhtLiveNodesAlert extends AbstractAlert<dht_live_nodes_alert> {
-src/main/java/com/frostwire/jlibtorrent/alerts/DhtLogAlert.java|NODE(dht_log_alert.dht_module_t.node.swigValue()),
-src/main/java/com/frostwire/jlibtorrent/alerts/DhtLogAlert.java|ROUTING_TABLE(dht_log_alert.dht_module_t.routing_table.swigValue()),
-src/main/java/com/frostwire/jlibtorrent/alerts/DhtLogAlert.java|RPC_MANAGER(dht_log_alert.dht_module_t.rpc_manager.swigValue()),
-src/main/java/com/frostwire/jlibtorrent/alerts/DhtLogAlert.java|TRACKER(dht_log_alert.dht_module_t.tracker.swigValue()),
-src/main/java/com/frostwire/jlibtorrent/alerts/DhtLogAlert.java|TRAVERSAL(dht_log_alert.dht_module_t.traversal.swigValue()),
-src/main/java/com/frostwire/jlibtorrent/alerts/DhtLogAlert.java|public enum DhtModule {
-src/main/java/com/frostwire/jlibtorrent/alerts/DhtLogAlert.java|public final class DhtLogAlert extends AbstractAlert<dht_log_alert> {
 src/main/java/com/frostwire/jlibtorrent/alerts/DhtLogAlert.java|public int swig() {
-src/main/java/com/frostwire/jlibtorrent/alerts/DhtPktAlert.java|INCOMING(dht_pkt_alert.direction_t.incoming.swigValue()),
-src/main/java/com/frostwire/jlibtorrent/alerts/DhtPktAlert.java|OUTGOING(dht_pkt_alert.direction_t.outgoing.swigValue()),
-src/main/java/com/frostwire/jlibtorrent/alerts/DhtPktAlert.java|public enum Direction {
 src/main/java/com/frostwire/jlibtorrent/alerts/DhtPktAlert.java|public int swig() {
-src/main/java/com/frostwire/jlibtorrent/alerts/DhtReplyAlert.java|public int numPeers() {
-src/main/java/com/frostwire/jlibtorrent/alerts/DhtSampleInfohashesAlert.java|public List<Sha1Hash> samples() {
-src/main/java/com/frostwire/jlibtorrent/alerts/DhtSampleInfohashesAlert.java|public final class DhtSampleInfohashesAlert extends AbstractAlert<dht_sample_infohashes_alert> {
-src/main/java/com/frostwire/jlibtorrent/alerts/FastresumeRejectedAlert.java|public ErrorCode error() {
-src/main/java/com/frostwire/jlibtorrent/alerts/FileProgressAlert.java|public class FileProgressAlert extends TorrentAlert<file_progress_alert> {
-src/main/java/com/frostwire/jlibtorrent/alerts/FileStatusAlert.java|public int[] openFileIndices() {
-src/main/java/com/frostwire/jlibtorrent/alerts/HashFailedAlert.java|public int pieceIndex() {
-src/main/java/com/frostwire/jlibtorrent/alerts/IncomingConnectionAlert.java|HTTP(3),
-src/main/java/com/frostwire/jlibtorrent/alerts/IncomingConnectionAlert.java|I2P(5),
-src/main/java/com/frostwire/jlibtorrent/alerts/IncomingConnectionAlert.java|SOCKS5(2),
-src/main/java/com/frostwire/jlibtorrent/alerts/IncomingConnectionAlert.java|SSL_SOCKS5(7),
-src/main/java/com/frostwire/jlibtorrent/alerts/IncomingConnectionAlert.java|SSL_TCP(6),
-src/main/java/com/frostwire/jlibtorrent/alerts/IncomingConnectionAlert.java|SSL_UTP(9),
-src/main/java/com/frostwire/jlibtorrent/alerts/IncomingConnectionAlert.java|TCP(1),
-src/main/java/com/frostwire/jlibtorrent/alerts/IncomingConnectionAlert.java|UTP(4),
-src/main/java/com/frostwire/jlibtorrent/alerts/IncomingConnectionAlert.java|public enum SocketType {
 src/main/java/com/frostwire/jlibtorrent/alerts/IncomingConnectionAlert.java|public int swig() {
-src/main/java/com/frostwire/jlibtorrent/alerts/PeerBlockedAlert.java|I2P_MIXED(peer_blocked_alert.reason_t.i2p_mixed.swigValue()),
-src/main/java/com/frostwire/jlibtorrent/alerts/PeerBlockedAlert.java|INVALID_LOCAL_INTERFACE(peer_blocked_alert.reason_t.invalid_local_interface.swigValue()),
-src/main/java/com/frostwire/jlibtorrent/alerts/PeerBlockedAlert.java|IP_FILTER(peer_blocked_alert.reason_t.ip_filter.swigValue()),
-src/main/java/com/frostwire/jlibtorrent/alerts/PeerBlockedAlert.java|PORT_FILTER(peer_blocked_alert.reason_t.port_filter.swigValue()),
-src/main/java/com/frostwire/jlibtorrent/alerts/PeerBlockedAlert.java|PRIVILEGED_PORTS(peer_blocked_alert.reason_t.privileged_ports.swigValue()),
-src/main/java/com/frostwire/jlibtorrent/alerts/PeerBlockedAlert.java|TCP_DISABLED(peer_blocked_alert.reason_t.tcp_disabled.swigValue()),
-src/main/java/com/frostwire/jlibtorrent/alerts/PeerBlockedAlert.java|UTP_DISABLED(peer_blocked_alert.reason_t.utp_disabled.swigValue()),
-src/main/java/com/frostwire/jlibtorrent/alerts/PeerBlockedAlert.java|public enum Reason {
 src/main/java/com/frostwire/jlibtorrent/alerts/PeerBlockedAlert.java|public int swig() {
 src/main/java/com/frostwire/jlibtorrent/alerts/PeerBlockedAlert.java|public static Reason fromSwig(int swigValue) {
-src/main/java/com/frostwire/jlibtorrent/alerts/PeerConnectAlert.java|public int socketType() {
-src/main/java/com/frostwire/jlibtorrent/alerts/PeerLogAlert.java|INCOMING(peer_log_alert.direction_t.incoming.swigValue()),
-src/main/java/com/frostwire/jlibtorrent/alerts/PeerLogAlert.java|INCOMING_MESSAGE(peer_log_alert.direction_t.incoming_message.swigValue()),
-src/main/java/com/frostwire/jlibtorrent/alerts/PeerLogAlert.java|INFO(peer_log_alert.direction_t.info.swigValue()),
-src/main/java/com/frostwire/jlibtorrent/alerts/PeerLogAlert.java|OUTGOING(peer_log_alert.direction_t.outgoing.swigValue()),
-src/main/java/com/frostwire/jlibtorrent/alerts/PeerLogAlert.java|OUTGOING_MESSAGE(peer_log_alert.direction_t.outgoing_message.swigValue()),
-src/main/java/com/frostwire/jlibtorrent/alerts/PeerLogAlert.java|public Direction direction() {
 src/main/java/com/frostwire/jlibtorrent/alerts/PeerLogAlert.java|public int swig() {
 src/main/java/com/frostwire/jlibtorrent/alerts/PeerLogAlert.java|public static Direction fromSwig(int swigValue) {
-src/main/java/com/frostwire/jlibtorrent/alerts/PerformanceAlert.java|NUM_WARNINGS(performance_alert.performance_warning_t.num_warnings.swigValue()),
-src/main/java/com/frostwire/jlibtorrent/alerts/PerformanceAlert.java|TOO_FEW_FILE_DESCRIPTORS(performance_alert.performance_warning_t.too_few_file_descriptors.swigValue()),
-src/main/java/com/frostwire/jlibtorrent/alerts/PerformanceAlert.java|public PerformanceWarning getWarningCode() {
-src/main/java/com/frostwire/jlibtorrent/alerts/PerformanceAlert.java|public enum PerformanceWarning {
 src/main/java/com/frostwire/jlibtorrent/alerts/PerformanceAlert.java|public int getSwig() {
-src/main/java/com/frostwire/jlibtorrent/alerts/PickerLogAlert.java|public static final picker_flags_t BACKUP1 = picker_log_alert.backup1;
-src/main/java/com/frostwire/jlibtorrent/alerts/PickerLogAlert.java|public static final picker_flags_t BACKUP2 = picker_log_alert.backup2;
-src/main/java/com/frostwire/jlibtorrent/alerts/PickerLogAlert.java|public static final picker_flags_t END_GAME = picker_log_alert.end_game;
-src/main/java/com/frostwire/jlibtorrent/alerts/PickerLogAlert.java|public static final picker_flags_t EXTENT_AFFINITY = picker_log_alert.extent_affinity;
-src/main/java/com/frostwire/jlibtorrent/alerts/PickerLogAlert.java|public static final picker_flags_t PARTIAL_RATIO = picker_log_alert.partial_ratio;
-src/main/java/com/frostwire/jlibtorrent/alerts/PickerLogAlert.java|public static final picker_flags_t PREFER_CONTIGUOUS = picker_log_alert.prefer_contiguous;
-src/main/java/com/frostwire/jlibtorrent/alerts/PickerLogAlert.java|public static final picker_flags_t PRIORITIZE_PARTIALS = picker_log_alert.prioritize_partials;
-src/main/java/com/frostwire/jlibtorrent/alerts/PickerLogAlert.java|public static final picker_flags_t PRIO_SEQUENTIAL_PIECES = picker_log_alert.prio_sequential_pieces;
-src/main/java/com/frostwire/jlibtorrent/alerts/PickerLogAlert.java|public static final picker_flags_t RANDOM_PIECES = picker_log_alert.random_pieces;
-src/main/java/com/frostwire/jlibtorrent/alerts/PickerLogAlert.java|public static final picker_flags_t RAREST_FIRST = picker_log_alert.rarest_first;
-src/main/java/com/frostwire/jlibtorrent/alerts/PickerLogAlert.java|public static final picker_flags_t RAREST_FIRST_PARTIALS = picker_log_alert.rarest_first_partials;
-src/main/java/com/frostwire/jlibtorrent/alerts/PickerLogAlert.java|public static final picker_flags_t REVERSE_PIECES = picker_log_alert.time_critical;
-src/main/java/com/frostwire/jlibtorrent/alerts/PickerLogAlert.java|public static final picker_flags_t REVERSE_RAREST_FIRST = picker_log_alert.reverse_rarest_first;
-src/main/java/com/frostwire/jlibtorrent/alerts/PickerLogAlert.java|public static final picker_flags_t REVERSE_SEQUENTIAL = picker_log_alert.reverse_sequential;
-src/main/java/com/frostwire/jlibtorrent/alerts/PickerLogAlert.java|public static final picker_flags_t SEQUENTIAL_PIECES = picker_log_alert.sequential_pieces;
-src/main/java/com/frostwire/jlibtorrent/alerts/PickerLogAlert.java|public static final picker_flags_t SUGGESTED_PIECES = picker_log_alert.suggested_pieces;
-src/main/java/com/frostwire/jlibtorrent/alerts/PickerLogAlert.java|public static final picker_flags_t TIME_CRITICAL = picker_log_alert.time_critical;
-src/main/java/com/frostwire/jlibtorrent/alerts/PieceAvailabilityAlert.java|public final class PieceAvailabilityAlert extends TorrentAlert<piece_availability_alert> {
-src/main/java/com/frostwire/jlibtorrent/alerts/PortmapAlert.java|public PortmapTransport mapTransport() {
-src/main/java/com/frostwire/jlibtorrent/alerts/PortmapLogAlert.java|public PortmapTransport mapType() {
-src/main/java/com/frostwire/jlibtorrent/alerts/ReadPieceAlert.java|public ErrorCode error() {
-src/main/java/com/frostwire/jlibtorrent/alerts/ReadPieceAlert.java|public int piece() {
-src/main/java/com/frostwire/jlibtorrent/alerts/ReadPieceAlert.java|public int size() {
-src/main/java/com/frostwire/jlibtorrent/alerts/ReadPieceAlert.java|public long bufferPtr() {
-src/main/java/com/frostwire/jlibtorrent/alerts/RequestDroppedAlert.java|public int getBlockIndex() {
-src/main/java/com/frostwire/jlibtorrent/alerts/RequestDroppedAlert.java|public int getPieceIndex() {
-src/main/java/com/frostwire/jlibtorrent/alerts/SocketType.java|HTTP(socket_type_t.http.swigValue()),
-src/main/java/com/frostwire/jlibtorrent/alerts/SocketType.java|HTTP_SSL(socket_type_t.http_ssl.swigValue()),
-src/main/java/com/frostwire/jlibtorrent/alerts/SocketType.java|I2P(socket_type_t.i2p.swigValue()),
-src/main/java/com/frostwire/jlibtorrent/alerts/SocketType.java|SOCKS5(socket_type_t.socks5.swigValue()),
-src/main/java/com/frostwire/jlibtorrent/alerts/SocketType.java|SOCKS5_SSL(socket_type_t.socks5_ssl.swigValue()),
-src/main/java/com/frostwire/jlibtorrent/alerts/SocketType.java|TCP(socket_type_t.tcp.swigValue()),
-src/main/java/com/frostwire/jlibtorrent/alerts/SocketType.java|TCP_SSL(socket_type_t.tcp_ssl.swigValue()),
-src/main/java/com/frostwire/jlibtorrent/alerts/SocketType.java|UTP(socket_type_t.utp.swigValue()),
-src/main/java/com/frostwire/jlibtorrent/alerts/SocketType.java|UTP_SSL(socket_type_t.utp_ssl.swigValue()),
-src/main/java/com/frostwire/jlibtorrent/alerts/SocketType.java|public enum SocketType {
 src/main/java/com/frostwire/jlibtorrent/alerts/SocketType.java|public int swig() {
-src/main/java/com/frostwire/jlibtorrent/alerts/StorageMovedFailedAlert.java|public ErrorCode error() {
-src/main/java/com/frostwire/jlibtorrent/alerts/TorrentRemovedAlert.java|public Sha1Hash infoHash() {
-src/main/java/com/frostwire/jlibtorrent/alerts/TrackerAnnounceAlert.java|COMPLETED(1),
-src/main/java/com/frostwire/jlibtorrent/alerts/TrackerAnnounceAlert.java|NONE(0),
-src/main/java/com/frostwire/jlibtorrent/alerts/TrackerAnnounceAlert.java|STARTED(2),
-src/main/java/com/frostwire/jlibtorrent/alerts/TrackerAnnounceAlert.java|STOPPED(3),
-src/main/java/com/frostwire/jlibtorrent/alerts/TrackerAnnounceAlert.java|public enum TrackerAnnounceEvent {
 src/main/java/com/frostwire/jlibtorrent/alerts/TrackerAnnounceAlert.java|public int getSwig() {
-src/main/java/com/frostwire/jlibtorrent/alerts/TrackerListAlert.java|public final class TrackerListAlert extends TorrentAlert<tracker_list_alert> {
-src/main/java/com/frostwire/jlibtorrent/alerts/UnwantedBlockAlert.java|public int blockIndex() {
-src/main/java/com/frostwire/jlibtorrent/alerts/UnwantedBlockAlert.java|public int pieceIndex() {

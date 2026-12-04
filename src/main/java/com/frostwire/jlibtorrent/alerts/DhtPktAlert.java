@@ -53,17 +53,17 @@ public final class DhtPktAlert extends AbstractAlert<dht_pkt_alert> {
     }
 
     /**
-     *
+     * Whether a DHT packet was received or sent.
      */
     public enum Direction {
 
         /**
-         *
+         * The packet was received from another node.
          */
         INCOMING(dht_pkt_alert.direction_t.incoming.swigValue()),
 
         /**
-         *
+         * The packet was sent to another node.
          */
         OUTGOING(dht_pkt_alert.direction_t.outgoing.swigValue()),
 

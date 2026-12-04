@@ -16,7 +16,9 @@ public final class FileStatusAlert extends TorrentAlert<file_status_alert> {
     }
 
     /**
-     * @return the indices of the files the torrent has open
+     * Indices of the files of the torrent that are currently open.
+     *
+     * @return the file indices, counted from 0
      */
     public int[] openFileIndices() {
         int_vector v = alert.get_open_file_indices();
