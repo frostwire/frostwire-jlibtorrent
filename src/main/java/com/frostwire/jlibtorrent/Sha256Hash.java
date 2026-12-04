@@ -254,6 +254,13 @@ public final class Sha256Hash implements Comparable<Sha256Hash>, Cloneable {
         return l;
     }
 
+    /**
+     * Gives access to the native libtorrent object this class wraps.
+     * <p>
+     * Advanced use only: the {@code swig} package is generated code and not part of the stable API.
+     *
+     * @return the underlying native object
+     */
     public sha256_hash swig() {
         return h;
     }

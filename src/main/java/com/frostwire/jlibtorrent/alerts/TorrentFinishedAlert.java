@@ -12,6 +12,11 @@ import com.frostwire.jlibtorrent.swig.torrent_finished_alert;
  */
 public final class TorrentFinishedAlert extends TorrentAlert<torrent_finished_alert> {
 
+    /**
+     * Wraps an existing native libtorrent {@code torrent_finished_alert} object. No copy is made.
+     *
+     * @param alert the native object to wrap
+     */
     public TorrentFinishedAlert(torrent_finished_alert alert) {
         super(alert);
     }

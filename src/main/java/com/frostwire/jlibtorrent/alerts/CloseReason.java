@@ -272,7 +272,7 @@ public enum CloseReason {
     PEX_TOO_FREQUENT(close_reason_t.pex_too_frequent.swigValue()),
 
     /**
-     *
+     * A native value jlibtorrent does not know, for example one added by a newer libtorrent.
      */
     UNKNOWN(-1);
 

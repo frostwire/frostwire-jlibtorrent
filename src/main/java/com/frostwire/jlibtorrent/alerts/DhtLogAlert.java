@@ -40,6 +40,9 @@ public final class DhtLogAlert extends AbstractAlert<dht_log_alert> {
         ROUTING_TABLE(dht_log_alert.dht_module_t.routing_table.swigValue()),
         RPC_MANAGER(dht_log_alert.dht_module_t.rpc_manager.swigValue()),
         TRAVERSAL(dht_log_alert.dht_module_t.traversal.swigValue()),
+        /**
+         * A native value jlibtorrent does not know, for example one added by a newer libtorrent.
+         */
         UNKNOWN(-1);
 
         DhtModule(int swigValue) {

@@ -12,6 +12,11 @@ import com.frostwire.jlibtorrent.swig.torrent_paused_alert;
  */
 public final class TorrentPausedAlert extends TorrentAlert<torrent_paused_alert> {
 
+    /**
+     * Wraps an existing native libtorrent {@code torrent_paused_alert} object. No copy is made.
+     *
+     * @param alert the native object to wrap
+     */
     public TorrentPausedAlert(torrent_paused_alert alert) {
         super(alert);
     }

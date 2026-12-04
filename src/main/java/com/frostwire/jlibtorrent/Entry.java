@@ -139,6 +139,11 @@ public final class Entry {
 
     private final entry e;
 
+    /**
+     * Wraps an existing native libtorrent {@code entry} object. No copy is made.
+     *
+     * @param e the native object to wrap
+     */
     public Entry(entry e) {
         this.e = e;
     }
@@ -151,6 +156,13 @@ public final class Entry {
         this(new entry(n));
     }
 
+    /**
+     * Gives access to the native libtorrent object this class wraps.
+     * <p>
+     * Advanced use only: the {@code swig} package is generated code and not part of the stable API.
+     *
+     * @return the underlying native object
+     */
     public entry swig() {
         return e;
     }

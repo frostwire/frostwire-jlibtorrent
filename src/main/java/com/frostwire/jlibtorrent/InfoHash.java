@@ -123,6 +123,11 @@ import com.frostwire.jlibtorrent.swig.info_hash_t;
 public class InfoHash {
     private final info_hash_t ih_t;
 
+    /**
+     * Wraps an existing native libtorrent {@code info_hash_t} object. No copy is made.
+     *
+     * @param swig the native object to wrap
+     */
     public InfoHash(info_hash_t swig) {
         this.ih_t = swig;
     }
@@ -131,6 +136,13 @@ public class InfoHash {
         this.ih_t = new info_hash_t();
     }
 
+    /**
+     * Gives access to the native libtorrent object this class wraps.
+     * <p>
+     * Advanced use only: the {@code swig} package is generated code and not part of the stable API.
+     *
+     * @return the underlying native object
+     */
     public info_hash_t swig() {
         return ih_t;
     }

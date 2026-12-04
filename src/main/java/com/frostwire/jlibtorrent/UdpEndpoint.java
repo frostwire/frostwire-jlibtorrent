@@ -149,6 +149,11 @@ public final class UdpEndpoint implements Cloneable {
 
     private final udp_endpoint endp;
 
+    /**
+     * Wraps an existing native libtorrent {@code udp_endpoint} object. No copy is made.
+     *
+     * @param endp the native object to wrap
+     */
     public UdpEndpoint(udp_endpoint endp) {
         this.endp = endp;
     }
@@ -175,6 +180,13 @@ public final class UdpEndpoint implements Cloneable {
         }
     }
 
+    /**
+     * Gives access to the native libtorrent object this class wraps.
+     * <p>
+     * Advanced use only: the {@code swig} package is generated code and not part of the stable API.
+     *
+     * @return the underlying native object
+     */
     public udp_endpoint swig() {
         return endp;
     }

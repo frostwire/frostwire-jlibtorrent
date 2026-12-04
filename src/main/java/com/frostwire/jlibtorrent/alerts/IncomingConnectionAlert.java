@@ -97,7 +97,7 @@ public final class IncomingConnectionAlert extends AbstractAlert<incoming_connec
         SSL_UTP(9),
 
         /**
-         *
+         * A native value jlibtorrent does not know, for example one added by a newer libtorrent.
          */
         UNKNOWN(-1);
 

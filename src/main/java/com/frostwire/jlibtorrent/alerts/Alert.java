@@ -11,28 +11,122 @@ public interface Alert<T extends alert> {
 
     T swig();
 
+    /**
+     * Enables alerts that report an error. This includes:
+     * <ul><li>tracker errors</li><li>tracker warnings</li><li>file errors</li><li>resume data failures</li><li>web seed errors</li><li>.torrent files errors</li><li>listen socket errors</li><li>port mapping errors</li></ul>
+     * <!-- libtorrent:alert_category::error -->
+     */
     alert_category_t ERROR_NOTIFICATION = alert.error_notification;
+    /**
+     * Enables alerts when peers send invalid requests, get banned or snubbed.
+     * <!-- libtorrent:alert_category::peer -->
+     */
     alert_category_t PEER_NOTIFICATION = alert.peer_notification;
+    /**
+     * Enables alerts for port mapping events. For NAT-PMP and UPnP.
+     * <!-- libtorrent:alert_category::port_mapping -->
+     */
     alert_category_t PORT_MAPPING_NOTIFICATION = alert.port_mapping_notification;
+    /**
+     * Enables alerts for events related to the storage. File errors and synchronization events for moving the storage, renaming files etc.
+     * <!-- libtorrent:alert_category::storage -->
+     */
     alert_category_t STORAGE_NOTIFICATION = alert.storage_notification;
+    /**
+     * Enables all tracker events. Includes announcing to trackers, receiving responses, warnings and errors.
+     * <!-- libtorrent:alert_category::tracker -->
+     */
     alert_category_t TRACKER_NOTIFICATION = alert.tracker_notification;
+    /**
+     * Low level alerts for when peers are connected and disconnected.
+     * <!-- libtorrent:alert_category::connect -->
+     */
     alert_category_t CONNECT_NOTIFICATION = alert.connect_notification;
+    /**
+     * Enables alerts for when a torrent or the session changes state.
+     * <!-- libtorrent:alert_category::status -->
+     */
     alert_category_t STATUS_NOTIFICATION = alert.status_notification;
+    /**
+     * Alerts when a peer is blocked by the ip blocker or port blocker.
+     * <!-- libtorrent:alert_category::ip_block -->
+     */
     alert_category_t IP_BLOCK_NOTIFICATION = alert.ip_block_notification;
+    /**
+     * Alerts when some limit is reached that might limit the download or upload rate.
+     * <!-- libtorrent:alert_category::performance_warning -->
+     */
     alert_category_t PERFORMANCE_WARNING = alert.performance_warning;
+    /**
+     * Alerts on events in the DHT node. For incoming searches or bootstrapping being done etc.
+     * <!-- libtorrent:alert_category::dht -->
+     */
     alert_category_t DHT_NOTIFICATION = alert.dht_notification;
+    /**
+     * Enables debug logging alerts. These are available unless libtorrent was built with logging disabled (<code>TORRENT_DISABLE_LOGGING</code>). The alerts being posted are log_alert and are session wide.
+     * <!-- libtorrent:alert_category::session_log -->
+     */
     alert_category_t SESSION_LOG_NOTIFICATION = alert.session_log_notification;
+    /**
+     * Enables debug logging alerts for torrents. These are available unless libtorrent was built with logging disabled (<code>TORRENT_DISABLE_LOGGING</code>). The alerts being posted are torrent_log_alert and are torrent wide debug events.
+     * <!-- libtorrent:alert_category::torrent_log -->
+     */
     alert_category_t TORRENT_LOG_NOTIFICATION = alert.torrent_log_notification;
+    /**
+     * Enables debug logging alerts for peers. These are available unless libtorrent was built with logging disabled (<code>TORRENT_DISABLE_LOGGING</code>). The alerts being posted are peer_log_alert and low-level peer events and messages.
+     * <!-- libtorrent:alert_category::peer_log -->
+     */
     alert_category_t PEER_LOG_NOTIFICATION = alert.peer_log_notification;
+    /**
+     * enables the incoming_request_alert.
+     * <!-- libtorrent:alert_category::incoming_request -->
+     */
     alert_category_t INCOMING_REQUEST_NOTIFICATION = alert.incoming_request_notification;
+    /**
+     * enables dht_log_alert, debug logging for the DHT
+     * <!-- libtorrent:alert_category::dht_log -->
+     */
     alert_category_t DHT_LOG_NOTIFICATION = alert.dht_log_notification;
+    /**
+     * enable events from pure dht operations not related to torrents
+     * <!-- libtorrent:alert_category::dht_operation -->
+     */
     alert_category_t DHT_OPERATION_NOTIFICATION = alert.dht_operation_notification;
+    /**
+     * enables port mapping log events. This log is useful for debugging the UPnP or NAT-PMP implementation
+     * <!-- libtorrent:alert_category::port_mapping_log -->
+     */
     alert_category_t PORT_MAPPING_LOG_NOTIFICATION = alert.port_mapping_log_notification;
+    /**
+     * enables verbose logging from the piece picker.
+     * <!-- libtorrent:alert_category::picker_log -->
+     */
     alert_category_t PICKER_LOG_NOTIFICATION = alert.picker_log_notification;
+    /**
+     * alerts when files complete downloading
+     * <!-- libtorrent:alert_category::file_progress -->
+     */
     alert_category_t FILE_PROGRESS_NOTIFICATION = alert.file_progress_notification;
+    /**
+     * alerts when pieces complete downloading or fail hash check
+     * <!-- libtorrent:alert_category::piece_progress -->
+     */
     alert_category_t PIECE_PROGRESS_NOTIFICATION = alert.piece_progress_notification;
+    /**
+     * alerts when we upload blocks to other peers
+     * <!-- libtorrent:alert_category::upload -->
+     */
     alert_category_t UPLOAD_NOTIFICATION = alert.upload_notification;
+    /**
+     * alerts on individual blocks being requested, downloading, finished, rejected, time-out and cancelled. This is likely to post alerts at a high rate.
+     * <!-- libtorrent:alert_category::block_progress -->
+     */
     alert_category_t BLOCK_PROGRESS_NOTIFICATION = alert.block_progress_notification;
+    /**
+     * The full bitmask, representing all available categories.
+     * <p>since the enum is signed, make sure this isn't interpreted as -1. For instance, boost.python does that and fails when assigning it to an unsigned parameter.
+     * <!-- libtorrent:alert_category::all -->
+     */
     alert_category_t ALL_CATEGORIES = alert.all_categories;
 
     /**

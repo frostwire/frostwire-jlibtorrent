@@ -101,6 +101,9 @@ public final class WebSeedEntry {
         @Deprecated
         HTTP_SEED(1),
 
+        /**
+         * A native value jlibtorrent does not know, for example one added by a newer libtorrent.
+         */
         UNKNOWN(-1);
 
         Type(int swigValue) {
@@ -116,6 +119,12 @@ public final class WebSeedEntry {
             return swigValue;
         }
 
+        /**
+         * Finds the constant for a native libtorrent value.
+         *
+         * @param swigValue the native value
+         * @return the matching constant, or {@code UNKNOWN} if jlibtorrent does not know the value (for example one added by a newer libtorrent)
+         */
         public static Type fromSwig(int swigValue) {
             Type[] enumValues = Type.class.getEnumConstants();
             for (Type ev : enumValues) {

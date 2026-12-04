@@ -11,6 +11,11 @@ import com.frostwire.jlibtorrent.swig.peer_ban_alert;
  */
 public final class PeerBanAlert extends PeerAlert<peer_ban_alert> {
 
+    /**
+     * Wraps an existing native libtorrent {@code peer_ban_alert} object. No copy is made.
+     *
+     * @param alert the native object to wrap
+     */
     public PeerBanAlert(peer_ban_alert alert) {
         super(alert);
     }

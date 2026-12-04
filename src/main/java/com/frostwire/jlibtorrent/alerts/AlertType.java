@@ -590,6 +590,9 @@ public enum AlertType {
      * libtorrent 2.1, see {@link IpBanAlert}.
      */
     IP_BAN(ip_ban_alert.alert_type),
+    /**
+     * A native value jlibtorrent does not know, for example one added by a newer libtorrent.
+     */
     UNKNOWN(-1);
 
     private static final AlertType[] TABLE = buildTable();

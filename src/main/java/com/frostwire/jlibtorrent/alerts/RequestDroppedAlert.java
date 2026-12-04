@@ -10,6 +10,11 @@ import com.frostwire.jlibtorrent.swig.request_dropped_alert;
  */
 public final class RequestDroppedAlert extends PeerAlert<request_dropped_alert> {
 
+    /**
+     * Wraps an existing native libtorrent {@code request_dropped_alert} object. No copy is made.
+     *
+     * @param alert the native object to wrap
+     */
     public RequestDroppedAlert(request_dropped_alert alert) {
         super(alert);
     }

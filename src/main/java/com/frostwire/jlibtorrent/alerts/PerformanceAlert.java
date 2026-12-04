@@ -11,6 +11,11 @@ import com.frostwire.jlibtorrent.swig.performance_alert;
  */
 public final class PerformanceAlert extends TorrentAlert<performance_alert> {
 
+    /**
+     * Wraps an existing native libtorrent {@code performance_alert} object. No copy is made.
+     *
+     * @param alert the native object to wrap
+     */
     public PerformanceAlert(performance_alert alert) {
         super(alert);
     }
@@ -95,6 +100,9 @@ public final class PerformanceAlert extends TorrentAlert<performance_alert> {
 
         NUM_WARNINGS(performance_alert.performance_warning_t.num_warnings.swigValue()),
 
+        /**
+         * A native value jlibtorrent does not know, for example one added by a newer libtorrent.
+         */
         UNKNOWN(-1);
 
         private PerformanceWarning(int swigValue) {
@@ -107,6 +115,12 @@ public final class PerformanceAlert extends TorrentAlert<performance_alert> {
             return swigValue;
         }
 
+        /**
+         * Finds the constant for a native libtorrent value.
+         *
+         * @param swigValue the native value
+         * @return the matching constant, or {@code UNKNOWN} if jlibtorrent does not know the value (for example one added by a newer libtorrent)
+         */
         public static PerformanceWarning fromSwig(int swigValue) {
             PerformanceWarning[] enumValues = PerformanceWarning.class.getEnumConstants();
             for (PerformanceWarning ev : enumValues) {

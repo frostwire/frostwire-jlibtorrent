@@ -161,10 +161,19 @@ public enum PortmapTransport {
 
     private final int swigValue;
 
+    /**
+     * @return the native libtorrent value of this constant
+     */
     public int swig() {
         return swigValue;
     }
 
+    /**
+     * Finds the constant for a native libtorrent value.
+     *
+     * @param swigValue the native value
+     * @return the matching constant, or {@code UNKNOWN} if jlibtorrent does not know the value (for example one added by a newer libtorrent)
+     */
     public static PortmapTransport fromSwig(int swigValue) {
         PortmapTransport[] enumValues = PortmapTransport.class.getEnumConstants();
         for (PortmapTransport ev : enumValues) {

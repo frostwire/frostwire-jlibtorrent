@@ -5,6 +5,11 @@ import com.frostwire.jlibtorrent.swig.file_progress_alert;
 import com.frostwire.jlibtorrent.swig.int64_vector;
 
 public class FileProgressAlert extends TorrentAlert<file_progress_alert> {
+    /**
+     * Wraps an existing native libtorrent {@code file_progress_alert} object. No copy is made.
+     *
+     * @param fileProgressAlert the native object to wrap
+     */
     public FileProgressAlert(file_progress_alert fileProgressAlert) {
         super(fileProgressAlert);
     }

@@ -358,6 +358,13 @@ public final class EnumNet {
             this.preferred = iface.getPreferred();
         }
 
+        /**
+         * Gives access to the native libtorrent object this class wraps.
+         * <p>
+         * Advanced use only: the {@code swig} package is generated code and not part of the stable API.
+         *
+         * @return the underlying native object
+         */
         public ip_interface swig() {
             return s;
         }
@@ -532,6 +539,13 @@ public final class EnumNet {
             this.mtu = route.getMtu();
         }
 
+        /**
+         * Gives access to the native libtorrent object this class wraps.
+         * <p>
+         * Advanced use only: the {@code swig} package is generated code and not part of the stable API.
+         *
+         * @return the underlying native object
+         */
         public ip_route swig() {
             return this.s;
         }

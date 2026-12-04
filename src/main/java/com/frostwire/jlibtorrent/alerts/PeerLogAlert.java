@@ -83,7 +83,7 @@ public final class PeerLogAlert extends PeerAlert<peer_log_alert> {
         INFO(peer_log_alert.direction_t.info.swigValue()),
 
         /**
-         *
+         * A native value jlibtorrent does not know, for example one added by a newer libtorrent.
          */
         UNKNOWN(-1);
 

@@ -182,10 +182,22 @@ public final class DhtRoutingBucket {
 
     private final dht_routing_bucket t;
 
+    /**
+     * Wraps an existing native libtorrent {@code dht_routing_bucket} object. No copy is made.
+     *
+     * @param t the native object to wrap
+     */
     public DhtRoutingBucket(dht_routing_bucket t) {
         this.t = t;
     }
 
+    /**
+     * Gives access to the native libtorrent object this class wraps.
+     * <p>
+     * Advanced use only: the {@code swig} package is generated code and not part of the stable API.
+     *
+     * @return the underlying native object
+     */
     public dht_routing_bucket swig() {
         return t;
     }

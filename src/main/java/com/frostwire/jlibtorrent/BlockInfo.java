@@ -302,7 +302,7 @@ public final class BlockInfo {
         FINISHED(block_info.block_state_t.finished.swigValue()),
 
         /**
-         *
+         * A native value jlibtorrent does not know, for example one added by a newer libtorrent.
          */
         UNKNOWN(-1);
 

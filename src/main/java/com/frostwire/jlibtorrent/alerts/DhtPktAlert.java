@@ -68,7 +68,7 @@ public final class DhtPktAlert extends AbstractAlert<dht_pkt_alert> {
         OUTGOING(dht_pkt_alert.direction_t.outgoing.swigValue()),
 
         /**
-         *
+         * A native value jlibtorrent does not know, for example one added by a newer libtorrent.
          */
         UNKNOWN(-1);
 

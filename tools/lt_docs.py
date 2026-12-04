@@ -409,8 +409,15 @@ def map_declaration(path, lines, i, index):
             if k in index:
                 return k, []
         return None
+    # Alert category flags: alert.error_notification is alert_category::error
+    m = re.match(r'^(?:public static final )?\w+ (\w+) = alert\.(\w+);', decl)
+    if m:
+        c = m.group(2)
+        c = 'all' if c == 'all_categories' else re.sub(r'_notification$', '', c)
+        if 'alert_category::' + c in index:
+            return 'alert_category::' + c, []
     # static final constant referencing swig: PARTIAL_RATIO = picker_log_alert.partial_ratio;
-    m = re.match(r'^public static final [\w<>\[\]. ]+ (\w+) = (\w+)\.(\w+);', decl)
+    m = re.match(r'^(?:public static final )?[\w<>\[\]. ]+ (\w+) = (\w+)\.(\w+);', decl)
     if m and '%s::%s' % (m.group(2), m.group(3)) in index:
         return '%s::%s' % (m.group(2), m.group(3)), []
     # StatsMetric: metric name constants
@@ -445,7 +452,41 @@ def map_declaration(path, lines, i, index):
     return None
 
 
+def boilerplate(lines, i):
+    """Javadoc lines (without indentation) for the mechanical declarations every wrapper has:
+    swig() accessors, fromSwig() factories, the UNKNOWN fallback constant and wrapping
+    constructors. Written by jlibtorrent, not taken from libtorrent, so they carry no marker."""
+    d = re.sub(r'\s+', ' ', lines[i].strip())
+    owner = (enclosing_classes(lines, i) or [''])[-1]
+    m = re.match(r'^public (?:final )?(?:static )?(\w[\w<>, ]*) swig\(\) \{$', d)
+    if m:
+        if m.group(1) == 'int':
+            return ['@return the native libtorrent value of this constant']
+        return ['Gives access to the native libtorrent object this class wraps.', '<p>', 'Advanced use only: the {@code swig} package is generated code and not part of the stable API.', '', '@return the underlying native object']
+    m = re.match(r'^public static (\w+) fromSwig\((int|\w+) (\w+)\) \{$', d)
+    if m:
+        if m.group(2) == 'int':
+            return ['Finds the constant for a native libtorrent value.', '', '@param %s the native value' % m.group(3), '@return the matching constant, or {@code UNKNOWN} if jlibtorrent does not know the value (for example one added by a newer libtorrent)']
+        return ['Finds the constant for a native libtorrent value.', '', '@param %s the native value' % m.group(3), '@return the matching constant']
+    if re.match(r'^UNKNOWN\(-1\)[;,]$', d):
+        return ['A native value jlibtorrent does not know, for example one added by a newer libtorrent.']
+    m = re.match(r'^public (\w+)\((\w+) (\w+)\) \{$', d)
+    if m and m.group(1) == owner and m.group(2) in swig_imports(lines):
+        return ['Wraps an existing native libtorrent {@code %s} object. No copy is made.' % m.group(2), '', '@param %s the native object to wrap' % m.group(3)]
+    return None
+
+
 def declaration_lines(path):
+    lines, res = declaration_lines_public(path)
+    base = baseline_set()
+    rp = relpath(path)
+    for i, l in enumerate(lines):
+        if i not in res and (rp, re.sub(r'\s+', ' ', l.strip())) in base and (not has_javadoc_before(lines, i) or empty_javadoc(lines, i)):
+            res.append(i)
+    return lines, sorted(res)
+
+
+def declaration_lines_public(path):
     """(line index, text) of public/protected declarations lacking javadoc (any, not just baseline)."""
     lines = open(path, encoding='utf-8').read().split('\n')
     res = []
@@ -502,6 +543,12 @@ def fill(index, dry, only=None, verbose=True):
                 continue
             res = map_declaration(path, lines, i, index)
             if not res:
+                bp = boilerplate(lines, i)
+                if bp:
+                    indent = len(lines[i]) - len(lines[i].lstrip())
+                    pad = ' ' * indent
+                    text = pad + '/**\n' + '\n'.join(pad + ' * ' + l if l else pad + ' *' for l in bp) + '\n' + pad + ' */\n'
+                    edits.append((i, text, 'boilerplate'))
                 continue
             sym, tags = res
             e = index[sym]

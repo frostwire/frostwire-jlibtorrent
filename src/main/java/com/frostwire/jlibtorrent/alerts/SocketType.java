@@ -21,6 +21,9 @@ public enum SocketType {
      */
     RTC(socket_type_t.rtc.swigValue()),
 
+    /**
+     * A native value jlibtorrent does not know, for example one added by a newer libtorrent.
+     */
     UNKNOWN(-1);
 
     SocketType(int swigValue) {

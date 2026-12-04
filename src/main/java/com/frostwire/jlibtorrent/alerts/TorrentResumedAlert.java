@@ -11,6 +11,11 @@ import com.frostwire.jlibtorrent.swig.torrent_resumed_alert;
  */
 public final class TorrentResumedAlert extends TorrentAlert<torrent_resumed_alert> {
 
+    /**
+     * Wraps an existing native libtorrent {@code torrent_resumed_alert} object. No copy is made.
+     *
+     * @param alert the native object to wrap
+     */
     public TorrentResumedAlert(torrent_resumed_alert alert) {
         super(alert);
     }

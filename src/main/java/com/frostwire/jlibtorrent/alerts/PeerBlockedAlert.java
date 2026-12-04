@@ -71,7 +71,7 @@ public final class PeerBlockedAlert extends TorrentAlert<peer_blocked_alert> {
         INVALID_LOCAL_INTERFACE(peer_blocked_alert.reason_t.invalid_local_interface.swigValue()),
 
         /**
-         *
+         * A native value jlibtorrent does not know, for example one added by a newer libtorrent.
          */
         UNKNOWN(-1);
 

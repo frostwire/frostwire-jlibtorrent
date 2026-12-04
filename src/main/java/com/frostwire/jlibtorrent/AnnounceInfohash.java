@@ -114,6 +114,11 @@ import com.frostwire.jlibtorrent.swig.announce_infohash;
 public class AnnounceInfohash {
     private final announce_infohash swig;
 
+    /**
+     * Wraps an existing native libtorrent {@code announce_infohash} object. No copy is made.
+     *
+     * @param infohash the native object to wrap
+     */
     public AnnounceInfohash(announce_infohash infohash) {
         swig = infohash;
     }

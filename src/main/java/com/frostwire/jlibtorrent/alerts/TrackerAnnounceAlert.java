@@ -38,6 +38,9 @@ public final class TrackerAnnounceAlert extends TrackerAlert<tracker_announce_al
 
         STOPPED(3),
 
+        /**
+         * A native value jlibtorrent does not know, for example one added by a newer libtorrent.
+         */
         UNKNOWN(-1);
 
         TrackerAnnounceEvent(int swigValue) {
@@ -50,6 +53,12 @@ public final class TrackerAnnounceAlert extends TrackerAlert<tracker_announce_al
             return swigValue;
         }
 
+        /**
+         * Finds the constant for a native libtorrent value.
+         *
+         * @param swigValue the native value
+         * @return the matching constant, or {@code UNKNOWN} if jlibtorrent does not know the value (for example one added by a newer libtorrent)
+         */
         public static TrackerAnnounceEvent fromSwig(int swigValue) {
             TrackerAnnounceEvent[] enumValues = TrackerAnnounceEvent.class.getEnumConstants();
             for (TrackerAnnounceEvent ev : enumValues) {

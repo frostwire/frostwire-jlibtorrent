@@ -11,6 +11,11 @@ import com.frostwire.jlibtorrent.swig.peer_unsnubbed_alert;
  */
 public final class PeerUnsnubbedAlert extends PeerAlert<peer_unsnubbed_alert> {
 
+    /**
+     * Wraps an existing native libtorrent {@code peer_unsnubbed_alert} object. No copy is made.
+     *
+     * @param alert the native object to wrap
+     */
     public PeerUnsnubbedAlert(peer_unsnubbed_alert alert) {
         super(alert);
     }
