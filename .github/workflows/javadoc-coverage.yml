@@ -17,7 +17,8 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/setup-java@v6
         with:
-          java-version: '17'
+          # JDK 21, not 17: its doclint also reports "empty comment" and "no main description", which the baseline counts
+          java-version: '21'
           distribution: 'temurin'
           cache: 'gradle'
       - run: ./gradlew --no-daemon javadocCoverage
