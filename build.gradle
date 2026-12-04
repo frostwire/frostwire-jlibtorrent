@@ -590,3 +590,5 @@ tasks.named('jacocoTestReport', JacocoReport) {
 tasks.named('jacocoTestCoverageVerification', JacocoCoverageVerification) {
     classDirectories.setFrom(handWrittenClasses())
 }
+
+apply from: "gradle/doc-coverage.gradle"
