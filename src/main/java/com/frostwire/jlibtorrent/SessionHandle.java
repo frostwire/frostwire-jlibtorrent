@@ -36,10 +36,22 @@ public class SessionHandle {
      */
     public static final remove_flags_t DELETE_PARTFILE = session_handle.delete_partfile;
 
+    /**
+     * DHT announce flag: announce to the DHT as a seed (libtorrent's {@code dht::announce::seed}). For {@link #dhtAnnounce(Sha1Hash, int, byte)}.
+     */
     public static final int DHT_ANNOUNCE_SEED = 1;
 
+    /**
+     * DHT announce flag: set the BEP 5 {@code implied_port} flag, which tells the network to use the source UDP port of the
+     * announce as the listen port instead of the one in the message. This may improve NAT traversal when using uTP.
+     * For {@link #dhtAnnounce(Sha1Hash, int, byte)}.
+     */
     public static final int DHT_ANNOUNCE_IMPLIED_PORT = 1 << 1;
 
+    /**
+     * DHT announce flag: the announced port is the port of the SSL listen socket (libtorrent's
+     * {@code dht::announce::ssl_torrent}). For {@link #dhtAnnounce(Sha1Hash, int, byte)}.
+     */
     public static final int DHT_ANNOUNCE_SSL_TORRENT = 1 << 2;
 
     /**
@@ -76,14 +88,28 @@ public class SessionHandle {
      */
     public static final session_flags_t PAUSED = session_handle.paused;
 
+    /**
+     * Port mapping protocol for {@link #addPortMapping(PortmapProtocol, int, int)}: map a TCP port.
+     */
     public static final portmap_protocol TCP = session_handle.tcp;
 
+    /**
+     * Port mapping protocol for {@link #addPortMapping(PortmapProtocol, int, int)}: map a UDP port.
+     */
     public static final portmap_protocol UDP = session_handle.udp;
 
 
+    /**
+     * The native session handle every method of this class forwards to.
+     */
     protected final session_handle s;
 
     /**
+     * Wraps a native session handle. A {@code SessionHandle} does not own the session: it stays valid only
+     * while the session exists, see {@link #isValid()}.
+     *
+     * @param s the native object
+     *
      * @param s the native object
      */
     public SessionHandle(session_handle s) {
@@ -91,12 +117,22 @@ public class SessionHandle {
     }
 
     /**
+     * Returns the native object this handle wraps.
+     *
+     * @return the native object
+     *
      * @return the native object
      */
     public session_handle swig() {
         return s;
     }
 
+    /**
+     * Returns whether this handle still refers to a live session. Once the session has been destroyed every
+     * handle to it expires and this returns {@code false}.
+     *
+     * @return {@code true} while the session exists
+     */
     public boolean isValid() {
         return s.is_valid();
     }
@@ -250,6 +286,12 @@ public class SessionHandle {
         }
     }
 
+    /**
+     * Adds a torrent to the session asynchronously. The call returns immediately; when the torrent has been
+     * added, an {@code add_torrent_alert} is posted carrying its handle (or the error).
+     *
+     * @param params what to add and how, see {@link AddTorrentParams}
+     */
     public void asyncAddTorrent(AddTorrentParams params) {
         s.async_add_torrent(params.swig());
     }
@@ -305,6 +347,11 @@ public class SessionHandle {
         s.resume();
     }
 
+    /**
+     * Returns whether the session is currently paused, see {@link #pause()}.
+     *
+     * @return {@code true} if the session is paused
+     */
     public boolean isPaused() {
         return s.is_paused();
     }
@@ -348,6 +395,11 @@ public class SessionHandle {
     // and false
     // otherwise.
 
+    /**
+     * Returns whether the DHT node is running.
+     *
+     * @return {@code true} if the DHT is running
+     */
     public boolean isDhtRunning() {
         return s.is_dht_running();
     }
@@ -375,6 +427,11 @@ public class SessionHandle {
     }
 
     /**
+     * Returns a copy of the session's current settings. Changing the copy has no effect until it is applied
+     * with {@code applySettings}.
+     *
+     * @return a copy of the internal settings
+     *
      * @return a copy of the internal settings
      */
     public SettingsPack settings() {
@@ -405,6 +462,11 @@ public class SessionHandle {
         return arr;
     }
 
+    /**
+     * Removes a port mapping created by {@link #addPortMapping(PortmapProtocol, int, int)}.
+     *
+     * @param handle a mapping id returned by {@link #addPortMapping(PortmapProtocol, int, int)}
+     */
     public void deletePortMapping(int handle) {
         s.delete_port_mapping_ex(handle);
     }
@@ -478,45 +540,19 @@ public class SessionHandle {
         return new Sha1Hash(s.dht_put_item(entry.swig()));
     }
 
-    // store an immutable item. The ``key`` is the public key the blob is
-    // to be stored under. The optional ``salt`` argument is a string that
-    // is to be mixed in with the key when determining where in the DHT
-    // the value is to be stored. The callback function is called from within
-    // the libtorrent network thread once we've found where to store the blob,
-    // possibly with the current value stored under the key.
-    // The values passed to the callback functions are:
-    //
-    // entry& value
-    // 	the current value stored under the key (may be empty). Also expected
-    // 	to be set to the value to be stored by the function.
-    //
-    // boost::array<char,64>& signature
-    // 	the signature authenticating the current value. This may be zeroes
-    // 	if there is currently no value stored. The function is expected to
-    // 	fill in this buffer with the signature of the new value to store.
-    // 	To generate the signature, you may want to use the
-    // 	``sign_mutable_item`` function.
-    //
-    // boost::uint64_t& seq
-    // 	current sequence number. May be zero if there is no current value.
-    // 	The function is expected to set this to the new sequence number of
-    // 	the value that is to be stored. Sequence numbers must be monotonically
-    // 	increasing. Attempting to overwrite a value with a lower or equal
-    // 	sequence number will fail, even if the signature is correct.
-    //
-    // std::string const& salt
-    // 	this is the salt that was used for this put call.
-    //
-    // Since the callback function ``cb`` is called from within libtorrent,
-    // it is critical to not perform any blocking operations. Ideally not
-    // even locking a mutex. Pass any data required for this function along
-    // with the function object's context and make the function entirely
-    // self-contained. The only reason data blobs' values are computed
-    // via a function instead of just passing in the new value is to avoid
-    // race conditions. If you want to *update* the value in the DHT, you
-    // must first retrieve it, then modify it, then write it back. The way
-    // the DHT works, it is natural to always do a lookup before storing and
-    // calling the callback in between is convenient.
+    /**
+     * Stores a mutable item (BEP 44) in the DHT under the given public key and salt.
+     * <p>
+     * The value of the item becomes {@code entry}. The sequence number is the one currently stored in the DHT
+     * for this key and salt plus one ({@code 1} when nothing is stored yet), and the item is signed with
+     * {@code privateKey}; to replace an item you do not need to read it first. When the operation completes a
+     * {@code dht_put_alert} is posted. The key material is copied before the request is queued.
+     *
+     * @param publicKey the public key of the item (an Ed25519 key, see {@link Ed25519})
+     * @param privateKey the matching private key, used to sign the item
+     * @param entry the value to store
+     * @param salt the salt that, with the public key, selects the item; an empty array for none
+     */
     public void dhtPutItem(byte[] publicKey, byte[] privateKey, Entry entry, byte[] salt) {
         byte_vector pub = Vectors.bytes2byte_vector(publicKey);
         byte_vector priv = Vectors.bytes2byte_vector(privateKey);
@@ -531,6 +567,11 @@ public class SessionHandle {
     }
 
     /**
+     * Issues a DHT {@code get_peers} request for the info-hash. The peers found are posted back in a
+     * {@code dht_get_peers_reply_alert}.
+     *
+     * @param infoHash the info-hash to look up
+     *
      * @param infoHash
      */
     public void dhtGetPeers(Sha1Hash infoHash) {
@@ -538,6 +579,16 @@ public class SessionHandle {
     }
 
     /**
+     * Issues a DHT announce request for the info-hash, advertising the given port.
+     * <p>
+     * This is meant for advanced, custom use of the DHT: torrents that are eligible to be announced to the DHT
+     * are announced automatically by libtorrent. This call is not affected by the {@code announce_port} setting.
+     *
+     * @param infoHash the info-hash to announce
+     * @param port the port to advertise; {@code 0} implies the source port of the DHT message
+     * @param flags a combination of {@link #DHT_ANNOUNCE_SEED}, {@link #DHT_ANNOUNCE_IMPLIED_PORT} and
+     *              {@link #DHT_ANNOUNCE_SSL_TORRENT}
+     *
      * @param infoHash
      * @param port
      * @param flags
@@ -547,6 +598,11 @@ public class SessionHandle {
     }
 
     /**
+     * Issues a DHT announce request for the info-hash with the default port ({@code 0}, which implies the source
+     * port of the DHT message) and no flags. See {@link #dhtAnnounce(Sha1Hash, int, byte)}.
+     *
+     * @param infoHash the info-hash to announce
+     *
      * @param infoHash
      */
     public void dhtAnnounce(Sha1Hash infoHash) {
@@ -554,6 +610,16 @@ public class SessionHandle {
     }
 
     /**
+     * Sends an arbitrary DHT request directly to an endpoint. It is intended for use by plugins.
+     * <p>
+     * When a response arrives or the request times out, a {@code dht_direct_response_alert} is posted with the
+     * response (if any) and {@code userdata}. It is always posted, whatever the alert mask. The request is not
+     * subject to the IP filter: the endpoint is queried even if the filter blocks it.
+     *
+     * @param endp the node to send the request to
+     * @param entry the request, a bencoded dictionary
+     * @param userdata a value handed back in the response alert
+     *
      * @param endp
      * @param entry
      * @param userdata
@@ -563,6 +629,12 @@ public class SessionHandle {
     }
 
     /**
+     * Sends an arbitrary DHT request directly to an endpoint, without user data.
+     * See {@link #dhtDirectRequest(UdpEndpoint, Entry, long)}.
+     *
+     * @param endp the node to send the request to
+     * @param entry the request, a bencoded dictionary
+     *
      * @param endp
      * @param entry
      */
@@ -582,6 +654,11 @@ public class SessionHandle {
         return s.listen_port();
     }
 
+    /**
+     * Returns the port used for incoming SSL connections.
+     *
+     * @return the SSL listen port, or {@code 0} if no SSL listen port is open
+     */
     public int getSslListenPort() {
         return s.ssl_listen_port();
     }
