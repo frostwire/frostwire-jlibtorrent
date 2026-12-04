@@ -272,6 +272,13 @@ public final class TorrentBuilder {
     }
 
     /**
+     * The alignment value stored by {@link #alignment(int)}, in bytes; -1 (the default) means the piece size.
+     * <p>
+     * Older libtorrent aligned large files to this size with pad files. libtorrent 2.1's
+     * {@code create_torrent} has no alignment parameter (the {@code optimize_alignment} flag is deprecated
+     * and pad files follow the piece length), so the value is kept but never used when generating.
+     *
+     * @return the stored alignment in bytes, -1 for the piece size
      * @deprecated libtorrent 2.1 has no alignment parameter (pad files are always
      * aligned to the piece length), so this value is stored but never applied.
      */

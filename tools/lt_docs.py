@@ -356,7 +356,15 @@ def rst_to_md(text):
         if para.rstrip().endswith('::') and not para.lstrip().startswith('..'):
             para = para.rstrip()[:-1]
             lit = True
-        t = '\n'.join(l.strip() if not re.match(r'^\s*([*\-]|\d+\.)\s', l) else l.strip() for l in lines)
+        items = []
+        for l in lines:
+            if re.match(r'^\s*([*\-]|\d+\.)\s', l):
+                items.append(l.strip())
+            elif items:
+                items[-1] += ' ' + l.strip()
+            else:
+                items.append(l.strip())
+        t = '\n'.join(items)
         t = re.sub(r'``([^`]+)``', r'`\1`', t)
         t = re.sub(r'`([^`<]+?)(?:\s*<[^`]*>)?`_{1,2}', r'\1', t)
         t = re.sub(r':\w+:`([^`]+)`', r'`\1`', t)
