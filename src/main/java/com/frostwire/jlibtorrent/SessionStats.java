@@ -36,8 +36,8 @@ import com.frostwire.jlibtorrent.alerts.SessionStatsAlert;
  * long totalUp = stats.totalUpload();      // All bytes ever uploaded
  *
  * // Current rates (bytes per second, 5-second average)
- * long downloadRate = stats.downloadRate();  // KB/s (approx)
- * long uploadRate = stats.uploadRate();      // KB/s (approx)
+ * long downloadRate = stats.downloadRate();  // bytes per second
+ * long uploadRate = stats.uploadRate();      // bytes per second
  *
  * // DHT network status
  * long dhtNodes = stats.dhtNodes();  // Number of DHT nodes in routing table
@@ -146,30 +146,80 @@ public final class SessionStats {
         }
     }
 
+    /**
+     * Total bytes downloaded by the session since this object was created (or last cleared):
+     * payload + protocol + IP overhead, see the class description.
+     * <p>
+     * Unit: bytes. Cumulative: it only grows, and it is not persisted across process restarts.
+     * It is the sum of {@code net.recv_bytes} (payload and BitTorrent protocol bytes) and
+     * {@code net.recv_ip_overhead_bytes} (an estimate of the TCP/IP and uTP header cost), taken
+     * from the {@link com.frostwire.jlibtorrent.alerts.SessionStatsAlert} counters.
+     *
+     * @return bytes downloaded so far, 0 until the first stats alert has been processed
+     * @see StatsMetric#NET_RECV_BYTES_COUNTER_NAME
+     */
     public long totalDownload() {
         return stat[DOWNLOAD_PAYLOAD].total() +
                 stat[DOWNLOAD_PROTOCOL].total() +
                 stat[DOWNLOAD_IP_PROTOCOL].total();
     }
 
+    /**
+     * Total bytes uploaded by the session since this object was created (or last cleared):
+     * payload + protocol + IP overhead, see the class description.
+     * <p>
+     * Unit: bytes. Cumulative: it only grows, and it is not persisted across process restarts.
+     * It is the sum of {@code net.sent_bytes} (payload and BitTorrent protocol bytes) and
+     * {@code net.sent_ip_overhead_bytes} (an estimate of the TCP/IP and uTP header cost).
+     *
+     * @return bytes uploaded so far, 0 until the first stats alert has been processed
+     * @see StatsMetric#NET_SENT_BYTES_COUNTER_NAME
+     */
     public long totalUpload() {
         return stat[UPLOAD_PAYLOAD].total() +
                 stat[UPLOAD_PROTOCOL].total() +
                 stat[UPLOAD_IP_PROTOCOL].total();
     }
 
+    /**
+     * Current download rate of the whole session: payload + protocol + IP overhead, smoothed
+     * with a 5 second sliding average (see the class description).
+     * <p>
+     * Unit: bytes per second. This is the rate on the wire, so it is higher than the sum of the
+     * per-torrent payload download rates ({@link TorrentStatus#downloadPayloadRate()}).
+     *
+     * @return the smoothed download rate in bytes per second, 0 when idle
+     */
     public long downloadRate() {
         return stat[DOWNLOAD_PAYLOAD].rate() +
                 stat[DOWNLOAD_PROTOCOL].rate() +
                 stat[DOWNLOAD_IP_PROTOCOL].rate();
     }
 
+    /**
+     * Current upload rate of the whole session: payload + protocol + IP overhead, smoothed
+     * with a 5 second sliding average (see the class description).
+     * <p>
+     * Unit: bytes per second. This is the rate on the wire, so it is higher than the sum of the
+     * per-torrent payload upload rates ({@link TorrentStatus#uploadPayloadRate()}).
+     *
+     * @return the smoothed upload rate in bytes per second, 0 when idle
+     */
     public long uploadRate() {
         return stat[UPLOAD_PAYLOAD].rate() +
                 stat[UPLOAD_PROTOCOL].rate() +
                 stat[UPLOAD_IP_PROTOCOL].rate();
     }
 
+    /**
+     * Number of nodes in the DHT routing table at the time of the last stats alert.
+     * <p>
+     * Unit: node count (a gauge, it goes up and down). It is the {@code dht.dht_nodes} metric,
+     * see {@link StatsMetric#DHT_NODES_GAUGE_NAME}. It stays 0 while the DHT is disabled or has
+     * not bootstrapped yet.
+     *
+     * @return the number of DHT routing table nodes
+     */
     public long dhtNodes() {
         return dhtNodes;
     }

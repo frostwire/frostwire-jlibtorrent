@@ -127,55 +127,114 @@ import com.frostwire.jlibtorrent.swig.stats_metric;
 public final class StatsMetric {
 
     /**
-     * <b>Metric</b> <code>net.sent_payload_bytes</code> (counter: cumulative, only increases).
-     * <p>total number of bytes sent and received by the session
-     * <!-- libtorrent:metric:net.sent_payload_bytes -->
+     * Bytes of torrent payload (piece data) sent by the session, cumulative.
+     * <p>
+     * Unit: bytes. Counts only the file data in piece messages, not the protocol messages around it. Included in {@code net.sent_bytes}.
+     * <p>
+     * <b>Type:</b> counter (cumulative, only increases). Read it with the matching {@code _INDEX} constant
+     * from a {@link com.frostwire.jlibtorrent.alerts.SessionStatsAlert}.
+     * <p>
+     * Metric name {@code net.sent_payload_bytes}.
      */
     public static final String NET_SENT_PAYLOAD_BYTES_COUNTER_NAME = "net.sent_payload_bytes";
     /**
-     * <b>Metric</b> <code>net.sent_bytes</code> (counter: cumulative, only increases).
-     * <p>total number of bytes sent and received by the session
-     * <!-- libtorrent:metric:net.sent_bytes -->
+     * Total bytes sent by the session: payload plus BitTorrent protocol messages, cumulative.
+     * <p>
+     * Unit: bytes. Equals payload + protocol; it does not include the TCP/IP header cost, which is {@code net.sent_ip_overhead_bytes}.
+     * <p>
+     * <b>Type:</b> counter (cumulative, only increases). Read it with the matching {@code _INDEX} constant
+     * from a {@link com.frostwire.jlibtorrent.alerts.SessionStatsAlert}.
+     * <p>
+     * Metric name {@code net.sent_bytes}.
      */
     public static final String NET_SENT_BYTES_COUNTER_NAME = "net.sent_bytes";
     /**
-     * <b>Metric</b> <code>net.sent_ip_overhead_bytes</code> (counter: cumulative, only increases).
-     * <p>total number of bytes sent and received by the session
-     * <!-- libtorrent:metric:net.sent_ip_overhead_bytes -->
+     * Estimated bytes of IP/TCP/UDP header overhead of everything sent, cumulative.
+     * <p>
+     * Unit: bytes. An estimate, not a measurement: libtorrent assumes an MTU of 1500 and adds the header size for each packet that data of that size would need (it also counts the TCP handshake packets).
+     * <p>
+     * <b>Type:</b> counter (cumulative, only increases). Read it with the matching {@code _INDEX} constant
+     * from a {@link com.frostwire.jlibtorrent.alerts.SessionStatsAlert}.
+     * <p>
+     * Metric name {@code net.sent_ip_overhead_bytes}.
      */
     public static final String NET_SENT_IP_OVERHEAD_BYTES_COUNTER_NAME = "net.sent_ip_overhead_bytes";
     /**
-     * <b>Metric</b> <code>net.recv_payload_bytes</code> (counter: cumulative, only increases).
-     * <p>total number of bytes sent and received by the session
-     * <!-- libtorrent:metric:net.recv_payload_bytes -->
+     * Bytes of torrent payload (piece data) received by the session, cumulative.
+     * <p>
+     * Unit: bytes. Counts only the file data in piece messages. Included in {@code net.recv_bytes}.
+     * <p>
+     * <b>Type:</b> counter (cumulative, only increases). Read it with the matching {@code _INDEX} constant
+     * from a {@link com.frostwire.jlibtorrent.alerts.SessionStatsAlert}.
+     * <p>
+     * Metric name {@code net.recv_payload_bytes}.
      */
     public static final String NET_RECV_PAYLOAD_BYTES_COUNTER_NAME = "net.recv_payload_bytes";
     /**
-     * <b>Metric</b> <code>net.recv_bytes</code> (counter: cumulative, only increases).
-     * <p>total number of bytes sent and received by the session
-     * <!-- libtorrent:metric:net.recv_bytes -->
+     * Total bytes received by the session: payload plus BitTorrent protocol messages, cumulative.
+     * <p>
+     * Unit: bytes. Equals payload + protocol; it does not include the TCP/IP header cost, which is {@code net.recv_ip_overhead_bytes}.
+     * <p>
+     * <b>Type:</b> counter (cumulative, only increases). Read it with the matching {@code _INDEX} constant
+     * from a {@link com.frostwire.jlibtorrent.alerts.SessionStatsAlert}.
+     * <p>
+     * Metric name {@code net.recv_bytes}.
      */
     public static final String NET_RECV_BYTES_COUNTER_NAME = "net.recv_bytes";
     /**
-     * <b>Metric</b> <code>net.recv_ip_overhead_bytes</code> (counter: cumulative, only increases).
-     * <p>total number of bytes sent and received by the session
-     * <!-- libtorrent:metric:net.recv_ip_overhead_bytes -->
+     * Estimated bytes of IP/TCP/UDP header overhead of everything received, cumulative.
+     * <p>
+     * Unit: bytes. An estimate, not a measurement, computed the same way as {@code net.sent_ip_overhead_bytes}.
+     * <p>
+     * <b>Type:</b> counter (cumulative, only increases). Read it with the matching {@code _INDEX} constant
+     * from a {@link com.frostwire.jlibtorrent.alerts.SessionStatsAlert}.
+     * <p>
+     * Metric name {@code net.recv_ip_overhead_bytes}.
      */
     public static final String NET_RECV_IP_OVERHEAD_BYTES_COUNTER_NAME = "net.recv_ip_overhead_bytes";
 
+    /**
+     * Index of {@link #NET_SENT_PAYLOAD_BYTES_COUNTER_NAME} in the values of a {@link com.frostwire.jlibtorrent.alerts.SessionStatsAlert}
+     * (pass it to {@code SessionStatsAlert.value(int)}). The value is a cumulative byte count.
+     */
     public static final int NET_SENT_PAYLOAD_BYTES_COUNTER_INDEX = LibTorrent.findMetricIdx(NET_SENT_PAYLOAD_BYTES_COUNTER_NAME);
+    /**
+     * Index of {@link #NET_SENT_BYTES_COUNTER_NAME} in the values of a {@link com.frostwire.jlibtorrent.alerts.SessionStatsAlert}
+     * (pass it to {@code SessionStatsAlert.value(int)}). The value is a cumulative byte count.
+     */
     public static final int NET_SENT_BYTES_COUNTER_INDEX = LibTorrent.findMetricIdx(NET_SENT_BYTES_COUNTER_NAME);
+    /**
+     * Index of {@link #NET_SENT_IP_OVERHEAD_BYTES_COUNTER_NAME} in the values of a {@link com.frostwire.jlibtorrent.alerts.SessionStatsAlert}
+     * (pass it to {@code SessionStatsAlert.value(int)}). The value is a cumulative byte count.
+     */
     public static final int NET_SENT_IP_OVERHEAD_BYTES_COUNTER_INDEX = LibTorrent.findMetricIdx(NET_SENT_IP_OVERHEAD_BYTES_COUNTER_NAME);
+    /**
+     * Index of {@link #NET_RECV_PAYLOAD_BYTES_COUNTER_NAME} in the values of a {@link com.frostwire.jlibtorrent.alerts.SessionStatsAlert}
+     * (pass it to {@code SessionStatsAlert.value(int)}). The value is a cumulative byte count.
+     */
     public static final int NET_RECV_PAYLOAD_BYTES_COUNTER_INDEX = LibTorrent.findMetricIdx(NET_RECV_PAYLOAD_BYTES_COUNTER_NAME);
+    /**
+     * Index of {@link #NET_RECV_BYTES_COUNTER_NAME} in the values of a {@link com.frostwire.jlibtorrent.alerts.SessionStatsAlert}
+     * (pass it to {@code SessionStatsAlert.value(int)}). The value is a cumulative byte count.
+     */
     public static final int NET_RECV_BYTES_COUNTER_INDEX = LibTorrent.findMetricIdx(NET_RECV_BYTES_COUNTER_NAME);
+    /**
+     * Index of {@link #NET_RECV_IP_OVERHEAD_BYTES_COUNTER_NAME} in the values of a {@link com.frostwire.jlibtorrent.alerts.SessionStatsAlert}
+     * (pass it to {@code SessionStatsAlert.value(int)}). The value is a cumulative byte count.
+     */
     public static final int NET_RECV_IP_OVERHEAD_BYTES_COUNTER_INDEX = LibTorrent.findMetricIdx(NET_RECV_IP_OVERHEAD_BYTES_COUNTER_NAME);
 
     /**
-     * <b>Metric</b> <code>dht.dht_nodes</code> (gauge: instantaneous value).
-     * <p>The number of nodes in the DHT routing table
-     * <!-- libtorrent:metric:dht.dht_nodes -->
+     * Number of nodes in the DHT routing table.
+     * <p>
+     * Unit: node count. <b>Type:</b> gauge (instantaneous, goes up and down). Stays 0 while the DHT
+     * is disabled or has not bootstrapped. Metric name {@code dht.dht_nodes}.
      */
     public static final String DHT_NODES_GAUGE_NAME = "dht.dht_nodes";
+    /**
+     * Index of {@link #DHT_NODES_GAUGE_NAME} in the values of a {@link com.frostwire.jlibtorrent.alerts.SessionStatsAlert}
+     * (pass it to {@code SessionStatsAlert.value(int)}). The value is a node count.
+     */
     public static final int DHT_NODES_GAUGE_INDEX = LibTorrent.findMetricIdx(DHT_NODES_GAUGE_NAME);
 
     // -----------------------------------------------------------------------
@@ -379,7 +438,9 @@ public final class StatsMetric {
      */
     public static final int FILE_POOL_SIZE_GAUGE_INDEX = LibTorrent.findMetricIdx(FILE_POOL_SIZE_GAUGE_NAME);
 
+    /** Value of {@link #type} for a counter: a cumulative value that only increases, take differences to get a rate. */
     public static final int TYPE_COUNTER = metric_type_t.counter.swigValue();
+    /** Value of {@link #type} for a gauge: an instantaneous value that can go up and down. */
     public static final int TYPE_GAUGE = metric_type_t.gauge.swigValue();
 
     StatsMetric(stats_metric sm) {
@@ -388,12 +449,16 @@ public final class StatsMetric {
         this.type = sm.getType().swigValue();
     }
 
+    /** The metric name as libtorrent reports it, {@code category.name} such as {@code net.sent_bytes}. */
     public final String name;
 
+    /** Position of this metric's value in the values of a {@link com.frostwire.jlibtorrent.alerts.SessionStatsAlert}. */
     public final int valueIndex;
 
+    /** {@link #TYPE_COUNTER} or {@link #TYPE_GAUGE}. */
     public final int type;
 
+    /** @return {@code name:valueIndex:counter|gauge}, for logging */
     @Override
     public String toString() {
         return name + ":" + valueIndex + ":" + typeStr();
