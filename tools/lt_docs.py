@@ -256,8 +256,24 @@ def rst_to_html(text):
         t = re.sub(r'\*\*([^*]+)\*\*', r'<b>\1</b>', t)
         return t
 
+    literal_next = False
     for p in paras:
         lines = p.split('\n')
+        esc = lambda t: html.escape(t, quote=False).replace('@', '&#64;').replace('{', '&#123;').replace('}', '&#125;')
+        if literal_next:
+            literal_next = False
+            out.append('<pre>' + esc('\n'.join(l.strip() for l in lines)) + '</pre>')
+            continue
+        if len(lines) == 1 and re.match(r'\s*\.\.\s+(code|code-block|parsed-literal)', p):
+            literal_next = True
+            continue
+        if p.strip() == '::':
+            literal_next = True
+            continue
+        if p.rstrip().endswith('::') and not p.lstrip().startswith('..'):
+            literal_next = True
+            p = p.rstrip()[:-1]
+            lines = p.split('\n')
         if re.match(r'\s*\.\.\s+(code|code-block|parsed-literal)', lines[0]) or all(l.startswith(('\t', '  ')) for l in lines[1:]) and re.match(r'.*::\s*$', lines[0]) and len(lines) > 1:
             body = lines[1:] if re.match(r'.*::\s*$', lines[0]) else lines[1:]
             body = [l for l in body if not l.strip().startswith(':')]
@@ -396,7 +412,7 @@ def map_declaration(path, lines, i, index):
     m = re.match(r'^([A-Z][A-Z0-9_]*)\((.*)\)[,;]?\s*(//.*)?$', decl)
     if m:
         arg = m.group(2)
-        mm = re.search(r'\b(\w+)\.(\w+)(?:\.swigValue\(\))?', arg)
+        mm = re.search(r'\b(\w+)\.(\w+)\.swigValue\(\)', arg) or re.search(r'\b(\w+)\.(\w+)', arg)
         if mm:
             cls, mem = mm.groups()
             if mem == 'alert_type' and cls in index:

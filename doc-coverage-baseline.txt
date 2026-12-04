@@ -246,16 +246,8 @@ src/main/java/com/frostwire/jlibtorrent/alerts/PeerLogAlert.java|OUTGOING_MESSAG
 src/main/java/com/frostwire/jlibtorrent/alerts/PeerLogAlert.java|public Direction direction() {
 src/main/java/com/frostwire/jlibtorrent/alerts/PeerLogAlert.java|public int swig() {
 src/main/java/com/frostwire/jlibtorrent/alerts/PeerLogAlert.java|public static Direction fromSwig(int swigValue) {
-src/main/java/com/frostwire/jlibtorrent/alerts/PerformanceAlert.java|DOWNLOAD_LIMIT_TOO_LOW(performance_alert.performance_warning_t.download_limit_too_low.swigValue()),
 src/main/java/com/frostwire/jlibtorrent/alerts/PerformanceAlert.java|NUM_WARNINGS(performance_alert.performance_warning_t.num_warnings.swigValue()),
-src/main/java/com/frostwire/jlibtorrent/alerts/PerformanceAlert.java|OUTSTANDING_DISK_BUFFER_LIMIT_REACHED(performance_alert.performance_warning_t.outstanding_disk_buffer_limit_reached.swigValue()),
-src/main/java/com/frostwire/jlibtorrent/alerts/PerformanceAlert.java|OUTSTANDING_REQUEST_LIMIT_REACHED(performance_alert.performance_warning_t.outstanding_request_limit_reached.swigValue()),
-src/main/java/com/frostwire/jlibtorrent/alerts/PerformanceAlert.java|SEND_BUFFER_WATERMARK_TOO_LOW(performance_alert.performance_warning_t.send_buffer_watermark_too_low.swigValue()),
 src/main/java/com/frostwire/jlibtorrent/alerts/PerformanceAlert.java|TOO_FEW_FILE_DESCRIPTORS(performance_alert.performance_warning_t.too_few_file_descriptors.swigValue()),
-src/main/java/com/frostwire/jlibtorrent/alerts/PerformanceAlert.java|TOO_FEW_OUTGOING_PORTS(performance_alert.performance_warning_t.too_few_outgoing_ports.swigValue()),
-src/main/java/com/frostwire/jlibtorrent/alerts/PerformanceAlert.java|TOO_HIGH_DISK_QUEUE_LIMIT(performance_alert.performance_warning_t.too_high_disk_queue_limit.swigValue()),
-src/main/java/com/frostwire/jlibtorrent/alerts/PerformanceAlert.java|TOO_MANY_OPTIMISTIC_UNCHOKE_SLOTS(performance_alert.performance_warning_t.too_many_optimistic_unchoke_slots.swigValue()),
-src/main/java/com/frostwire/jlibtorrent/alerts/PerformanceAlert.java|UPLOAD_LIMIT_TOO_LOW(performance_alert.performance_warning_t.upload_limit_too_low.swigValue()),
 src/main/java/com/frostwire/jlibtorrent/alerts/PerformanceAlert.java|public PerformanceWarning getWarningCode() {
 src/main/java/com/frostwire/jlibtorrent/alerts/PerformanceAlert.java|public enum PerformanceWarning {
 src/main/java/com/frostwire/jlibtorrent/alerts/PerformanceAlert.java|public int getSwig() {
