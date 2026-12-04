@@ -27,6 +27,8 @@ Usage (run from the repository root):
   tools/lt_docs.py sync    [--dry-run]    refresh every marked block from the current libtorrent sources
   tools/lt_docs.py check                  exit 1 if a marked block differs from upstream
   tools/lt_docs.py unmapped               list undocumented declarations that have no upstream symbol
+  tools/lt_docs.py fill-tags [--dry-run]  fill empty @return/@param tags from the description
+  tools/lt_docs.py units   [--strict]     report numeric getters whose Javadoc names no unit or quantity
 
 After `fill` run ./gradlew javadocCoverage -PdocCoverageUpdate to shrink the ratchet baseline.
 Never edit generated SWIG output (src/main/java/.../swig): it is not part of the published API.
@@ -344,6 +346,8 @@ def to_javadoc(symbol, entry, indent, extra_tags=None, first_paragraph=False):
     body = re.sub(r'</p>', '', body)
     lines = body.split('\n')
     lines.append(MARK % symbol)
+    if extra_tags:
+        lines.append('')
     for t in (extra_tags or []):
         lines.append(t)
     pad = ' ' * indent
@@ -433,7 +437,21 @@ def swig_imports(lines):
 
 
 def declaration_body(lines, i, limit=40):
-    return '\n'.join(lines[i:i + limit])
+    """The declaration line and, for a method, its body up to the closing brace (not what follows)."""
+    out = []
+    depth = 0
+    opened = False
+    for l in lines[i:i + limit]:
+        out.append(l)
+        code = re.sub(r'//.*', '', re.sub(r'"(\\.|[^"\\])*"', '""', l))
+        depth += code.count('{') - code.count('}')
+        if '{' in code:
+            opened = True
+        if opened and depth <= 0:
+            break
+        if not opened and code.rstrip().endswith(';'):
+            break
+    return '\n'.join(out)
 
 
 def map_declaration(path, lines, i, index):
@@ -671,6 +689,15 @@ def sync(index, dry, check_only=False):
         lines, blocks = marked_blocks(path)
         if not blocks:
             continue
+        # a marked block must sit on the declaration that maps to its symbol
+        for s, e, sym in blocks:
+            j = e + 1
+            while j < len(lines) and lines[j].strip().startswith('@'):
+                j += 1
+            r = map_declaration(path, lines, j, index) if j < len(lines) else None
+            if not r or r[0] != sym:
+                print('%s:%d: %s does not describe %s' % (relpath(path), s + 1, sym, lines[j].strip() if j < len(lines) else '?'))
+                drift += 1
         for s, e, sym in sorted(blocks, reverse=True):
             if sym not in index:
                 print('%s: symbol %s no longer upstream' % (relpath(path), sym))
@@ -689,6 +716,74 @@ def sync(index, dry, check_only=False):
     return drift
 
 
+PARAM_MEANING = {
+    'piece': 'the piece index, counted from 0', 'pieceIndex': 'the piece index, counted from 0',
+    'file': 'the file index, counted from 0', 'fileIndex': 'the file index, counted from 0',
+    'offset': 'the offset in bytes', 'size': 'the size in bytes', 'index': 'the index, counted from 0',
+    'path': 'the path', 'name': 'the name', 'url': 'the URL', 'ec': 'the error code',
+    'flags': 'the flags', 'priority': 'the priority', 'n': 'the number', 'l': 'the length in bytes',
+}
+
+
+def first_sentence(desc):
+    desc = re.sub(r'<[^>]+>', '', desc)
+    desc = re.sub(r'\{@code ([^}]*)\}', r'\1', desc)
+    desc = re.sub(r'\s+', ' ', desc).strip()
+    protected = desc.replace('i.e.', 'i\x00e\x00').replace('e.g.', 'e\x00g\x00')
+    m = re.match(r'(.+?[.!?])(\s|$)', protected)
+    sent = (m.group(1) if m else protected).replace('\x00', '.')
+    sent = sent.rstrip('.')
+    if len(sent) > 220 or not sent:
+        return None
+    if sent.lower().startswith('returns '):
+        sent = sent[8:]
+    elif sent.lower().startswith('get '):
+        sent = sent[4:]
+    first = sent.split()[0].lower().strip(',:')
+    if first not in ('the', 'a', 'an', 'true', 'false', 'number', 'total', 'string', 'list', 'current', 'whether', 'if', 'this', 'these', 'it'):
+        return None
+    return sent[0].lower() + sent[1:] if not sent[:2].isupper() else sent
+
+
+def fill_tags(dry):
+    """Empty @return / @param tags: reuse the first sentence of the description for @return and
+    the parameter name's usual meaning for @param (only for names whose meaning is fixed)."""
+    n = 0
+    for path in sorted(java_files()):
+        lines = open(path, encoding='utf-8').read().split('\n')
+        changed = False
+        for i, l in enumerate(lines):
+            m = re.match(r'^(\s*\* @)(return|param (\w+))\s*$', l)
+            if not m:
+                continue
+            k = i
+            while k >= 0 and '/**' not in lines[k]:
+                k -= 1
+            desc = []
+            for x in lines[k + 1:i]:
+                t = re.sub(r'^\s*\*\s?', '', x)
+                if t.startswith('@'):
+                    break
+                desc.append(t)
+            text = ' '.join(desc)
+            text = re.sub(r'<!--.*?-->', '', text)
+            if m.group(2) == 'return':
+                fs = first_sentence(text)
+                if fs:
+                    lines[i] = l.rstrip() + ' ' + fs
+                    changed = True
+                    n += 1
+            else:
+                meaning = PARAM_MEANING.get(m.group(3))
+                if meaning:
+                    lines[i] = l.rstrip() + ' ' + meaning
+                    changed = True
+                    n += 1
+        if changed and not dry:
+            open(path, 'w', encoding='utf-8').write('\n'.join(lines))
+    print('filled %d empty tag(s)%s' % (n, ' (dry run)' if dry else ''))
+
+
 def unmapped(index):
     base = baseline_set()
     n = 0
@@ -702,10 +797,42 @@ def unmapped(index):
     print('%d unmapped' % n, file=sys.stderr)
 
 
+UNIT_WORDS = re.compile(r'\b(bytes?|bits?|seconds?|milliseconds?|microseconds?|minutes?|hours?|ms|kib|kb|mib|percent|per ?mille|ppm|parts per|count|counts|number of|index|indices|id|ids|port|version|flags?|bitmask|ratio|fraction|enum|native|timestamp|epoch|ratio|fraction|limit|capacity|samples?|position|sequence|user data|integer)\b', re.I)
+NUMERIC_RET = re.compile(r'^\s*public\s+(?:static\s+)?(?:final\s+)?(int|long|short|float|double)\s+(\w+)\(')
+
+
+def units(strict):
+    """Report numeric-valued public methods whose Javadoc names no unit or quantity. Heuristic: a
+    description that mentions bytes, seconds, a count, an index, ... passes. Reports only; it
+    exits 1 only with --strict, so a wording choice never breaks the build by accident."""
+    bad = 0
+    for path in sorted(java_files()):
+        lines = open(path, encoding='utf-8').read().split('\n')
+        for i, l in enumerate(lines):
+            m = NUMERIC_RET.match(l)
+            if not m or m.group(2) in ('hashCode', 'swig', 'getSwig', 'value', 'size', 'compareTo', 'ordinal'):
+                continue
+            j = i - 1
+            deprecated = False
+            while j >= 0 and lines[j].strip().startswith('@'):
+                deprecated = deprecated or lines[j].strip().startswith('@Deprecated')
+                j -= 1
+            if deprecated or j < 0 or not lines[j].strip().endswith('*/'):
+                continue
+            k = block_start(lines, j)
+            text = ' '.join(re.sub(r'^\s*(/\*\*|\*/|\*)', '', x) for x in lines[k:j + 1])
+            if not UNIT_WORDS.search(text):
+                print('%s:%d %s' % (relpath(path), i + 1, l.strip()))
+                bad += 1
+    print('%d numeric method(s) without a unit or quantity in their Javadoc' % bad, file=sys.stderr)
+    return bad
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument('cmd', choices=['index', 'fill', 'sync', 'check', 'unmapped'])
+    ap.add_argument('cmd', choices=['index', 'fill', 'sync', 'check', 'unmapped', 'units', 'fill-tags'])
     ap.add_argument('--out')
+    ap.add_argument('--strict', action='store_true', help='units: exit 1 when something is reported')
     ap.add_argument('--dry-run', action='store_true')
     ap.add_argument('--only', help='only Java files whose path contains this text')
     ap.add_argument('--rev', help='libtorrent revision to read (default: the pin, LibTorrent.revision(); "worktree" reads ./libtorrent as is)')
@@ -728,6 +855,10 @@ def main():
         sys.exit(1 if sync(index, True, True) else 0)
     elif a.cmd == 'unmapped':
         unmapped(index)
+    elif a.cmd == 'fill-tags':
+        fill_tags(a.dry_run)
+    elif a.cmd == 'units':
+        sys.exit(1 if units(False) and a.strict else 0)
 
 
 if __name__ == '__main__':
