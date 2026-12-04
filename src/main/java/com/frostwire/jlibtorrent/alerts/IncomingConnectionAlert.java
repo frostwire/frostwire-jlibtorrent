@@ -108,7 +108,9 @@ public final class IncomingConnectionAlert extends AbstractAlert<incoming_connec
         private final int swigValue;
 
         /**
-         * @return the native libtorrent value of this constant
+         * The native libtorrent numeric value of this constant.
+         *
+         * @return the native value
          */
         public int swig() {
             return swigValue;

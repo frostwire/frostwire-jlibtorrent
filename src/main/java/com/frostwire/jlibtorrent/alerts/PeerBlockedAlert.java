@@ -82,15 +82,19 @@ public final class PeerBlockedAlert extends TorrentAlert<peer_blocked_alert> {
         private final int swigValue;
 
         /**
-         * @return
+         * The native libtorrent numeric value of this constant.
+         *
+         * @return the native value
          */
         public int swig() {
             return swigValue;
         }
 
         /**
-         * @param swigValue
-         * @return
+         * Finds the constant for a native libtorrent value.
+         *
+         * @param swigValue the native value
+         * @return the matching constant, or {@code UNKNOWN} if jlibtorrent does not know the value (for example one added by a newer libtorrent)
          */
         public static Reason fromSwig(int swigValue) {
             Reason[] enumValues = Reason.class.getEnumConstants();

@@ -481,7 +481,7 @@ def boilerplate(lines, i):
     m = re.match(r'^public (?:final )?(?:static )?(\w[\w<>, ]*) swig\(\) \{$', d)
     if m:
         if m.group(1) == 'int':
-            return ['@return the native libtorrent value of this constant']
+            return ['The native libtorrent numeric value of this constant.', '', '@return the native value']
         return ['Gives access to the native libtorrent object this class wraps.', '<p>', 'Advanced use only: the {@code swig} package is generated code and not part of the stable API.', '', '@return the underlying native object']
     m = re.match(r'^public static (\w+) fromSwig\((int|\w+) (\w+)\) \{$', d)
     if m:
@@ -594,7 +594,7 @@ def fill(index, dry, only=None, verbose=True):
                 k = block_start(lines, j)
                 new = text.rstrip('\n').split('\n')
                 old_tags = [l for l in lines[k:j + 1] if re.match(r'^\s*\*\s*@', l)]
-                generic = re.compile(r'@(return|param \w+)\s+(the |a )?(native|swig|java|enum|operation|corresponding)', re.I)
+                generic = re.compile(r'@(return|param \w+)\s*$|@(return|param \w+)\s+(the |a )?(native|swig|java|enum|operation|corresponding)', re.I)
                 if sym == 'boilerplate':
                     # keep a hand written, informative tag instead of the generic one
                     if any(not generic.search(t) for t in old_tags):

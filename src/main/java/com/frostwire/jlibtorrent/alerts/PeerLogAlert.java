@@ -98,15 +98,19 @@ public final class PeerLogAlert extends PeerAlert<peer_log_alert> {
         private final int swigValue;
 
         /**
-         * @return the native libtorrent value of this constant
+         * The native libtorrent numeric value of this constant.
+         *
+         * @return the native value
          */
         public int swig() {
             return swigValue;
         }
 
         /**
-         * @param swigValue
-         * @return
+         * Finds the constant for a native libtorrent value.
+         *
+         * @param swigValue the native value
+         * @return the matching constant, or {@code UNKNOWN} if jlibtorrent does not know the value (for example one added by a newer libtorrent)
          */
         public static Direction fromSwig(int swigValue) {
             Direction[] enumValues = Direction.class.getEnumConstants();

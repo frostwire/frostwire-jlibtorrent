@@ -96,7 +96,9 @@ public enum PortmapProtocol {
     private final int swigValue;
 
     /**
-     * @return the native libtorrent value of this constant
+     * The native libtorrent numeric value of this constant.
+     *
+     * @return the native value
      */
     public int swig() {
         return swigValue;

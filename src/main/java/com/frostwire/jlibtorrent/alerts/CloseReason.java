@@ -115,7 +115,7 @@ public enum CloseReason {
     INVALID_INFO_HASH(close_reason_t.invalid_info_hash.swigValue()),
 
     /**
-     *
+     * The connection is to ourselves: the peer id in the handshake is our own.
      */
     SELF_CONNECTION(close_reason_t.self_connection.swigValue()),
 
@@ -132,122 +132,122 @@ public enum CloseReason {
     METADATA_TOO_BIG(close_reason_t.metadata_too_big.swigValue()),
 
     /**
-     *
+     * The peer sent a BitTorrent message larger than the maximum libtorrent accepts.
      */
     MESSAGE_TOO_BIG(close_reason_t.message_too_big.swigValue()),
 
     /**
-     *
+     * The peer sent a message with an id libtorrent does not know.
      */
     INVALID_MESSAGE_ID(close_reason_t.invalid_message_id.swigValue()),
 
     /**
-     *
+     * The peer sent a malformed BitTorrent message.
      */
     INVALID_MESSAGE(close_reason_t.invalid_message.swigValue()),
 
     /**
-     *
+     * The peer sent a malformed {@code piece} message, a BitTorrent protocol violation.
      */
     INVALID_PIECE_MESSAGE(close_reason_t.invalid_piece_message.swigValue()),
 
     /**
-     *
+     * The peer sent a malformed {@code have} message, a BitTorrent protocol violation.
      */
     INVALID_HAVE_MESSAGE(close_reason_t.invalid_have_message.swigValue()),
 
     /**
-     *
+     * The peer sent a malformed {@code bitfield} message, a BitTorrent protocol violation.
      */
     INVALID_BITFIELD_MESSAGE(close_reason_t.invalid_bitfield_message.swigValue()),
 
     /**
-     *
+     * The peer sent a malformed {@code choke} message, a BitTorrent protocol violation.
      */
     INVALID_CHOKE_MESSAGE(close_reason_t.invalid_choke_message.swigValue()),
 
     /**
-     *
+     * The peer sent a malformed {@code unchoke} message, a BitTorrent protocol violation.
      */
     INVALID_UNCHOKE_MESSAGE(close_reason_t.invalid_unchoke_message.swigValue()),
 
     /**
-     *
+     * The peer sent a malformed {@code interested} message, a BitTorrent protocol violation.
      */
     INVALID_INTERESTED_MESSAGE(close_reason_t.invalid_interested_message.swigValue()),
 
     /**
-     *
+     * The peer sent a malformed {@code not interested} message, a BitTorrent protocol violation.
      */
     INVALID_NOT_INTERESTED_MESSAGE(close_reason_t.invalid_not_interested_message.swigValue()),
 
     /**
-     *
+     * The peer sent a malformed {@code request} message, a BitTorrent protocol violation.
      */
     INVALID_REQUEST_MESSAGE(close_reason_t.invalid_request_message.swigValue()),
 
     /**
-     *
+     * The peer sent a malformed {@code reject} message, a BitTorrent protocol violation.
      */
     INVALID_REJECT_MESSAGE(close_reason_t.invalid_reject_message.swigValue()),
 
     /**
-     *
+     * The peer sent a malformed {@code allow fast} message, a BitTorrent protocol violation.
      */
     INVALID_ALLOW_FAST_MESSAGE(close_reason_t.invalid_allow_fast_message.swigValue()),
 
     /**
-     *
+     * The peer sent a malformed extension protocol (BEP 10) message. (The constant name is missing its first letter for historical reasons.)
      */
     NVALID_EXTENDED_MESSAGE(close_reason_t.invalid_extended_message.swigValue()),
 
     /**
-     *
+     * The peer sent a malformed {@code cancel} message, a BitTorrent protocol violation.
      */
     INVALID_CANCEL_MESSAGE(close_reason_t.invalid_cancel_message.swigValue()),
 
     /**
-     *
+     * The peer sent a malformed DHT port message.
      */
     INVALID_DHT_PORT_MESSAGE(close_reason_t.invalid_dht_port_message.swigValue()),
 
     /**
-     *
+     * The peer sent a malformed {@code suggest} message, a BitTorrent protocol violation.
      */
     INVALID_SUGGEST_MESSAGE(close_reason_t.invalid_suggest_message.swigValue()),
 
     /**
-     *
+     * The peer sent a malformed {@code have all} message, a BitTorrent protocol violation.
      */
     INVALID_HAVE_ALL_MESSAGE(close_reason_t.invalid_have_all_message.swigValue()),
 
     /**
-     *
+     * The peer sent a malformed {@code dont have} message, a BitTorrent protocol violation.
      */
     INVALID_DONT_HAVE_MESSAGE(close_reason_t.invalid_dont_have_message.swigValue()),
 
     /**
-     *
+     * The peer sent a malformed {@code have none} message, a BitTorrent protocol violation.
      */
     INVALID_HAVE_NONE_MESSAGE(close_reason_t.invalid_have_none_message.swigValue()),
 
     /**
-     *
+     * The peer sent a malformed peer exchange (BEP 11) message.
      */
     INVALID_PEX_MESSAGE(close_reason_t.invalid_pex_message.swigValue()),
 
     /**
-     *
+     * The peer sent a malformed metadata (BEP 9) request message.
      */
     INVALID_METADATA_REQUEST_MESSAGE(close_reason_t.invalid_metadata_request_message.swigValue()),
 
     /**
-     *
+     * The peer sent a malformed metadata (BEP 9) message.
      */
     INVALID_METADATA_MESSAGE(close_reason_t.invalid_metadata_message.swigValue()),
 
     /**
-     *
+     * The peer sent a metadata (BEP 9) piece with an invalid offset.
      */
     INVALID_METADATA_OFFSET(close_reason_t.invalid_metadata_offset.swigValue()),
 
@@ -262,12 +262,12 @@ public enum CloseReason {
     CORRUPT_PIECES(close_reason_t.corrupt_pieces.swigValue()),
 
     /**
-     *
+     * The peer sent a peer exchange (BEP 11) message larger than libtorrent accepts.
      */
     PEX_MESSAGE_TOO_BIG(close_reason_t.pex_message_too_big.swigValue()),
 
     /**
-     *
+     * The peer sends peer exchange (BEP 11) messages more often than allowed.
      */
     PEX_TOO_FREQUENT(close_reason_t.pex_too_frequent.swigValue()),
 
@@ -283,7 +283,9 @@ public enum CloseReason {
     private final int swigValue;
 
     /**
-     * @return the native libtorrent value of this constant
+     * The native libtorrent numeric value of this constant.
+     *
+     * @return the native value
      */
     public int swig() {
         return swigValue;
