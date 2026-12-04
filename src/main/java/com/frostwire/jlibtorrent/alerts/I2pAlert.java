@@ -12,8 +12,9 @@ import com.frostwire.jlibtorrent.swig.i2p_alert;
 public final class I2pAlert extends AbstractAlert<i2p_alert> {
 
     /**
-     * the error that occurred in the i2p SAM connection
-     * <!-- libtorrent:i2p_alert::error -->
+     * Wraps an existing native libtorrent {@code i2p_alert} object. No copy is made.
+     *
+     * @param alert the native object to wrap
      */
     public I2pAlert(i2p_alert alert) {
         super(alert);
@@ -22,7 +23,7 @@ public final class I2pAlert extends AbstractAlert<i2p_alert> {
     /**
      * the error that occurred in the i2p SAM connection.
      *
-     * @return
+     * @return the error that occurred in the i2p SAM connection
      */
     public ErrorCode getError() {
         return new ErrorCode(alert.getError());

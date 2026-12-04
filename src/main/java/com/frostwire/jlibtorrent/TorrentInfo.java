@@ -283,7 +283,7 @@ public final class TorrentInfo {
      * <p>
      * BEP38: http://www.bittorrent.org/beps/bep_0038.html
      *
-     * @return
+     * @return this function is related to BEP38_ (mutable torrents)
      */
     public ArrayList<Sha1Hash> similarTorrents() {
         //return Sha1Hash.convert(ti.similar_torrents ());
@@ -303,7 +303,7 @@ public final class TorrentInfo {
      * <p>
      * BEP38: http://www.bittorrent.org/beps/bep_0038.html
      *
-     * @return
+     * @return this function is related to BEP38_ (mutable torrents)
      */
     public ArrayList<String> collections() {
         string_vector v = ti.collections();
@@ -378,7 +378,7 @@ public final class TorrentInfo {
     /**
      * The total number of bytes the torrent-file represents (all the files in it).
      *
-     * @return
+     * @return the total number of bytes the torrent-file represents (all the files in it)
      */
     public long totalSize() {
         return ti.total_size();
@@ -392,7 +392,7 @@ public final class TorrentInfo {
      * of that piece. It will always be the same as  except in the case
      * of the last piece, which may be smaller.
      *
-     * @return
+     * @return the number of byte for each piece
      */
     public int pieceLength() {
         return ti.piece_length();
@@ -401,7 +401,7 @@ public final class TorrentInfo {
     /**
      * The total number of pieces.
      *
-     * @return
+     * @return the total number of pieces
      */
     public int numPieces() {
         return ti.num_pieces();
@@ -410,7 +410,7 @@ public final class TorrentInfo {
     /**
      * returns the SHA1 info-hash of the torrent.
      *
-     * @return
+     * @return the SHA1 info-hash of the torrent
      */
     public Sha1Hash infoHashV1() {
         info_hash_t infohashes = ti.info_hashes();
@@ -463,7 +463,7 @@ public final class TorrentInfo {
      * If you need index-access to files you can use this method
      * to access files using indices.
      *
-     * @return
+     * @return if you need index-access to files you can use this method to access files using indices
      */
     public int numFiles() {
         return ti.num_files();
@@ -474,10 +474,10 @@ public final class TorrentInfo {
      * a size (in bytes) into the corresponding files with offsets where that data
      * for that piece is supposed to be stored.
      *
-     * @param piece
-     * @param offset
-     * @param size
-     * @return
+     * @param piece the piece index, counted from 0
+     * @param offset the offset in bytes
+     * @param size the size in bytes
+     * @return this function will map a piece index, a byte offset within that piece and a size (in bytes) into the corresponding files with offsets where that data for that piece is supposed to be stored
      * @see com.frostwire.jlibtorrent.FileSlice
      */
     public ArrayList<FileSlice> mapBlock(int piece, long offset, int size) {
@@ -493,10 +493,10 @@ public final class TorrentInfo {
      * is not allowed to be greater than the file size. {@code index}
      * must refer to a valid file, i.e. it cannot be {@code >= numFiles()}.
      *
-     * @param file
-     * @param offset
-     * @param size
-     * @return
+     * @param file the file index, counted from 0
+     * @param offset the offset in bytes
+     * @param size the size in bytes
+     * @return this function will map a range in a specific file into a range in the torrent
      * @see com.frostwire.jlibtorrent.PeerRequest
      */
     public PeerRequest mapFile(int file, long offset, int size) {
@@ -521,7 +521,7 @@ public final class TorrentInfo {
      * This is primarily used to determine if a magnet link has had its
      * metadata resolved yet or not.
      *
-     * @return
+     * @return true if this torrent_info object has a torrent loaded
      */
     public boolean isValid() {
         return ti.is_valid();
@@ -531,7 +531,7 @@ public final class TorrentInfo {
      * Returns true if this torrent is private. i.e., it should not be
      * distributed on the trackerless network (the kademlia DHT).
      *
-     * @return
+     * @return true if this torrent is private
      */
     public boolean isPrivate() {
         return ti.priv();
@@ -543,7 +543,7 @@ public final class TorrentInfo {
      * torrents disable the DHT and local peer discovery as well as talking
      * to peers over anything other than the i2p network.
      *
-     * @return
+     * @return true if this is an i2p torrent
      */
     public boolean isI2p() {
         return ti.is_i2p();
@@ -684,8 +684,8 @@ public final class TorrentInfo {
      * piece and ``info_hash()`` returns the 20-bytes sha1-hash for the info-section of the
      * torrent file.
      *
-     * @param index
-     * @return
+     * @param index the index, counted from 0
+     * @return the 20 byte SHA-1 hash of the piece
      */
     public Sha1Hash hashForPiece(int index) {
         return new Sha1Hash(ti.hash_for_piece(index));
@@ -704,7 +704,7 @@ public final class TorrentInfo {
      * Returns a copy to the merkle tree for this
      * torrent, if any.
      *
-     * @return
+     * @return a copy to the merkle tree for this torrent, if any
      */
 
 
@@ -713,18 +713,20 @@ public final class TorrentInfo {
      * <p>
      * the name is an UTF-8 encoded strings.
      *
-     * @return
+     * @return the name of the torrent
      */
     public String name() {
         return ti.name();
     }
 
     /**
-     * Returns the creation date of he torrent as time_t (`posix time`_).
+     * Returns the creation date of the torrent as POSIX time (`time_t`).
      * If there's no time stamp in the torrent file,
      * a value of zero is returned.
+     * <p>
+     * Unit: seconds since 1970-01-01 00:00 UTC (not milliseconds).
      *
-     * @return the time
+     * @return the creation time in seconds since the epoch, 0 if unknown
      */
     public long creationDate() {
         return atp != null ? atp.getCreation_date() : 0;
@@ -756,7 +758,7 @@ public final class TorrentInfo {
      * If this torrent contains any DHT nodes, they are returned in
      * their original form (host name and port number).
      *
-     * @return
+     * @return if this torrent contains any DHT nodes, they are returned in their original form (host name and port number)
      */
     public ArrayList<Pair<String, Integer>> nodes() {
         if (atp == null) {

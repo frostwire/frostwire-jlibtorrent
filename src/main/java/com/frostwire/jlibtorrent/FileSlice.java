@@ -26,6 +26,7 @@ public final class FileSlice {
     /**
      * the index of the file
      * <!-- libtorrent:file_slice::file_index -->
+     *
      * @param fs the native object
      */
     public FileSlice(file_slice fs) {

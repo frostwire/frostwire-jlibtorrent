@@ -221,7 +221,7 @@ public final class IntSeries {
      * This method will always returns a value, if the series is empty
      * {@code 0} is returned.
      *
-     * @return the last value in the series
+     * @return the last sample in the series, 0 if it is empty
      */
     public long last() {
         return size != 0 ? buffer[end] : 0;

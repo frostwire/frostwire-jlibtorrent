@@ -165,7 +165,7 @@ public final class TorrentStatus implements Cloneable {
      * the URL of the last working tracker. If no tracker request has
      * been successful yet, it's set to an empty string.
      *
-     * @return
+     * @return the URL of the last working tracker
      */
     public String currentTracker() {
         return ts.getCurrent_tracker();
@@ -196,7 +196,7 @@ public final class TorrentStatus implements Cloneable {
      * the actual payload data (i.e the interesting data), these counters
      * ignore any protocol overhead.
      *
-     * @return
+     * @return the payload bytes received this session
      */
     public long totalPayloadDownload() {
         return ts.getTotal_payload_download();
@@ -207,7 +207,7 @@ public final class TorrentStatus implements Cloneable {
      * the actual payload data (i.e the interesting data), these counters
      * ignore any protocol overhead.
      *
-     * @return
+     * @return the payload bytes sent this session
      */
     public long totalPayloadUpload() {
         return ts.getTotal_payload_upload();
@@ -218,7 +218,7 @@ public final class TorrentStatus implements Cloneable {
      * piece hash test. In other words, this is just how much crap that has
      * been downloaded.
      *
-     * @return
+     * @return the number of bytes that has been downloaded and that has failed the piece hash test
      */
     public long totalFailedBytes() {
         return ts.getTotal_failed_bytes();
@@ -353,10 +353,10 @@ public final class TorrentStatus implements Cloneable {
     }
 
     /**
-     * A value in the range [0, 1], that represents the progress of the torrent's
+     * The fraction in the range [0, 1] (1 is 100%) that represents the progress of the torrent's
      * current task. It may be checking files or downloading.
      *
-     * @return the progress in [0, 1]
+     * @return the progress as a fraction in [0, 1]
      */
     public float progress() {
         return ts.getProgress();
@@ -380,7 +380,7 @@ public final class TorrentStatus implements Cloneable {
      * the position this torrent has in the download
      * queue. If the torrent is a seed or finished, this is -1.
      *
-     * @return
+     * @return the queue position, counted from 0 at the front of the line, or -1
      */
     public int queuePosition() {
         return ts.get_queue_position();
@@ -408,6 +408,10 @@ public final class TorrentStatus implements Cloneable {
      * The total transfer rate of payload only, not counting protocol chatter.
      * This might be slightly smaller than the other rates, but if projected over
      * a long time (e.g. when calculating ETA:s) the difference may be noticeable.
+     * <p>
+     * Unit: bytes per second.
+     *
+     * @return the download payload rate in bytes per second
      */
     public int downloadPayloadRate() {
         return ts.getDownload_payload_rate();
@@ -417,6 +421,10 @@ public final class TorrentStatus implements Cloneable {
      * The total transfer rate of payload only, not counting protocol chatter.
      * This might be slightly smaller than the other rates, but if projected over
      * a long time (e.g. when calculating ETA:s) the difference may be noticeable.
+     * <p>
+     * Unit: bytes per second.
+     *
+     * @return the upload payload rate in bytes per second
      */
     public int uploadPayloadRate() {
         return ts.getUpload_payload_rate();
@@ -445,7 +453,7 @@ public final class TorrentStatus implements Cloneable {
      * the total number of peers that are still downloading. set to -1 if the
      * tracker did not send any scrape data in its announce reply.
      *
-     * @return
+     * @return if the tracker sends scrape info in its announce reply, these fields will be set to the total number of peers that have the whole file and the total number of peers that are still downloading
      */
     public int numComplete() {
         return ts.getNum_complete();
@@ -457,7 +465,7 @@ public final class TorrentStatus implements Cloneable {
      * the total number of peers that are still downloading. set to -1 if the
      * tracker did not send any scrape data in its announce reply.
      *
-     * @return
+     * @return if the tracker sends scrape info in its announce reply, these fields will be set to the total number of peers that have the whole file and the total number of peers that are still downloading
      */
     public int numIncomplete() {
         return ts.getNum_incomplete();
@@ -489,7 +497,7 @@ public final class TorrentStatus implements Cloneable {
      * count, it is not a seed if we are a seed, it is not banned etc. If
      * this is 0, it means we don't know of any more peers that we can try.
      *
-     * @return
+     * @return the number of peers in this torrent's peer list that is a candidate to be connected to
      */
     public int connectCandidates() {
         return ts.getConnect_candidates();
@@ -512,7 +520,7 @@ public final class TorrentStatus implements Cloneable {
      * currently of the rarest piece(s) among the peers this client is
      * connected to.
      *
-     * @return
+     * @return the number of distributed copies of the torrent
      */
     public int distributedFullCopies() {
         return ts.getDistributed_full_copies();
@@ -531,7 +539,7 @@ public final class TorrentStatus implements Cloneable {
      * // and piece availability is no longer tracked. In this case the
      * // distributed copies members are set to -1.
      *
-     * @return
+     * @return the share of pieces with more copies than the rarest piece(s), in thousandths: divide by 1000 to get a fraction in [0, 1)
      */
     public int distributedFraction() {
         return ts.getDistributed_fraction();
@@ -548,7 +556,7 @@ public final class TorrentStatus implements Cloneable {
      * the fractional part tells the fraction of pieces that
      * have more copies than the rarest piece(s).
      *
-     * @return
+     * @return the number of distributed copies of the file
      */
     public float distributedCopies() {
         return ts.getDistributed_copies();
@@ -561,7 +569,7 @@ public final class TorrentStatus implements Cloneable {
      * see get_download_queue(). This is typically 16 kB, but it may be
      * larger if the pieces are larger.
      *
-     * @return
+     * @return the size of a block, in bytes
      */
     public int blockSize() {
         return ts.getBlock_size();
@@ -570,7 +578,7 @@ public final class TorrentStatus implements Cloneable {
     /**
      * the number of unchoked peers in this torrent.
      *
-     * @return
+     * @return the number of unchoked peers in this torrent
      */
     public int numUploads() {
         return ts.getNum_uploads();
@@ -590,9 +598,11 @@ public final class TorrentStatus implements Cloneable {
     }
 
     /**
-     * get limit of upload slots (unchoked peers) for this torrent.
+     * The set limit of upload slots (unchoked peers) for this torrent.
+     * <p>
+     * Unit: number of peers. -1 means no limit.
      *
-     * @return
+     * @return the upload slot limit, a count of peers
      */
     public int uploadsLimit() {
         return ts.getUploads_limit();
@@ -601,7 +611,7 @@ public final class TorrentStatus implements Cloneable {
     /**
      * get limit of number of connections for this torrent.
      *
-     * @return
+     * @return the limit of the number of connections for this torrent, -1 means no limit
      */
     public int connectionsLimit() {
         return ts.getConnections_limit();
@@ -613,7 +623,7 @@ public final class TorrentStatus implements Cloneable {
      * If there is no limit set on this torrent, the peers might still be waiting for bandwidth quota from the global limiter,
      * but then they are counted in the ``session_status`` object.
      *
-     * @return
+     * @return the number of peers in this torrent that are waiting for more bandwidth quota from the torrent rate limiter
      */
     public int upBandwidthQueue() {
         return ts.getUp_bandwidth_queue();
@@ -625,7 +635,7 @@ public final class TorrentStatus implements Cloneable {
      * If there is no limit set on this torrent, the peers might still be waiting for bandwidth quota from the global limiter,
      * but then they are counted in the ``session_status`` object.
      *
-     * @return
+     * @return the number of peers in this torrent that are waiting for more bandwidth quota from the torrent rate limiter
      */
     public int downBandwidthQueue() {
         return ts.getDown_bandwidth_queue();
@@ -655,7 +665,7 @@ public final class TorrentStatus implements Cloneable {
      * to its download state and statistics since the last resume data
      * was saved.
      *
-     * @return
+     * @return true if this torrent has unsaved changes to its download state and statistics since the last resume data was saved
      */
     public boolean needSaveResume() {
         return ts.getNeed_save_resume_data().nonZero();
@@ -664,7 +674,7 @@ public final class TorrentStatus implements Cloneable {
     /**
      * true if all pieces have been downloaded.
      *
-     * @return
+     * @return true if all pieces have been downloaded
      */
     public boolean isSeeding() {
         return ts.getIs_seeding();
@@ -689,7 +699,7 @@ public final class TorrentStatus implements Cloneable {
      * (i.e. with just an info-hash and tracker ip, a magnet link for
      * instance).
      *
-     * @return
+     * @return true if this torrent has metadata (either it was started from a .torrent file or the metadata has been downloaded)
      */
     public boolean hasMetadata() {
         return ts.getHas_metadata();
@@ -699,7 +709,7 @@ public final class TorrentStatus implements Cloneable {
      * true if there has ever been an incoming connection attempt to this
      * torrent.
      *
-     * @return
+     * @return true if there has ever been an incoming connection attempt to this torrent
      */
     public boolean hasIncoming() {
         return ts.getHas_incoming();
@@ -710,7 +720,7 @@ public final class TorrentStatus implements Cloneable {
      * one location to another. This may potentially be a long operation
      * if a large file ends up being copied from one drive to another.
      *
-     * @return
+     * @return this is true if this torrent's storage is currently being moved from one location to another
      */
     public boolean isMovingStorage() {
         return ts.getMoving_storage();
@@ -722,7 +732,7 @@ public final class TorrentStatus implements Cloneable {
      * the queue logic/auto manager. Torrents that are not auto managed will
      * always be allowed to announce to all peer sources.
      *
-     * @return
+     * @return these are set to true if this torrent is allowed to announce to the respective peer source
      */
     public boolean announcingToTrackers() {
         return ts.getAnnouncing_to_trackers();
@@ -734,7 +744,7 @@ public final class TorrentStatus implements Cloneable {
      * the queue logic/auto manager. Torrents that are not auto managed will
      * always be allowed to announce to all peer sources.
      *
-     * @return
+     * @return these are set to true if this torrent is allowed to announce to the respective peer source
      */
     public boolean announcingToLsd() {
         return ts.getAnnouncing_to_lsd();
@@ -746,7 +756,7 @@ public final class TorrentStatus implements Cloneable {
      * the queue logic/auto manager. Torrents that are not auto managed will
      * always be allowed to announce to all peer sources.
      *
-     * @return
+     * @return these are set to true if this torrent is allowed to announce to the respective peer source
      */
     public boolean announcingToDht() {
         return ts.getAnnouncing_to_dht();
@@ -755,7 +765,7 @@ public final class TorrentStatus implements Cloneable {
     /**
      * the info-hash for this torrent.
      *
-     * @return
+     * @return the info-hash for this torrent
      */
     public Sha1Hash infoHash() {
         return infoHashV1();

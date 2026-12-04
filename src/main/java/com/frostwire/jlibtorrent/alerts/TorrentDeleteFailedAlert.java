@@ -14,8 +14,9 @@ import com.frostwire.jlibtorrent.swig.torrent_delete_failed_alert;
 public final class TorrentDeleteFailedAlert extends TorrentAlert<torrent_delete_failed_alert> {
 
     /**
-     * tells you why it failed.
-     * <!-- libtorrent:torrent_delete_failed_alert::error -->
+     * Wraps an existing native libtorrent {@code torrent_delete_failed_alert} object. No copy is made.
+     *
+     * @param alert the native object to wrap
      */
     public TorrentDeleteFailedAlert(torrent_delete_failed_alert alert) {
         super(alert);

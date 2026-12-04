@@ -11,28 +11,27 @@ import com.frostwire.jlibtorrent.swig.scrape_reply_alert;
 public final class ScrapeReplyAlert extends TrackerAlert<scrape_reply_alert> {
 
     /**
-     * the data returned in the scrape response. These numbers may be -1 if the response was malformed.
-     * <!-- libtorrent:scrape_reply_alert::incomplete -->
+     * Wraps an existing native libtorrent {@code scrape_reply_alert} object. No copy is made.
+     *
+     * @param alert the native object to wrap
      */
     public ScrapeReplyAlert(scrape_reply_alert alert) {
         super(alert);
     }
 
     /**
-     * the data returned in the scrape response. These numbers
-     * may be -1 if the reponse was malformed.
+     * The number of incomplete peers (downloaders) the tracker reported in its scrape response.
      *
-     * @return
+     * @return the downloader count, -1 if the response was malformed
      */
     public int getIncomplete() {
         return alert.getIncomplete();
     }
 
     /**
-     * the data returned in the scrape response. These numbers
-     * may be -1 if the reponse was malformed.
+     * The number of complete peers (seeds) the tracker reported in its scrape response.
      *
-     * @return
+     * @return the seed count, -1 if the response was malformed
      */
     public int getComplete() {
         return alert.getComplete();

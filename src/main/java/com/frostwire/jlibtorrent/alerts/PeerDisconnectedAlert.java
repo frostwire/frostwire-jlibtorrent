@@ -18,9 +18,10 @@ public final class PeerDisconnectedAlert extends PeerAlert<peer_disconnected_ale
     }
 
     /**
-     * The kind of socket this peer was connected over.
+     * The kind of socket this peer was connected over, as the native {@code socket_type_t} value
+     * (compare with {@link SocketType#swig()}).
      *
-     * @return the socket type.
+     * @return the native socket type value
      */
     @SuppressWarnings("unused")
     public int socketType() {

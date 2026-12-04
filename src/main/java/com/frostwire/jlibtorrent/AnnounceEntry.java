@@ -157,9 +157,11 @@ public final class AnnounceEntry {
     }
 
     /**
-     * each local listen socket (endpoint) will announce to the tracker. This list contains state per endpoint.
-     * <!-- libtorrent:announce_entry::endpoints -->
-     * @return the native object
+     * Gives access to the native libtorrent object this class wraps.
+     * <p>
+     * Advanced use only: the {@code swig} package is generated code and not part of the stable API.
+     *
+     * @return the underlying native object
      */
     public announce_entry swig() {
         return e;
@@ -218,9 +220,9 @@ public final class AnnounceEntry {
     }
 
     /**
-     * The tier this tracker belongs to.
+     * The tier this tracker belongs to. Trackers of tier 0 are tried first, then, if they all fail, those of tier 1, and so on.
      *
-     * @return the tier number
+     * @return the tier number, a count starting at 0 for the first tier
      */
     public int tier() {
         return e.getTier();

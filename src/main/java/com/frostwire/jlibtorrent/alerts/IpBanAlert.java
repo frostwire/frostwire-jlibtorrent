@@ -17,6 +17,7 @@ public final class IpBanAlert extends AbstractAlert<ip_ban_alert> {
     /**
      * the IP address that was banned
      * <!-- libtorrent:ip_ban_alert::banned_address -->
+     *
      * @return the banned address
      */
     public Address bannedAddress() {

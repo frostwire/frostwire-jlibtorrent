@@ -31,7 +31,7 @@ public abstract class AbstractAlert<T extends alert> implements Alert<T> {
     /**
      * A timestamp is automatically created in the constructor (in milliseconds).
      *
-     * @return
+     * @return A timestamp is automatically created in the constructor (in milliseconds)
      */
     @Override
     public long timestamp() {
@@ -77,7 +77,7 @@ public abstract class AbstractAlert<T extends alert> implements Alert<T> {
      * Returns a string literal describing the type of the alert. It does
      * not include any information that might be bundled with the alert.
      *
-     * @return
+     * @return a string literal describing the type of the alert
      */
     @Override
     public String what() {

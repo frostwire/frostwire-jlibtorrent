@@ -21,6 +21,7 @@ public final class PeerErrorAlert extends PeerAlert<peer_error_alert> {
     /**
      * a 0-terminated string of the low-level operation that failed, or nullptr if there was no low level disk operation.
      * <!-- libtorrent:peer_error_alert::op -->
+     *
      * @return the operation.
      */
     public Operation operation() {

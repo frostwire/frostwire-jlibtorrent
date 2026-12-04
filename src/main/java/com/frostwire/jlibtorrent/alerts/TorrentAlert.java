@@ -21,7 +21,7 @@ public class TorrentAlert<T extends torrent_alert> extends AbstractAlert<T> {
      * The torrent_handle pointing to the torrent this
      * alert is associated with.
      *
-     * @return
+     * @return the torrent_handle pointing to the torrent this alert is associated with
      */
     public TorrentHandle handle() {
         return new TorrentHandle(alert.getHandle());

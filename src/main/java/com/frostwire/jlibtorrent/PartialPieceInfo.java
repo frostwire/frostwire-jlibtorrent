@@ -222,18 +222,20 @@ public final class PartialPieceInfo {
     private final partial_piece_info p;
 
     /**
-     * the index of the piece in question. <code>blocks_in_piece</code> is the number of blocks in this particular piece. This number will be the same for most pieces, but the last piece may have fewer blocks than the standard pieces.
-     * <!-- libtorrent:partial_piece_info::piece_index -->
-     * @param p the native object
+     * Wraps an existing native libtorrent {@code partial_piece_info} object. No copy is made.
+     *
+     * @param p the native object to wrap
      */
     public PartialPieceInfo(partial_piece_info p) {
         this.p = p;
     }
 
     /**
-     * the index of the piece in question. <code>blocks_in_piece</code> is the number of blocks in this particular piece. This number will be the same for most pieces, but the last piece may have fewer blocks than the standard pieces.
-     * <!-- libtorrent:partial_piece_info::piece_index -->
-     * @return the native object
+     * Gives access to the native libtorrent object this class wraps.
+     * <p>
+     * Advanced use only: the {@code swig} package is generated code and not part of the stable API.
+     *
+     * @return the underlying native object
      */
     public partial_piece_info swig() {
         return p;

@@ -210,7 +210,7 @@ final class Hex {
      *
      * @param ch
      *            A character to convert to an integer digit
-     * @param index
+     * @param index the index, counted from 0
      *            The index of the character in the source
      * @return An integer
      */

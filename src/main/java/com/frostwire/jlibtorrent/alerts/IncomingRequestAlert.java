@@ -15,8 +15,9 @@ import com.frostwire.jlibtorrent.swig.incoming_request_alert;
 public final class IncomingRequestAlert extends PeerAlert<incoming_request_alert> {
 
     /**
-     * the request this peer sent to us
-     * <!-- libtorrent:incoming_request_alert::req -->
+     * Wraps an existing native libtorrent {@code incoming_request_alert} object. No copy is made.
+     *
+     * @param alert the native object to wrap
      */
     public IncomingRequestAlert(incoming_request_alert alert) {
         super(alert);
@@ -25,7 +26,7 @@ public final class IncomingRequestAlert extends PeerAlert<incoming_request_alert
     /**
      * The request this peer sent to us.
      *
-     * @return
+     * @return the request this peer sent to us
      */
     public PeerRequest request() {
         return new PeerRequest(alert.getReq());

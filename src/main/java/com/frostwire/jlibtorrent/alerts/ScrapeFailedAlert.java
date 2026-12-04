@@ -14,8 +14,9 @@ import com.frostwire.jlibtorrent.swig.scrape_failed_alert;
 public final class ScrapeFailedAlert extends TrackerAlert<scrape_failed_alert> {
 
     /**
-     * the error itself. This may indicate that the tracker sent an error message (<code>error::tracker_failure</code>), in which case it can be retrieved by calling <code>error_message()</code>.
-     * <!-- libtorrent:scrape_failed_alert::error -->
+     * Wraps an existing native libtorrent {@code scrape_failed_alert} object. No copy is made.
+     *
+     * @param alert the native object to wrap
      */
     public ScrapeFailedAlert(scrape_failed_alert alert) {
         super(alert);
@@ -26,7 +27,7 @@ public final class ScrapeFailedAlert extends TrackerAlert<scrape_failed_alert> {
      * message (``error::tracker_failure``), in which case it can be
      * retrieved by calling .
      *
-     * @return
+     * @return the error itself
      */
     public ErrorCode error() {
         return new ErrorCode(alert.getError());
@@ -36,7 +37,7 @@ public final class ScrapeFailedAlert extends TrackerAlert<scrape_failed_alert> {
      * If the error indicates there is an associated message, this returns
      * that message. Otherwise and empty string.
      *
-     * @return
+     * @return if the error indicates there is an associated message, this returns that message
      */
     public String errorMessage() {
         return alert.error_message();

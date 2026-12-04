@@ -267,7 +267,7 @@ public final class FileStorage {
      * make sure this requirement is fulfilled.
      *
      * @param p
-     * @param size
+     * @param size the size in bytes
      */
     public void addFile(String p, long size) {
         error_code ec = new error_code();
@@ -288,10 +288,10 @@ public final class FileStorage {
      * <p>
      * This is the inverse mapping of .
      *
-     * @param piece
-     * @param offset
-     * @param size
-     * @return
+     * @param piece the piece index, counted from 0
+     * @param offset the offset in bytes
+     * @param size the size in bytes
+     * @return a list of {@link com.frostwire.jlibtorrent.FileSlice} objects representing the portions of files the specified piece index, byte offset and size range overlaps
      */
     public ArrayList<FileSlice> mapBlock(int piece, long offset, int size) {
         return mapBlock(fs.map_block(piece, offset, size));
@@ -307,10 +307,10 @@ public final class FileStorage {
      * than 16 kiB. Mapping a range larger than that may return an overflown
      * integer.
      *
-     * @param file
-     * @param offset
-     * @param size
-     * @return
+     * @param file the file index, counted from 0
+     * @param offset the offset in bytes
+     * @param size the size in bytes
+     * @return a {@link com.frostwire.jlibtorrent.PeerRequest} representing the piece index, byte offset and size the specified file range overlaps
      */
     public PeerRequest mapFile(int file, long offset, int size) {
         return new PeerRequest(fs.map_file(file, offset, size));
@@ -319,7 +319,7 @@ public final class FileStorage {
     /**
      * Returns the number of files in the file_storage.
      *
-     * @return
+     * @return the number of files in the file_storage
      */
     public int numFiles() {
         return fs.num_files();
@@ -328,7 +328,7 @@ public final class FileStorage {
     /**
      * Returns the total number of bytes all the files in this torrent spans.
      *
-     * @return
+     * @return the total number of bytes all the files in this torrent spans
      */
     public long totalSize() {
         return fs.total_size();
@@ -346,7 +346,7 @@ public final class FileStorage {
     /**
      * Set the number of pieces in the torrent.
      *
-     * @param n
+     * @param n the number
      */
     public void numPieces(int n) {
         fs.set_num_pieces(n);
@@ -355,8 +355,10 @@ public final class FileStorage {
     /**
      * Get the size of each piece in this torrent. This size is typically an even power
      * of 2. It doesn't have to be though. It should be divisible by 16kiB however.
+     * <p>
+     * Unit: bytes.
      *
-     * @return
+     * @return the piece length in bytes
      */
     public int pieceLength() {
         return fs.piece_length();
@@ -365,8 +367,10 @@ public final class FileStorage {
     /**
      * Set the size of each piece in this torrent. This size is typically an even power
      * of 2. It doesn't have to be though. It should be divisible by 16kiB however.
+     * <p>
+     * Unit: bytes.
      *
-     * @param l
+     * @param l the length in bytes
      */
     public void pieceLength(int l) {
         fs.set_piece_length(l);
@@ -376,8 +380,8 @@ public final class FileStorage {
      * Returns the piece size of {@code index}. This will be the same as ,
      * except for the last piece, which may be shorter.
      *
-     * @param index
-     * @return
+     * @param index the index, counted from 0
+     * @return the piece size of index
      */
     public int pieceSize(int index) {
         return fs.piece_size(index);
@@ -387,7 +391,7 @@ public final class FileStorage {
      * Get the name of this torrent. For multi-file torrents, this is also
      * the name of the root directory all the files are stored in.
      *
-     * @return
+     * @return the name of this torrent
      */
     public String name() {
         return fs.name();
@@ -397,7 +401,7 @@ public final class FileStorage {
      * Set the name of this torrent. For multi-file torrents, this is also
      * the name of the root directory all the files are stored in.
      *
-     * @param name
+     * @param name the name
      */
     public void name(String name) {
         fs.set_name(name);
@@ -407,9 +411,9 @@ public final class FileStorage {
     /**
      * returns the full path to a file.
      *
-     * @param index
+     * @param index the index, counted from 0
      * @param savePath
-     * @return
+     * @return the full path to a file
      */
     public String filePath(int index, String savePath) {
         // not calling the corresponding swig function because internally,
@@ -443,8 +447,8 @@ public final class FileStorage {
     /**
      * returns the size of a file.
      *
-     * @param index
-     * @return
+     * @param index the index, counted from 0
+     * @return the size of a file
      */
     public long fileSize(int index) {
         return fs.file_size(index);
@@ -454,8 +458,8 @@ public final class FileStorage {
      * returns true if the file at the given
      * index is a pad-file.
      *
-     * @param index
-     * @return
+     * @param index the index, counted from 0
+     * @return true if the file at the given index is a pad-file
      */
     public boolean padFileAt(int index) {
         return fs.pad_file_at(index);
@@ -466,8 +470,8 @@ public final class FileStorage {
      * where this file starts. It can be used to map the file to a piece
      * index (given the piece size).
      *
-     * @param index
-     * @return
+     * @param index the index, counted from 0
+     * @return the byte offset within the torrent file where this file starts
      */
     public long fileOffset(int index) {
         return fs.file_offset(index);
@@ -521,7 +525,7 @@ public final class FileStorage {
      * Returns a bitmask of flags from {@link file_flags_t} that apply
      * to file at {@code index}.
      *
-     * @param index
+     * @param index the index, counted from 0
      * @return the flags
      */
     public file_flags_t fileFlags(int index) {
@@ -533,8 +537,8 @@ public final class FileStorage {
      * have an absolute path, i.e. is not anchored in the save path of the
      * torrent.
      *
-     * @param index
-     * @return
+     * @param index the index, counted from 0
+     * @return true if the file at the specified index has been renamed to have an absolute path, i.e. is not anchored in the save path of the torrent
      */
     public boolean fileAbsolutePath(int index) {
         return fs.file_absolute_path(index);
@@ -543,8 +547,8 @@ public final class FileStorage {
     /**
      * Returns the index of the file at the given offset in the torrent.
      *
-     * @param offset
-     * @return
+     * @param offset the offset in bytes
+     * @return the index of the file at the given offset in the torrent
      */
     public int fileIndexAtOffset(long offset) {
         return fs.file_index_at_offset(offset);

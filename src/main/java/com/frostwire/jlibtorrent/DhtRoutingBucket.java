@@ -205,7 +205,7 @@ public final class DhtRoutingBucket {
     /**
      * The total number of nodes in the routing table.
      *
-     * @return
+     * @return the total number of nodes in the routing table
      */
     public int numNodes() {
         return t.getNum_nodes();
@@ -214,7 +214,7 @@ public final class DhtRoutingBucket {
     /**
      * The total number of replacement nodes in the routing table.
      *
-     * @return
+     * @return the total number of replacement nodes in the routing table
      */
     public int numReplacements() {
         return t.getNum_replacements();
@@ -223,7 +223,7 @@ public final class DhtRoutingBucket {
     /**
      * Number of seconds since last activity.
      *
-     * @return
+     * @return number of seconds since last activity
      */
     public int lastActive() {
         return t.getLast_active();

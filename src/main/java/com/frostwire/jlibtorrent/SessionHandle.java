@@ -216,7 +216,7 @@ public class SessionHandle {
      * In case the torrent cannot be found, a null is returned.
      *
      * @param infoHash
-     * @return
+     * @return the handle of the torrent, which is invalid if the session has no torrent with that info-hash
      */
     public TorrentHandle findTorrent(Sha1Hash infoHash) {
         torrent_handle th = s.find_torrent(infoHash.swig());
@@ -228,7 +228,7 @@ public class SessionHandle {
      * Returns a list of torrent handles to all the
      * torrents currently in the session.
      *
-     * @return
+     * @return a list of torrent handles to all the torrents currently in the session
      */
     public List<TorrentHandle> torrents() {
         torrent_handle_vector v = s.get_torrents();
@@ -528,7 +528,7 @@ public class SessionHandle {
      * structure.
      *
      * @param entry
-     * @return
+     * @return the key of the item in the DHT, the SHA-1 hash of the bencoded data
      */
     public Sha1Hash dhtPutItem(Entry entry) {
         return new Sha1Hash(s.dht_put_item(entry.swig()));
@@ -627,7 +627,7 @@ public class SessionHandle {
      * know which port it ended up using, you have to ask the session using
      * this function.
      *
-     * @return
+     * @return the port we ended up listening on
      */
     public int getListenPort() {
         return s.listen_port();

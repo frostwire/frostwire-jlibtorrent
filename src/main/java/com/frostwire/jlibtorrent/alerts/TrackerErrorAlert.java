@@ -25,6 +25,8 @@ public final class TrackerErrorAlert extends TrackerAlert<tracker_error_alert> {
     /**
      * This member says how many times in a row this tracker has failed.
      * <!-- libtorrent:tracker_error_alert::times_in_row -->
+     *
+     * @return the number of consecutive announce failures
      */
     public int timesInRow() {
         return alert.getTimes_in_row();

@@ -185,7 +185,7 @@ public interface Alert<T extends alert> {
      * Returns a string literal describing the type of the alert. It does
      * not include any information that might be bundled with the alert.
      *
-     * @return
+     * @return a string literal describing the type of the alert
      */
     String what();
 
@@ -196,7 +196,7 @@ public interface Alert<T extends alert> {
      * type individually and extract and render the information from the alert depending
      * on the locale.
      *
-     * @return
+     * @return the description of the alert, meant for logging and not for parsing
      */
     String message();
 

@@ -265,7 +265,7 @@ public final class SettingsPack {
      * limits. If there are non-auto managed torrents that use up all the
      * slots, no auto managed torrent will be activated.
      *
-     * @return
+     * @return the limit on active downloading torrents, -1 means unlimited
      */
     public int activeDownloads() {
         return sp.get_int(settings_pack.int_types.active_downloads.swigValue());
@@ -295,7 +295,7 @@ public final class SettingsPack {
      * {@code active_seeds} controls how many active seeding
      * torrents the queuing mechanism allows.
      *
-     * @return
+     * @return the limit on active seeding torrents, -1 means unlimited
      * @see #activeDownloads()
      */
     public int activeSeeds() {
@@ -321,7 +321,7 @@ public final class SettingsPack {
      * {@code active_checking} is the limit of number of simultaneous checking
      * torrents.
      *
-     * @return
+     * @return the limit on torrents checking their files at the same time
      * @see #activeDownloads()
      */
     public int activeChecking() {
@@ -347,7 +347,7 @@ public final class SettingsPack {
      * the DHT. By default this is set to 88, which is no more than one
      * DHT announce every 10 seconds.
      *
-     * @return
+     * @return the maximum number of torrents announced to the DHT
      * @see #activeDownloads()
      */
     public int activeDhtLimit() {
@@ -395,7 +395,7 @@ public final class SettingsPack {
      * to their trackers. By default this is 360, which is no more than
      * one announce every 5 seconds.
      *
-     * @return
+     * @return the maximum number of torrents announced to their trackers
      * @see #activeDownloads()
      */
     public int activeTrackerLimit() {
@@ -421,7 +421,7 @@ public final class SettingsPack {
      * default this is 80, which is no more than one announce every 5
      * seconds (assuming the default announce interval of 5 minutes).
      *
-     * @return
+     * @return the maximum number of torrents announced to the local network over local service discovery
      * @see #activeDownloads()
      */
     public int activeLsdLimit() {

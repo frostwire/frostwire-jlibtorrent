@@ -13,6 +13,7 @@ import java.util.List;
 /**
  * posted in response to a call to session::dht_live_nodes(). It contains the live nodes from the DHT routing table of one of the DHT nodes running locally.
  * <!-- libtorrent:dht_live_nodes_alert -->
+ *
  * @author gubatron
  * @author aldenml
  */
@@ -25,6 +26,7 @@ public final class DhtLiveNodesAlert extends AbstractAlert<dht_live_nodes_alert>
     /**
      * the local DHT node's node-ID this routing table belongs to
      * <!-- libtorrent:dht_live_nodes_alert::node_id -->
+     *
      * @return the DHT node id
      */
     public Sha1Hash nodeId() {
@@ -34,6 +36,7 @@ public final class DhtLiveNodesAlert extends AbstractAlert<dht_live_nodes_alert>
     /**
      * the number of nodes in the routing table and the actual nodes.
      * <!-- libtorrent:dht_live_nodes_alert::num_nodes -->
+     *
      * @return the number of nodes
      */
     public int numNodes() {

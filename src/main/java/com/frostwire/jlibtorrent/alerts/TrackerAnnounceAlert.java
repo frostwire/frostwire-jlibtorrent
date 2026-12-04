@@ -13,8 +13,9 @@ import com.frostwire.jlibtorrent.swig.tracker_announce_alert;
 public final class TrackerAnnounceAlert extends TrackerAlert<tracker_announce_alert> {
 
     /**
-     * specifies what event was sent to the tracker. See event_t.
-     * <!-- libtorrent:tracker_announce_alert::event -->
+     * Wraps an existing native libtorrent {@code tracker_announce_alert} object. No copy is made.
+     *
+     * @param alert the native object to wrap
      */
     public TrackerAnnounceAlert(tracker_announce_alert alert) {
         super(alert);

@@ -31,6 +31,7 @@ public final class PeerLogAlert extends PeerAlert<peer_log_alert> {
     /**
      * enum indicating the kind of event. For messages, this is the message name.
      * <!-- libtorrent:peer_log_alert::event_type -->
+     *
      * @return the kind of event (libtorrent 2.1)
      */
     public peer_log_alert.event_t event() {

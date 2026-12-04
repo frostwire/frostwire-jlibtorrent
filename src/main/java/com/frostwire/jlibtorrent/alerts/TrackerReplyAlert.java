@@ -13,8 +13,9 @@ import com.frostwire.jlibtorrent.swig.tracker_reply_alert;
 public final class TrackerReplyAlert extends TrackerAlert<tracker_reply_alert> {
 
     /**
-     * tells how many peers the tracker returned in this response. This is not expected to be greater than the <code>num_want</code> settings. These are not necessarily all new peers, some of them may already be connected.
-     * <!-- libtorrent:tracker_reply_alert::num_peers -->
+     * Wraps an existing native libtorrent {@code tracker_reply_alert} object. No copy is made.
+     *
+     * @param alert the native object to wrap
      */
     public TrackerReplyAlert(tracker_reply_alert alert) {
         super(alert);

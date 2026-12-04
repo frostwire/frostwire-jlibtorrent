@@ -17,17 +17,20 @@ public class AnnounceEndpoint {
     private final announce_endpoint h;
 
     /**
-     * the local endpoint of the listen interface associated with this endpoint
-     * <!-- libtorrent:announce_endpoint::local_endpoint -->
+     * Wraps an existing native libtorrent {@code announce_endpoint} object. No copy is made.
+     *
+     * @param endpoint the native object to wrap
      */
     public AnnounceEndpoint(announce_endpoint endpoint) {
         this.h = endpoint;
     }
 
     /**
-     * the local endpoint of the listen interface associated with this endpoint
-     * <!-- libtorrent:announce_endpoint::local_endpoint -->
-     * @return the native object
+     * Gives access to the native libtorrent object this class wraps.
+     * <p>
+     * Advanced use only: the {@code swig} package is generated code and not part of the stable API.
+     *
+     * @return the underlying native object
      */
     public announce_endpoint swig() {
         return h;

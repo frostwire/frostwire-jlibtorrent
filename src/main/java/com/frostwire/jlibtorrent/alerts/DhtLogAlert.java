@@ -5,6 +5,7 @@ import com.frostwire.jlibtorrent.swig.dht_log_alert;
 /**
  * debug logging of the DHT when alert_category::dht_log is set in the alert mask.
  * <!-- libtorrent:dht_log_alert -->
+ *
  * @author gubatron
  * @author aldenml
  */
@@ -17,7 +18,7 @@ public final class DhtLogAlert extends AbstractAlert<dht_log_alert> {
     /**
      * The log message.
      *
-     * @return
+     * @return the log message
      */
     public String logMessage() {
         return alert.log_message();

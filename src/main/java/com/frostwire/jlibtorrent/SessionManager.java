@@ -611,7 +611,7 @@ public class SessionManager {
      * If the current internal session is null, returns
      * null.
      *
-     * @return
+     * @return a setting pack with all the settings the current session is working with
      */
     public SettingsPack settings() {
         return session != null ? new SettingsPack(session.get_settings()) : null;

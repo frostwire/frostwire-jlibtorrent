@@ -19,7 +19,7 @@ public final class TrackeridAlert extends TorrentAlert<trackerid_alert> {
     /**
      * The tracker ID returned by the tracker.
      *
-     * @return
+     * @return the tracker ID returned by the tracker
      */
     public String trackerId() {
         return alert.tracker_id();

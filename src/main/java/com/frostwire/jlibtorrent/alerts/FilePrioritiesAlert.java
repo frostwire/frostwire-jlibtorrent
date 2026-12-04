@@ -20,6 +20,7 @@ public final class FilePrioritiesAlert extends TorrentAlert<file_priorities_aler
     /**
      * the download priority of each file in the torrent
      * <!-- libtorrent:file_priorities_alert::priorities -->
+     *
      * @return the priority of each file, indexed by file index
      */
     public Priority[] priorities() {

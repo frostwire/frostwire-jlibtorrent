@@ -24,7 +24,7 @@ public final class PeerBlockedAlert extends TorrentAlert<peer_blocked_alert> {
     /**
      * The reason for the peer being blocked.
      *
-     * @return
+     * @return the reason for the peer being blocked
      */
     public Reason reason() {
         return Reason.fromSwig(alert.getReason());

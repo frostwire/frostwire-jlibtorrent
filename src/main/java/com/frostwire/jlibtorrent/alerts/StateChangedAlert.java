@@ -12,8 +12,9 @@ import com.frostwire.jlibtorrent.swig.state_changed_alert;
 public final class StateChangedAlert extends TorrentAlert<state_changed_alert> {
 
     /**
-     * the new state of the torrent.
-     * <!-- libtorrent:state_changed_alert::state -->
+     * Wraps an existing native libtorrent {@code state_changed_alert} object. No copy is made.
+     *
+     * @param alert the native object to wrap
      */
     public StateChangedAlert(state_changed_alert alert) {
         super(alert);
@@ -22,7 +23,7 @@ public final class StateChangedAlert extends TorrentAlert<state_changed_alert> {
     /**
      * The new state of the torrent.
      *
-     * @return
+     * @return the new state of the torrent
      */
     public TorrentStatus.State getState() {
         return TorrentStatus.State.fromSwig(alert.getState().swigValue());
@@ -31,7 +32,7 @@ public final class StateChangedAlert extends TorrentAlert<state_changed_alert> {
     /**
      * The previous state.
      *
-     * @return
+     * @return the previous state
      */
     public TorrentStatus.State getPrevState() {
         return TorrentStatus.State.fromSwig(alert.getPrev_state().swigValue());

@@ -171,17 +171,20 @@ public final class PeerRequest {
 
     // internal
     /**
-     * The index of the piece in which the range starts.
-     * <!-- libtorrent:peer_request::piece -->
+     * Wraps an existing native libtorrent {@code peer_request} object. No copy is made.
+     *
+     * @param r the native object to wrap
      */
     public PeerRequest(peer_request r) {
         this.r = r;
     }
 
     /**
-     * The index of the piece in which the range starts.
-     * <!-- libtorrent:peer_request::piece -->
-     * @return native object
+     * Gives access to the native libtorrent object this class wraps.
+     * <p>
+     * Advanced use only: the {@code swig} package is generated code and not part of the stable API.
+     *
+     * @return the underlying native object
      */
     public peer_request swig() {
         return r;
@@ -198,8 +201,10 @@ public final class PeerRequest {
 
     /**
      * The offset within that piece where the range starts.
+     * <p>
+     * Unit: bytes from the start of the piece.
      *
-     * @return the start offset
+     * @return the start offset in bytes
      */
     public int start() {
         return r.getStart();

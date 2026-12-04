@@ -277,10 +277,10 @@ public class PeerInfo {
     }
 
     /**
-     * The progress of the peer in the range [0, 1]. This is always 0 when
+     * The fraction of the torrent the peer has, in the range [0, 1] (1 is 100%). This is always 0 when
      * floating point operations are disabled, instead use ``progress_ppm``.
      *
-     * @return the progress of the peer in the range [0, 1]
+     * @return the progress of the peer as a fraction in [0, 1]
      */
     public float progress() {
         return progress;

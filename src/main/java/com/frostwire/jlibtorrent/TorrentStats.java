@@ -131,7 +131,7 @@ public final class TorrentStats {
      * the actual payload data (i.e the interesting data), these counters
      * ignore any protocol overhead.
      *
-     * @return
+     * @return the payload bytes received this session
      */
     public long totalPayloadDownload() {
         return totalPayloadDownload;
@@ -142,7 +142,7 @@ public final class TorrentStats {
      * the actual payload data (i.e the interesting data), these counters
      * ignore any protocol overhead.
      *
-     * @return
+     * @return the payload bytes sent this session
      */
     public long totalPayloadUpload() {
         return totalPayloadUpload;
@@ -194,7 +194,7 @@ public final class TorrentStats {
      * A value in the range [0, 1], that represents the progress of the torrent's
      * current task. It may be checking files or downloading.
      *
-     * @return the progress in [0, 1]
+     * @return the progress as a fraction in [0, 1] (1 is 100%)
      */
     public float progress() {
         return progress;
@@ -236,6 +236,10 @@ public final class TorrentStats {
      * The total transfer rate of payload only, not counting protocol chatter.
      * This might be slightly smaller than the other rates, but if projected over
      * a long time (e.g. when calculating ETA:s) the difference may be noticeable.
+     * <p>
+     * Unit: bytes per second.
+     *
+     * @return the download payload rate in bytes per second
      */
     public int downloadPayloadRate() {
         return downloadPayloadRate;
@@ -245,6 +249,10 @@ public final class TorrentStats {
      * The total transfer rate of payload only, not counting protocol chatter.
      * This might be slightly smaller than the other rates, but if projected over
      * a long time (e.g. when calculating ETA:s) the difference may be noticeable.
+     * <p>
+     * Unit: bytes per second.
+     *
+     * @return the upload payload rate in bytes per second
      */
     public int uploadPayloadRate() {
         return uploadPayloadRate;
@@ -325,7 +333,7 @@ public final class TorrentStats {
      * to its download state and statistics since the last resume data
      * was saved.
      *
-     * @return
+     * @return true if this torrent has unsaved changes to its download state and statistics since the last resume data was saved
      */
     public boolean needSaveResume() {
         return needSaveResume;
@@ -338,7 +346,7 @@ public final class TorrentStats {
      * torrent is active or not, you need to inspect both
      * ``torrent_status::paused`` and ``session::is_paused()``.
      *
-     * @return
+     * @return {@code true} if the torrent is paused
      */
     public boolean isPaused() {
         return isPaused;
@@ -348,7 +356,7 @@ public final class TorrentStats {
      * true when the torrent is in sequential download mode. In this mode
      * pieces are downloaded in order rather than rarest first.
      *
-     * @return
+     * @return true when the torrent is in sequential download mode
      */
     public boolean isSequentialDownload() {
         return isSequentialDownload;
@@ -357,7 +365,7 @@ public final class TorrentStats {
     /**
      * true if all pieces have been downloaded.
      *
-     * @return
+     * @return true if all pieces have been downloaded
      */
     public boolean isSeeding() {
         return isSeeding;

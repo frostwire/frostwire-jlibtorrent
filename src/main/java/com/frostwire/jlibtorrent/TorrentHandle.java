@@ -598,7 +598,7 @@ public final class TorrentHandle {
      * <p>
      * The queue position is also available in the torrent_status.
      *
-     * @return the queue position
+     * @return the queue position, counted from 0 at the front of the line; -1 for a seeding torrent, which is no longer in the queue
      */
     public int queuePosition() {
         return th.queue_position2();
@@ -911,7 +911,7 @@ public final class TorrentHandle {
      * file_error_alert is generated and all handles that refers to that
      * torrent will become invalid.
      *
-     * @return
+     * @return true if this handle refers to a valid torrent and false if it hasn't been initialized or if the torrent it refers to has been aborted
      */
     public boolean isValid() {
         return th.is_valid();
@@ -938,7 +938,7 @@ public final class TorrentHandle {
      * Generates a magnet URI from the specified torrent. If the torrent
      * handle is invalid, null is returned.
      *
-     * @return
+     * @return the magnet URI, or {@code null} if the torrent handle is invalid
      */
     public String makeMagnetUri() {
         return th.is_valid() ? th.make_magnet_uri() : null;
@@ -1380,8 +1380,8 @@ public final class TorrentHandle {
      * reading it back right after this call with {@link #filePriority(int)} or
      * {@link #filePriorities()} can still return the previous value.
      *
-     * @param index
-     * @param priority
+     * @param index the index, counted from 0
+     * @param priority the priority
      */
     public void filePriority(int index, Priority priority) {
         th.file_priority2(index, priority.swig());
@@ -1395,8 +1395,8 @@ public final class TorrentHandle {
      * Eventually consistent: right after {@link #filePriority(int, Priority)} or
      * {@link #prioritizeFiles(Priority[])} it can return the previous value.
      *
-     * @param index
-     * @return
+     * @param index the index, counted from 0
+     * @return the download priority of the file
      */
     public Priority filePriority(int index) {
         return Priority.fromSwig(th.file_priority2(index));
@@ -1445,7 +1445,7 @@ public final class TorrentHandle {
      * happens, unless the alert_when_available flag is set, in which case it
      * will do the same thing as calling read_piece() for ``index``.
      *
-     * @param index
+     * @param index the index, counted from 0
      * @param deadline
      */
     public void setPieceDeadline(int index, int deadline) {
@@ -1476,9 +1476,9 @@ public final class TorrentHandle {
      * happens, unless the alert_when_available flag is set, in which case it
      * will do the same thing as calling read_piece() for ``index``.
      *
-     * @param index
+     * @param index the index, counted from 0
      * @param deadline
-     * @param flags
+     * @param flags the flags
      */
     public void setPieceDeadline(int index, int deadline, deadline_flags_t flags) {
         th.set_piece_deadline(index, deadline, flags);
@@ -1489,7 +1489,7 @@ public final class TorrentHandle {
      * hasn't already been downloaded, it will no longer be considered a
      * priority.
      *
-     * @param index
+     * @param index the index, counted from 0
      */
     public void resetPieceDeadline(int index) {
         th.reset_piece_deadline(index);
@@ -1557,7 +1557,7 @@ public final class TorrentHandle {
      * It's typically the path as was given to async_add_torrent() or
      * add_torrent() when this torrent was started.
      *
-     * @return
+     * @return the path to the directory where this torrent's files are stored
      */
     public String savePath() {
         torrent_status ts = th.status(torrent_handle.query_save_path);
@@ -1623,7 +1623,7 @@ public final class TorrentHandle {
      * operation is complete when either a {@link com.frostwire.jlibtorrent.alerts.FileRenamedAlert}  or
      * {@link com.frostwire.jlibtorrent.alerts.FileRenameFailedAlert} is posted.
      *
-     * @param index
+     * @param index the index, counted from 0
      * @param newName
      */
     public void renameFile(int index, String newName) {

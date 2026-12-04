@@ -166,7 +166,7 @@ public final class DhtLookup {
     /**
      * internal use
      *
-     * @param l
+     * @param l the length in bytes
      */
     public DhtLookup(dht_lookup l) {
         this.l = l;
@@ -184,7 +184,7 @@ public final class DhtLookup {
     /**
      * string literal indicating which kind of lookup this is.
      *
-     * @return
+     * @return string literal indicating which kind of lookup this is
      */
     public String type() {
         return l.get_type();
@@ -194,7 +194,7 @@ public final class DhtLookup {
      * the number of outstanding request to individual nodes
      * this lookup has right now.
      *
-     * @return
+     * @return the number of outstanding request to individual nodes this lookup has right now
      */
     public int outstandingRequests() {
         return l.getOutstanding_requests();
@@ -204,7 +204,7 @@ public final class DhtLookup {
      * the total number of requests that have timed out so far
      * for this lookup.
      *
-     * @return
+     * @return the total number of requests that have timed out so far for this lookup
      */
     public int timeouts() {
         return l.getTimeouts();
@@ -214,7 +214,7 @@ public final class DhtLookup {
      * the total number of responses we have received for this
      * lookup so far for this lookup.
      *
-     * @return
+     * @return the total number of responses we have received for this lookup so far for this lookup
      */
     public int responses() {
         return l.getResponses();
@@ -225,7 +225,7 @@ public final class DhtLookup {
      * nodes we keep outstanding requests to in parallel by default.
      * when nodes time out we may increase this.
      *
-     * @return
+     * @return the branch factor for this lookup
      */
     public int branchFactor() {
         return l.getBranch_factor();
@@ -237,7 +237,7 @@ public final class DhtLookup {
      * while performing the lookup and would never end up actually
      * being queried.
      *
-     * @return
+     * @return the number of nodes left that could be queries for this lookup
      */
     public int nodesLeft() {
         return l.getNodes_left();
@@ -248,7 +248,7 @@ public final class DhtLookup {
      * last message was sent that's still
      * outstanding.
      *
-     * @return
+     * @return the number of seconds ago the last message was sent that's still outstanding
      */
     public int lastSent() {
         return l.getLast_sent();
@@ -261,7 +261,7 @@ public final class DhtLookup {
      * sense that they increased the branch
      * factor.
      *
-     * @return
+     * @return the number of outstanding requests that have exceeded the short timeout and are considered timed out in the sense that they increased the branch factor
      */
     public int firstTimeout() {
         return l.getFirst_timeout();

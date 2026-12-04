@@ -11,6 +11,7 @@ import java.util.List;
 /**
  * posted as a response to a call to session::dht_sample_infohashes() with the information from the DHT response message.
  * <!-- libtorrent:dht_sample_infohashes_alert -->
+ *
  * @author gubatron
  * @author aldenml
  */
@@ -29,8 +30,11 @@ public final class DhtSampleInfohashesAlert extends AbstractAlert<dht_sample_inf
     }
 
     /**
-     * the interval to wait before making another request to this node
-     * <!-- libtorrent:dht_sample_infohashes_alert::interval -->
+     * How long to wait before making another request to this node.
+     * <p>
+     * Unit: milliseconds.
+     *
+     * @return the wait in milliseconds
      */
     public long interval() {
         return alert.get_interval();

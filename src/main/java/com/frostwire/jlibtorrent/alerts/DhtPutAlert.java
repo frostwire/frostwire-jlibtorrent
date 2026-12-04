@@ -23,17 +23,16 @@ public final class DhtPutAlert extends AbstractAlert<dht_put_alert> {
      * The target hash the item was stored under if this was an *immutable*
      * item.
      *
-     * @return
+     * @return the target hash the item was stored under if this was an *immutable* item
      */
     public Sha1Hash target() {
         return new Sha1Hash(alert.getTarget());
     }
 
     /**
-     * if a mutable item was stored, these are the public key, signature,
-     * salt and sequence number the item was stored under.
+     * The public key of the mutable item that was stored. Not meaningful for an immutable item, see {@link #target()}.
      *
-     * @return
+     * @return the {@code 32} byte public key
      */
     public byte[] publicKey() {
         byte_array_32 publicKey = alert.get_public_key();
@@ -41,10 +40,9 @@ public final class DhtPutAlert extends AbstractAlert<dht_put_alert> {
     }
 
     /**
-     * if a mutable item was stored, these are the public key, signature,
-     * salt and sequence number the item was stored under.
+     * The signature of the mutable item that was stored.
      *
-     * @return
+     * @return the {@code 64} byte signature
      */
     public byte[] signature() {
         byte_array_64 signature = alert.get_signature();
@@ -52,20 +50,18 @@ public final class DhtPutAlert extends AbstractAlert<dht_put_alert> {
     }
 
     /**
-     * if a mutable item was stored, these are the public key, signature,
-     * salt and sequence number the item was stored under.
+     * The salt the mutable item was stored under; empty if it has none.
      *
-     * @return
+     * @return the salt bytes
      */
     public byte[] salt() {
         return Vectors.byte_vector2bytesAndDelete(alert.get_salt());
     }
 
     /**
-     * if a mutable item was stored, these are the public key, signature,
-     * salt and sequence number the item was stored under.
+     * The sequence number of the mutable item that was stored; it must increase with every update of the item.
      *
-     * @return
+     * @return the sequence number
      */
     public long seq() {
         return alert.get_seq();
