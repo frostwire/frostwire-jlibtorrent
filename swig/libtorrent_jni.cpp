@@ -909,7 +909,7 @@ extern "C" {
 // run-swig.sh replaces the placeholder in the generated libtorrent_jni.cpp, so the native
 // library reports the version it was built from.
 SWIGEXPORT jstring JNICALL Java_com_frostwire_jlibtorrent_swig_libtorrent_1jni_jlibtorrentNativeVersion(JNIEnv *jenv, jclass jcls) {
-    return jenv->NewStringUTF("2.1.3.0");
+    return jenv->NewStringUTF("2.1.3.1");
 }
 
 SWIGEXPORT jlong JNICALL Java_com_frostwire_jlibtorrent_swig_libtorrent_1jni_directBufferAddress(JNIEnv *jenv, jclass jcls, jobject jbuf) {
@@ -4426,6 +4426,9 @@ SWIGINTERN std::int8_t libtorrent_peer_info_get_write_state(libtorrent::peer_inf
 SWIGINTERN libtorrent::bitfield libtorrent_peer_info_get_pieces(libtorrent::peer_info *self){
             auto* v = &self->pieces;
             return *reinterpret_cast<libtorrent::bitfield*>(v);
+        }
+SWIGINTERN libtorrent::sha256_hash libtorrent_peer_info_get_i2p_destination(libtorrent::peer_info *self){
+            return self->i2p_destination();
         }
 SWIGINTERN bool libtorrent_flags_bitfield_flag_Sl_std_uint8_t_Sc_libtorrent_connection_type_tag_Sg__non_zero(libtorrent::flags::bitfield_flag< std::uint8_t,libtorrent::connection_type_tag > *self){
                     return self->operator bool();
@@ -52969,6 +52972,37 @@ SWIGEXPORT jlong JNICALL Java_com_frostwire_jlibtorrent_swig_libtorrent_1jni_pee
     }
   }
   *(libtorrent::bitfield **)&jresult = new libtorrent::bitfield(result); 
+  return jresult;
+}
+
+
+SWIGEXPORT jlong JNICALL Java_com_frostwire_jlibtorrent_swig_libtorrent_1jni_peer_1info_1get_1i2p_1destination(JNIEnv *jenv, jclass jcls, jlong jarg1, jobject jarg1_) {
+  jlong jresult = 0 ;
+  libtorrent::peer_info *arg1 = 0 ;
+  libtorrent::sha256_hash result;
+  
+  (void)jenv;
+  (void)jcls;
+  (void)jarg1_;
+  arg1 = *(libtorrent::peer_info **)&jarg1; 
+  
+  if (!arg1) {
+    SWIG_JavaThrowException(jenv, SWIG_JavaIllegalStateException, "libtorrent::peer_info used after delete()");
+    return 0;
+  }
+  
+  {
+    try {
+      result = libtorrent_peer_info_get_i2p_destination(arg1);
+    } catch (std::exception& e) {
+      SWIG_JavaThrowException(jenv, SWIG_JavaRuntimeException, jlibtorrent_jni_safe_message(e.what()).c_str());
+      return 0;
+    } catch (...) {
+      SWIG_JavaThrowException(jenv, SWIG_JavaRuntimeException, "Unknown exception type");
+      return 0;
+    }
+  }
+  *(libtorrent::sha256_hash **)&jresult = new libtorrent::sha256_hash(result); 
   return jresult;
 }
 

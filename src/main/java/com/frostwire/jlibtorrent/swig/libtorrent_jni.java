@@ -13,7 +13,7 @@ public class libtorrent_jni {
 
     public static String jlibtorrentVersion() {
         // extracted from the gradle with the run-swig step
-        return "2.1.3.0";
+        return "2.1.3.1";
     }
 
     public static boolean isMacOS() {
@@ -1630,6 +1630,7 @@ public class libtorrent_jni {
   public final static native byte peer_info_get_read_state(long jarg1, peer_info jarg1_);
   public final static native byte peer_info_get_write_state(long jarg1, peer_info jarg1_);
   public final static native long peer_info_get_pieces(long jarg1, peer_info jarg1_);
+  public final static native long peer_info_get_i2p_destination(long jarg1, peer_info jarg1_);
   public final static native long new_connection_type_t();
   public final static native long connection_type_t_all();
   public final static native boolean connection_type_t_non_zero(long jarg1, connection_type_t jarg1_);

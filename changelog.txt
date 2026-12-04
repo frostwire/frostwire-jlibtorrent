@@ -1,4 +1,7 @@
 2.1.3.1 (unreleased)
+ * peer_info.get_i2p_destination(): the sha256 hash of an I2P peer's destination (peer_info::i2p_destination(), all zeros for a
+   non-I2P peer; check flags & peer_info.i2p_socket first). The peer's address is base32(hash) + ".b32.i2p". Needed to show I2P
+   peers' addresses in a peer list; peer_alert.get_i2p_destination() already existed (SWIG glue regenerated).
  * peers now see jlibtorrent as -FW2130- (FrostWire) instead of libtorrent's default -LT2130-: SessionManager.start()
    sets the peer id fingerprint, built from the libtorrent version, when the application didn't set its own
    (settings_pack::peer_fingerprint). Applications that set a fingerprint are not affected.
