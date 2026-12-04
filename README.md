@@ -8,6 +8,72 @@ Develop libtorrent based apps with the joy of coding in Java.
 
 [Discord Developer Chatroom Invite](https://discord.com/invite/8nWfSGhNdX)
 
+Documentation
+========
+
+- **API reference (javadoc): https://docs.frostwire.com/jlibtorrent/latest/** ([this version](https://docs.frostwire.com/jlibtorrent/2.1.3.1/)). It is rebuilt every day from `master` and published for every version.
+- A documentation gate keeps it complete: `./gradlew javadocCoverage` fails when a public class, method, field or constant has no javadoc comment that is not already listed in [`doc-coverage-baseline.txt`](doc-coverage-baseline.txt). The baseline can only shrink: document a declaration, delete its line (`./gradlew javadocCoverage -PdocCoverageUpdate` does it for you). CI runs it on every push and pull request.
+- Examples: [`src/test/java/com/frostwire/jlibtorrent/demo`](src/test/java/com/frostwire/jlibtorrent/demo).
+- libtorrent's own manual describes what each setting and alert means: https://www.libtorrent.org/reference.html
+
+Quick start
+========
+
+Requires Java 17 or later (Android: API 26 or later). Add the dependencies from **Using** below, then:
+
+```java
+SessionManager session = new SessionManager();
+
+session.addListener(new AlertListener() {
+    @Override
+    public int[] types() {
+        return null; // null: every alert; or return the AlertType values you want, see AlertType#swig()
+    }
+
+    @Override
+    public void alert(Alert<?> alert) {
+        switch (alert.type()) {
+            case ADD_TORRENT:
+                ((AddTorrentAlert) alert).handle().resume();
+                break;
+            case TORRENT_FINISHED:
+                System.out.println("Finished: " + ((TorrentFinishedAlert) alert).torrentName());
+                break;
+            default:
+                break;
+        }
+    }
+});
+
+session.start();                                          // starts the libtorrent session and the alert loop
+session.download(new TorrentInfo(new File("my.torrent")), // or session.fetchMagnet(uri, 30, tempDir) for a magnet
+                 new File("downloads"));
+// ... later
+session.stop();
+```
+
+`SessionManager` is the entry point: it owns the session, runs the alert loop and offers the common operations (`download`, `remove`, `find`, rate limits, DHT items, `saveState`). The classes `SessionHandle` and `TorrentHandle` expose the full libtorrent API for the session and for each torrent, and `SettingsPack` holds every libtorrent setting.
+
+I2P
+========
+
+jlibtorrent supports torrents and peers on the [I2P](https://geti2p.net) network through an I2P router's SAM bridge (I2P's own router and i2pd both provide one; 7656 is the usual SAM port). libtorrent does not support I2P torrents until a SAM bridge is configured:
+
+```java
+SettingsPack sp = new SettingsPack();
+sp.setString(settings_pack.string_types.i2p_hostname.swigValue(), "127.0.0.1"); // the SAM bridge
+sp.setInteger(settings_pack.int_types.i2p_port.swigValue(), 7656);
+// default false. true lets I2P torrents also get peers from other sources than the tracker and
+// connect to regular IP addresses, which gives up the anonymity of I2P for those connections
+sp.setBoolean(settings_pack.bool_types.allow_i2p_mixed.swigValue(), false);
+session.applySettings(sp);
+```
+
+- A torrent is an I2P torrent when one of its trackers has a host name ending in `.i2p`: `TorrentInfo.isI2p()`.
+- Problems talking to the SAM bridge are reported with `I2pAlert`; peers refused by the mixed-mode rules with `PeerBlockedAlert` (`I2P_MIXED`).
+- An I2P peer has the `i2p_socket` flag in `PeerInfo.flags()` and no IP address: `PeerInfo.ip()` is meaningless for it. Its destination (a SHA-256 hash of it) is on the native `peer_info`, `get_i2p_destination()`; see the notes on `PeerInfo`.
+- The I2P tunnel quantity and length (number of hops, 0 to 7) are the `i2p_inbound_quantity`, `i2p_outbound_quantity`, `i2p_inbound_length` and `i2p_outbound_length` integer settings; they take effect the next time the SAM connection is established.
+
 Using
 ========
 
@@ -393,4 +459,4 @@ Projects using jLibtorrent
 License
 ========
 
-This software is offered under the MIT License, available [here](License.md).
+This software is offered under the MIT License, available [here](LICENSE.md).
