@@ -473,58 +473,129 @@ public class SessionManager {
         }
     }
 
+    /**
+     * Returns whether the session has been started and not stopped.
+     *
+     * @return {@code true} between {@link #start()} and {@link #stop()}
+     */
     public boolean isRunning() {
         return session != null;
     }
 
+    /**
+     * Pauses the session: all torrents stop transferring, like pausing each of them, except that the auto-manage
+     * mechanism does not resume them. Does nothing when the session is stopped or already paused.
+     *
+     * @see #resume()
+     */
     public void pause() {
         if (session != null && !session.is_paused()) {
             session.pause();
         }
     }
 
+    /**
+     * Resumes a paused session, restoring the torrents to their previous paused state. Does nothing when the
+     * session is stopped.
+     *
+     * @see #pause()
+     */
     public void resume() {
         if (session != null) {
             session.resume();
         }
     }
 
+    /**
+     * Returns whether the session is paused.
+     *
+     * @return {@code true} if the session is running and paused, {@code false} otherwise, including when it is stopped
+     */
     public boolean isPaused() {
         return session != null ? session.is_paused() : false;
     }
 
+    /**
+     * Returns the transfer statistics of the session, updated from the session statistics alerts. The counters
+     * are reset when the session starts and stops.
+     *
+     * @return the statistics
+     */
     public SessionStats stats() {
         return stats;
     }
 
+    /**
+     * Returns the current download rate of the whole session, including protocol overhead.
+     *
+     * @return bytes per second, see {@link SessionStats#downloadRate()}
+     */
     public long downloadRate() {
         return stats.downloadRate();
     }
 
+    /**
+     * Returns the current upload rate of the whole session, including protocol overhead.
+     *
+     * @return bytes per second, see {@link SessionStats#uploadRate()}
+     */
     public long uploadRate() {
         return stats.uploadRate();
     }
 
+    /**
+     * Returns the total number of bytes downloaded by the session since it was started, including protocol overhead.
+     *
+     * @return bytes, see {@link SessionStats#totalDownload()}
+     */
     public long totalDownload() {
         return stats.totalDownload();
     }
 
+    /**
+     * Returns the total number of bytes uploaded by the session since it was started, including protocol overhead.
+     *
+     * @return bytes, see {@link SessionStats#totalUpload()}
+     */
     public long totalUpload() {
         return stats.totalUpload();
     }
 
+    /**
+     * Returns the number of nodes in the DHT routing table, as of the last session statistics alert.
+     *
+     * @return the number of DHT nodes, {@code 0} when the DHT is not running
+     */
     public long dhtNodes() {
         return stats.dhtNodes();
     }
 
+    /**
+     * Returns whether the session is probably unreachable from the outside. It starts as {@code true} and
+     * becomes {@code false} when a port mapping (UPnP, NAT-PMP) succeeds, and {@code true} again when one fails.
+     * It is a hint, not a reachability test.
+     *
+     * @return {@code true} unless a port mapping has succeeded
+     */
     public boolean isFirewalled() {
         return firewalled;
     }
 
+    /**
+     * Returns the external IPv4 address of this session as reported by libtorrent's external IP alerts.
+     *
+     * @return the address, or {@code null} while it is not known
+     */
     public String externalAddress() {
         return externalAddress;
     }
 
+    /**
+     * Returns the endpoints the session is listening on, as {@code address:port} ({@code [address]:port} for IPv6),
+     * learned from the listen succeeded alerts. Loopback and link-local addresses are left out.
+     *
+     * @return a copy of the list of endpoints
+     */
     public List<String> listenEndpoints() {
         return new ArrayList<>(listenEndpoints.values());
     }
@@ -546,6 +617,13 @@ public class SessionManager {
         return session != null ? new SettingsPack(session.get_settings()) : null;
     }
 
+    /**
+     * Applies a settings pack to the running session and then calls {@link #onApplySettings(SettingsPack)}.
+     * Does nothing when the session is stopped.
+     *
+     * @param sp the settings to apply; only the values set in the pack change
+     * @throws IllegalArgumentException if {@code sp} is {@code null} while the session is running
+     */
     public void applySettings(SettingsPack sp) {
         if (session != null) {
 
@@ -558,6 +636,11 @@ public class SessionManager {
         }
     }
 
+    /**
+     * Returns the session-wide download rate limit.
+     *
+     * @return bytes per second, {@code 0} when unlimited or when the session is stopped
+     */
     public int downloadRateLimit() {
         if (session == null) {
             return 0;
@@ -565,6 +648,11 @@ public class SessionManager {
         return settings().downloadRateLimit();
     }
 
+    /**
+     * Sets the session-wide download rate limit. Does nothing when the session is stopped.
+     *
+     * @param limit bytes per second, {@code 0} for unlimited
+     */
     public void downloadRateLimit(int limit) {
         if (session == null) {
             return;
@@ -572,6 +660,11 @@ public class SessionManager {
         applySettings(new SettingsPack().downloadRateLimit(limit));
     }
 
+    /**
+     * Returns the session-wide upload rate limit.
+     *
+     * @return bytes per second, {@code 0} when unlimited or when the session is stopped
+     */
     public int uploadRateLimit() {
         if (session == null) {
             return 0;
@@ -579,6 +672,11 @@ public class SessionManager {
         return settings().uploadRateLimit();
     }
 
+    /**
+     * Sets the session-wide upload rate limit. Does nothing when the session is stopped.
+     *
+     * @param limit bytes per second, {@code 0} for unlimited
+     */
     public void uploadRateLimit(int limit) {
         if (session == null) {
             return;
@@ -586,6 +684,11 @@ public class SessionManager {
         applySettings(new SettingsPack().uploadRateLimit(limit));
     }
 
+    /**
+     * Returns the number of torrents that may download at the same time (the {@code active_downloads} setting).
+     *
+     * @return the limit, {@code 0} when the session is stopped
+     */
     public int maxActiveDownloads() {
         if (session == null) {
             return 0;
@@ -593,6 +696,12 @@ public class SessionManager {
         return settings().activeDownloads();
     }
 
+    /**
+     * Sets the number of torrents that may download at the same time (the {@code active_downloads} setting).
+     * Does nothing when the session is stopped.
+     *
+     * @param limit the limit, {@code -1} for unlimited
+     */
     public void maxActiveDownloads(int limit) {
         if (session == null) {
             return;
@@ -600,6 +709,11 @@ public class SessionManager {
         applySettings(new SettingsPack().activeDownloads(limit));
     }
 
+    /**
+     * Returns the number of torrents that may seed at the same time (the {@code active_seeds} setting).
+     *
+     * @return the limit, {@code 0} when the session is stopped
+     */
     public int maxActiveSeeds() {
         if (session == null) {
             return 0;
@@ -607,6 +721,12 @@ public class SessionManager {
         return settings().activeSeeds();
     }
 
+    /**
+     * Sets the number of torrents that may seed at the same time (the {@code active_seeds} setting).
+     * Does nothing when the session is stopped.
+     *
+     * @param limit the limit, {@code -1} for unlimited
+     */
     public void maxActiveSeeds(int limit) {
         if (session == null) {
             return;
@@ -614,6 +734,11 @@ public class SessionManager {
         applySettings(new SettingsPack().activeSeeds(limit));
     }
 
+    /**
+     * Returns the maximum number of peer connections of the session (the {@code connections_limit} setting).
+     *
+     * @return the limit, {@code 0} when the session is stopped
+     */
     public int maxConnections() {
         if (session == null) {
             return 0;
@@ -621,6 +746,12 @@ public class SessionManager {
         return settings().connectionsLimit();
     }
 
+    /**
+     * Sets the maximum number of peer connections of the session (the {@code connections_limit} setting).
+     * Does nothing when the session is stopped.
+     *
+     * @param limit the limit
+     */
     public void maxConnections(int limit) {
         if (session == null) {
             return;
@@ -628,6 +759,11 @@ public class SessionManager {
         applySettings(new SettingsPack().connectionsLimit(limit));
     }
 
+    /**
+     * Returns the maximum number of known peers kept in the peer list (the {@code max_peerlist_size} setting). Known peers are not necessarily connected.
+     *
+     * @return the limit, {@code 0} when the session is stopped
+     */
     public int maxPeers() {
         if (session == null) {
             return 0;
@@ -635,6 +771,12 @@ public class SessionManager {
         return settings().maxPeerlistSize();
     }
 
+    /**
+     * Sets the maximum number of known peers kept in the peer list (the {@code max_peerlist_size} setting); {@code 0} means no limit.
+     * Does nothing when the session is stopped.
+     *
+     * @param limit the limit
+     */
     public void maxPeers(int limit) {
         if (session == null) {
             return;
@@ -642,6 +784,12 @@ public class SessionManager {
         applySettings(new SettingsPack().maxPeerlistSize(limit));
     }
 
+    /**
+     * Returns the {@code listen_interfaces} setting.
+     *
+     * @return the interfaces, or {@code null} when the session is stopped
+     * @see SettingsPack#listenInterfaces()
+     */
     public String listenInterfaces() {
         if (session == null) {
             return null;
@@ -649,6 +797,12 @@ public class SessionManager {
         return settings().listenInterfaces();
     }
 
+    /**
+     * Sets the {@code listen_interfaces} setting, which makes libtorrent re-bind its sockets. Does nothing when the
+     * session is stopped.
+     *
+     * @param value the interfaces, see {@link SettingsPack#listenInterfaces(String)}
+     */
     public void listenInterfaces(String value) {
         if (session == null) {
             return;
@@ -694,18 +848,41 @@ public class SessionManager {
         }
     }
 
+    /**
+     * Returns whether the DHT node is running.
+     *
+     * @return {@code true} if the session is running and its DHT is enabled
+     */
     public boolean isDhtRunning() {
         return session != null ? session.is_dht_running() : false;
     }
 
+    /**
+     * Starts the DHT by enabling the {@code enable_dht} setting. Does nothing when it is already running or the
+     * session is stopped.
+     *
+     * @see #stopDht()
+     */
     public void startDht() {
         toggleDht(true);
     }
 
+    /**
+     * Stops the DHT by disabling the {@code enable_dht} setting. Does nothing when it is not running or the
+     * session is stopped.
+     *
+     * @see #startDht()
+     */
     public void stopDht() {
         toggleDht(false);
     }
 
+    /**
+     * Finds a torrent in the session by its v1 (SHA-1) info-hash.
+     *
+     * @param sha1 the info-hash
+     * @return the handle, or {@code null} if the hash is {@code null}, the session is stopped or no such torrent is in it
+     */
     public TorrentHandle find(Sha1Hash sha1) {
         if (sha1 == null) {
             LOG.warn("SessionManager.find(Sha1Hash): sha1 parameter is null, returning null");
@@ -724,6 +901,12 @@ public class SessionManager {
         return th != null && th.is_valid() ? new TorrentHandle(th) : null;
     }
 
+    /**
+     * Finds a torrent in the session by its v2 (SHA-256) info-hash.
+     *
+     * @param sha256 the info-hash
+     * @return the handle, or {@code null} if the hash is {@code null}, the session is stopped or no such torrent is in it
+     */
     public TorrentHandle find(Sha256Hash sha256) {
         if (sha256 == null) {
             LOG.warn("SessionManager.find(Sha256Hash): sha256 parameter is null, returning null");
@@ -742,6 +925,13 @@ public class SessionManager {
         return th != null && th.is_valid() ? new TorrentHandle(th) : null;
     }
 
+    /**
+     * Finds the torrent described by a {@link TorrentInfo}: first by its v2 info-hash and, if not found, by its v1
+     * info-hash.
+     *
+     * @param torrentInfo the torrent metadata
+     * @return the handle, or {@code null} if the session has no such torrent
+     */
     public TorrentHandle find(TorrentInfo torrentInfo) {
          TorrentHandle result = find(torrentInfo.infoHashV2());
         if (result == null) {
@@ -951,19 +1141,35 @@ public class SessionManager {
     }
 
     /**
-     * @param ti
-     * @param saveDir
+     * Starts downloading a torrent with default options.
+     *
+     * @param ti      the torrent metadata
+     * @param saveDir the directory to save the files in, or {@code null} to use the session's default
      */
     public void download(TorrentInfo ti, File saveDir) {
         download(ti, saveDir, null, null, null, new torrent_flags_t());
     }
 
+    /**
+     * Removes a torrent from the session. Peer connections are closed and the tracker is told that we stopped;
+     * when it completes a {@code torrent_removed_alert} is posted. Does nothing when the session is stopped or the
+     * handle is no longer valid.
+     *
+     * @param th the torrent to remove
+     * @param options {@link SessionHandle#DELETE_FILES} or {@link SessionHandle#DELETE_PARTFILE} to also delete data
+     */
     public void remove(TorrentHandle th, remove_flags_t options) {
         if (session != null && th.isValid()) {
             session.remove_torrent(th.swig(), options);
         }
     }
 
+    /**
+     * Removes a torrent from the session, keeping its files. Does nothing when the session is stopped or the
+     * handle is no longer valid. See {@link #remove(TorrentHandle, remove_flags_t)}.
+     *
+     * @param th the torrent to remove
+     */
     public void remove(TorrentHandle th) {
         if (session != null && th.isValid()) {
             session.remove_torrent(th.swig());
@@ -971,9 +1177,17 @@ public class SessionManager {
     }
 
     /**
-     * @param uri     magnet uri
-     * @param timeout in seconds
-     * @return the bencoded info or null
+     * Downloads the metadata of a magnet link without downloading its content. Blocks until the metadata arrives or the timeout expires.
+     * <p>
+     * If the session has no torrent with that info-hash, one is added in upload mode, set to stop as soon as it has the metadata, saved under {@code tempDir}, and removed again before this method returns; if the session already has the torrent, its own metadata is used.
+     *
+     * @throws IllegalArgumentException if the magnet URI cannot be parsed
+     *
+     * @param uri     the magnet URI
+     * @param timeout how long to wait, in seconds
+     * @param tempDir where the temporary torrent is saved, if one has to be added
+     * @return the bencoded torrent file data built from the metadata, or {@code null} if the session is stopped
+     *         or the metadata did not arrive in time
      */
     public byte[] fetchMagnet(String uri, int timeout, File tempDir) {
         if (session == null) {
@@ -1104,9 +1318,11 @@ public class SessionManager {
     }
 
     /**
-     * @param sha1
-     * @param timeout in seconds
-     * @return the item, or null if it wasn't found or the timeout expired
+     * Gets an immutable item (BEP 44) from the DHT by its target, the SHA-1 hash of its bencoded form. Blocks until the item arrives or the timeout expires.
+     *
+     * @param sha1    the target of the item
+     * @param timeout how long to wait, in seconds
+     * @return the item, or {@code null} if it wasn't found, the timeout expired or the session is stopped
      */
     public Entry dhtGetItem(Sha1Hash sha1, int timeout) {
         if (session == null) {
@@ -1169,13 +1385,23 @@ public class SessionManager {
     }
 
     /**
-     * @param entry the data
-     * @return the target key
+     * Stores an immutable item (BEP 44) in the DHT. Its target is the SHA-1 hash of its bencoded form.
+     *
+     * @param entry the data to store
+     * @return the target key, or {@code null} when the session is stopped
      */
     public Sha1Hash dhtPutItem(Entry entry) {
         return session != null ? new SessionHandle(session).dhtPutItem(entry) : null;
     }
 
+    /**
+     * Gets a mutable item (BEP 44) from the DHT by its public key and salt. Blocks until the item arrives or the timeout expires.
+     *
+     * @param key the public key of the item
+     * @param salt the salt that selects the item, empty for none
+     * @param timeout how long to wait, in seconds
+     * @return the item, or {@code null} if it was not found, the timeout expired or the session is stopped
+     */
     public MutableItem dhtGetItem(final byte[] key, final byte[] salt, int timeout) {
         if (session == null) {
             return null;
@@ -1226,6 +1452,15 @@ public class SessionManager {
         return result[0];
     }
 
+    /**
+     * Stores a mutable item (BEP 44) in the DHT. Does nothing when the session is stopped.
+     * See {@link SessionHandle#dhtPutItem(byte[], byte[], Entry, byte[])}.
+     *
+     * @param publicKey the public key of the item
+     * @param privateKey the matching private key, used to sign the item
+     * @param entry the value to store
+     * @param salt the salt that selects the item, empty for none
+     */
     public void dhtPutItem(byte[] publicKey, byte[] privateKey, Entry entry, byte[] salt) {
         if (session != null) {
             new SessionHandle(session).dhtPutItem(publicKey, privateKey, entry, salt);
@@ -1233,9 +1468,11 @@ public class SessionManager {
     }
 
     /**
-     * @param sha1
-     * @param timeout in seconds
-     * @return the peer list or an empty list
+     * Looks up the peers of an info-hash in the DHT. Blocks until the DHT's {@code dht_get_peers_reply_alert} arrives or the timeout expires.
+     *
+     * @param sha1    the info-hash to look up
+     * @param timeout how long to wait, in seconds
+     * @return the peers found, or an empty list if there were none, the timeout expired or the session is stopped
      */
     public ArrayList<TcpEndpoint> dhtGetPeers(Sha1Hash sha1, int timeout) {
         final ArrayList<TcpEndpoint> result = new ArrayList<>();
@@ -1280,12 +1517,26 @@ public class SessionManager {
         return result;
     }
 
+    /**
+     * Announces the info-hash to the DHT. Does nothing when the session is stopped.
+     * See {@link SessionHandle#dhtAnnounce(Sha1Hash, int, byte)}.
+     *
+     * @param sha1 the info-hash to announce
+     * @param port the port to advertise, {@code 0} to imply the source port
+     * @param flags a combination of the {@code SessionHandle.DHT_ANNOUNCE_*} flags
+     */
     public void dhtAnnounce(Sha1Hash sha1, int port, int flags) {
         if (session != null) {
             session.dht_announce_ex(sha1.swig(), port, (byte) flags);
         }
     }
 
+    /**
+     * Announces the info-hash to the DHT with the default port and no flags. Does nothing when the session is
+     * stopped. See {@link SessionHandle#dhtAnnounce(Sha1Hash)}.
+     *
+     * @param sha1 the info-hash to announce
+     */
     public void dhtAnnounce(Sha1Hash sha1) {
         if (session != null) {
             session.dht_announce_ex(sha1.swig());
@@ -1293,7 +1544,9 @@ public class SessionManager {
     }
 
     /**
-     * @param dir
+     * Moves the data of every torrent that is not finished and not seeding to a new directory; finished torrents stay where they are. Does nothing when the session is stopped. Errors are logged, not thrown.
+     *
+     * @param dir the new save directory
      */
     public void moveStorage(File dir) {
         if (session == null) {
@@ -1318,6 +1571,12 @@ public class SessionManager {
         }
     }
 
+    /**
+     * Serializes the session state (settings, the DHT routing table and plugin state) so it can be restored with
+     * {@link SessionParams} when starting a later session.
+     *
+     * @return the state, or {@code null} when the session is stopped
+     */
     public byte[] saveState() {
         if (session == null) {
             return null;
@@ -1341,6 +1600,12 @@ public class SessionManager {
         }
     }
 
+    /**
+     * Builds the {@code x.pe} parameters that add this session's own endpoints to a magnet URI as peer hints:
+     * the external address with the external port, when both are known, and every listen endpoint.
+     *
+     * @return the parameters, each starting with {@code &x.pe=}, or an empty string when the session is stopped
+     */
     public String magnetPeers() {
         if (session == null) {
             return "";
@@ -1370,18 +1635,40 @@ public class SessionManager {
         return lastAlertError;
     }
 
+    /**
+     * Hook called by {@link #start(SessionParams)} while holding the session lock, before the session is
+     * created. The default implementation does nothing.
+     */
     protected void onBeforeStart() {
     }
 
+    /**
+     * Hook called by {@link #start(SessionParams)} once the session exists and its alert loop is running.
+     * The default implementation does nothing.
+     */
     protected void onAfterStart() {
     }
 
+    /**
+     * Hook called by {@link #stop()} while the session still exists, before it is shut down.
+     * The default implementation does nothing.
+     */
     protected void onBeforeStop() {
     }
 
+    /**
+     * Hook called by {@link #stop()} after the session has been destroyed.
+     * The default implementation does nothing.
+     */
     protected void onAfterStop() {
     }
 
+    /**
+     * Hook called by {@link #applySettings(SettingsPack)} after the settings have been applied to the session.
+     * The default implementation does nothing.
+     *
+     * @param sp the settings that were applied
+     */
     protected void onApplySettings(SettingsPack sp) {
     }
 

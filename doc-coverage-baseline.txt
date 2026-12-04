@@ -151,59 +151,6 @@ src/main/java/com/frostwire/jlibtorrent/PortmapTransport.java|public static Port
 src/main/java/com/frostwire/jlibtorrent/Priority.java|public int swig() {
 src/main/java/com/frostwire/jlibtorrent/Priority.java|public static Priority fromSwig(int swigValue) {
 src/main/java/com/frostwire/jlibtorrent/Priority.java|public static Priority[] array(Priority value, int size) {
-src/main/java/com/frostwire/jlibtorrent/SessionManager.java|protected void onAfterStart() {
-src/main/java/com/frostwire/jlibtorrent/SessionManager.java|protected void onAfterStop() {
-src/main/java/com/frostwire/jlibtorrent/SessionManager.java|protected void onApplySettings(SettingsPack sp) {
-src/main/java/com/frostwire/jlibtorrent/SessionManager.java|protected void onBeforeStart() {
-src/main/java/com/frostwire/jlibtorrent/SessionManager.java|protected void onBeforeStop() {
-src/main/java/com/frostwire/jlibtorrent/SessionManager.java|public ArrayList<TcpEndpoint> dhtGetPeers(Sha1Hash sha1, int timeout) {
-src/main/java/com/frostwire/jlibtorrent/SessionManager.java|public Entry dhtGetItem(Sha1Hash sha1, int timeout) {
-src/main/java/com/frostwire/jlibtorrent/SessionManager.java|public List<String> listenEndpoints() {
-src/main/java/com/frostwire/jlibtorrent/SessionManager.java|public MutableItem dhtGetItem(final byte[] key, final byte[] salt, int timeout) {
-src/main/java/com/frostwire/jlibtorrent/SessionManager.java|public SessionStats stats() {
-src/main/java/com/frostwire/jlibtorrent/SessionManager.java|public Sha1Hash dhtPutItem(Entry entry) {
-src/main/java/com/frostwire/jlibtorrent/SessionManager.java|public String externalAddress() {
-src/main/java/com/frostwire/jlibtorrent/SessionManager.java|public String listenInterfaces() {
-src/main/java/com/frostwire/jlibtorrent/SessionManager.java|public String magnetPeers() {
-src/main/java/com/frostwire/jlibtorrent/SessionManager.java|public TorrentHandle find(Sha1Hash sha1) {
-src/main/java/com/frostwire/jlibtorrent/SessionManager.java|public TorrentHandle find(Sha256Hash sha256) {
-src/main/java/com/frostwire/jlibtorrent/SessionManager.java|public TorrentHandle find(TorrentInfo torrentInfo) {
-src/main/java/com/frostwire/jlibtorrent/SessionManager.java|public boolean isDhtRunning() {
-src/main/java/com/frostwire/jlibtorrent/SessionManager.java|public boolean isFirewalled() {
-src/main/java/com/frostwire/jlibtorrent/SessionManager.java|public boolean isPaused() {
-src/main/java/com/frostwire/jlibtorrent/SessionManager.java|public boolean isRunning() {
-src/main/java/com/frostwire/jlibtorrent/SessionManager.java|public byte[] fetchMagnet(String uri, int timeout, File tempDir) {
-src/main/java/com/frostwire/jlibtorrent/SessionManager.java|public byte[] saveState() {
-src/main/java/com/frostwire/jlibtorrent/SessionManager.java|public int downloadRateLimit() {
-src/main/java/com/frostwire/jlibtorrent/SessionManager.java|public int maxActiveDownloads() {
-src/main/java/com/frostwire/jlibtorrent/SessionManager.java|public int maxActiveSeeds() {
-src/main/java/com/frostwire/jlibtorrent/SessionManager.java|public int maxConnections() {
-src/main/java/com/frostwire/jlibtorrent/SessionManager.java|public int maxPeers() {
-src/main/java/com/frostwire/jlibtorrent/SessionManager.java|public int uploadRateLimit() {
-src/main/java/com/frostwire/jlibtorrent/SessionManager.java|public long dhtNodes() {
-src/main/java/com/frostwire/jlibtorrent/SessionManager.java|public long downloadRate() {
-src/main/java/com/frostwire/jlibtorrent/SessionManager.java|public long totalDownload() {
-src/main/java/com/frostwire/jlibtorrent/SessionManager.java|public long totalUpload() {
-src/main/java/com/frostwire/jlibtorrent/SessionManager.java|public long uploadRate() {
-src/main/java/com/frostwire/jlibtorrent/SessionManager.java|public void applySettings(SettingsPack sp) {
-src/main/java/com/frostwire/jlibtorrent/SessionManager.java|public void dhtAnnounce(Sha1Hash sha1) {
-src/main/java/com/frostwire/jlibtorrent/SessionManager.java|public void dhtAnnounce(Sha1Hash sha1, int port, int flags) {
-src/main/java/com/frostwire/jlibtorrent/SessionManager.java|public void dhtPutItem(byte[] publicKey, byte[] privateKey, Entry entry, byte[] salt) {
-src/main/java/com/frostwire/jlibtorrent/SessionManager.java|public void download(TorrentInfo ti, File saveDir) {
-src/main/java/com/frostwire/jlibtorrent/SessionManager.java|public void downloadRateLimit(int limit) {
-src/main/java/com/frostwire/jlibtorrent/SessionManager.java|public void listenInterfaces(String value) {
-src/main/java/com/frostwire/jlibtorrent/SessionManager.java|public void maxActiveDownloads(int limit) {
-src/main/java/com/frostwire/jlibtorrent/SessionManager.java|public void maxActiveSeeds(int limit) {
-src/main/java/com/frostwire/jlibtorrent/SessionManager.java|public void maxConnections(int limit) {
-src/main/java/com/frostwire/jlibtorrent/SessionManager.java|public void maxPeers(int limit) {
-src/main/java/com/frostwire/jlibtorrent/SessionManager.java|public void moveStorage(File dir) {
-src/main/java/com/frostwire/jlibtorrent/SessionManager.java|public void pause() {
-src/main/java/com/frostwire/jlibtorrent/SessionManager.java|public void remove(TorrentHandle th) {
-src/main/java/com/frostwire/jlibtorrent/SessionManager.java|public void remove(TorrentHandle th, remove_flags_t options) {
-src/main/java/com/frostwire/jlibtorrent/SessionManager.java|public void resume() {
-src/main/java/com/frostwire/jlibtorrent/SessionManager.java|public void startDht() {
-src/main/java/com/frostwire/jlibtorrent/SessionManager.java|public void stopDht() {
-src/main/java/com/frostwire/jlibtorrent/SessionManager.java|public void uploadRateLimit(int limit) {
 src/main/java/com/frostwire/jlibtorrent/SessionParams.java|public SessionParams(byte[] data) {
 src/main/java/com/frostwire/jlibtorrent/SessionParams.java|public SessionParams(session_params p) {
 src/main/java/com/frostwire/jlibtorrent/SessionParams.java|public SettingsPack getSettings() {
