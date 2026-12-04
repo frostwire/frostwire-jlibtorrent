@@ -64,6 +64,11 @@ public final class TrackerAnnounceAlert extends TrackerAlert<tracker_announce_al
 
         private final int swigValue;
 
+        /**
+         * The native libtorrent numeric value of this event.
+         *
+         * @return the native value
+         */
         public int getSwig() {
             return swigValue;
         }

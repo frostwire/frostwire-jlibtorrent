@@ -94,7 +94,9 @@ public final class FileStorage {
     private final torrent_info ti;
 
     /**
-     * @param fs the native object
+     * Wraps an existing native {@code file_storage} object. No copy is made.
+     *
+     * @param fs the native object to wrap
      */
     public FileStorage(file_storage fs) {
         this(fs, null);
@@ -472,7 +474,9 @@ public final class FileStorage {
     }
 
     /**
-     * @return
+     * The path of every file of the torrent, relative to the save path, in file index order.
+     *
+     * @return the file paths
      */
     public ArrayList<String> paths() {
         string_vector v = fs.file_paths_ex();

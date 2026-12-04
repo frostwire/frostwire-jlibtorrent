@@ -3,6 +3,7 @@ package com.frostwire.jlibtorrent.alerts;
 import com.frostwire.jlibtorrent.swig.*;
 
 /**
+ * Every kind of alert libtorrent can post. Each constant has a typed alert class with the same name and a {@code Alert} suffix, such as {@link TorrentFinishedAlert} for {@link #TORRENT_FINISHED}.
  * @author gubatron
  * @author aldenml
  */
@@ -613,8 +614,10 @@ public enum AlertType {
     }
 
     /**
-     * @param swigValue the native swig value
-     * @return the API enum alert type, {@link #UNKNOWN} if the value is out of range
+     * Finds the alert type for a native alert type id.
+     *
+     * @param swigValue the native alert type id
+     * @return the alert type, or {@code UNKNOWN} if jlibtorrent does not know the id
      */
     public static AlertType fromSwig(int swigValue) {
         if (swigValue < 0 || swigValue >= TABLE.length) {

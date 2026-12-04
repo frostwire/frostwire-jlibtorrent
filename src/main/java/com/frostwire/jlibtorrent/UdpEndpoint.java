@@ -158,14 +158,29 @@ public final class UdpEndpoint implements Cloneable {
         this.endp = endp;
     }
 
+    /**
+     * Creates an empty endpoint: the unspecified address and port 0.
+     */
     public UdpEndpoint() {
         this(new udp_endpoint());
     }
 
+    /**
+     * Creates an endpoint from an address and a port.
+     *
+     * @param address the IP address
+     * @param port the UDP port, 1 to 65535
+     */
     public UdpEndpoint(Address address, int port) {
         this(new udp_endpoint(address.swig(), port));
     }
 
+    /**
+     * Creates an endpoint from the text form of an IP address and a port.
+     *
+     * @param ip the IP address in text form, IPv4 dotted or IPv6
+     * @param port the UDP port, 1 to 65535
+     */
     public UdpEndpoint(String ip, int port) {
         error_code ec = new error_code();
         address addr = address.from_string(ip, ec);
@@ -191,6 +206,11 @@ public final class UdpEndpoint implements Cloneable {
         return endp;
     }
 
+    /**
+     * The IP address of this endpoint.
+     *
+     * @return the address
+     */
     public Address address() {
         return new Address(endp.address());
     }

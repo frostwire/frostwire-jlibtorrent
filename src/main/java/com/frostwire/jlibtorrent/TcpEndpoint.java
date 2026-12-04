@@ -133,23 +133,27 @@ public final class TcpEndpoint implements Cloneable {
     }
 
     /**
-     *
+     * Creates an empty endpoint: the unspecified address and port 0.
      */
     public TcpEndpoint() {
         this(new tcp_endpoint());
     }
 
     /**
-     * @param address the address
-     * @param port    the port
+     * Creates an endpoint from an address and a port.
+     *
+     * @param address the IP address
+     * @param port the TCP port, 1 to 65535
      */
     public TcpEndpoint(Address address, int port) {
         this(new tcp_endpoint(address.swig(), port));
     }
 
     /**
-     * @param ip   the address as an IP
-     * @param port the port
+     * Creates an endpoint from the text form of an IP address and a port.
+     *
+     * @param ip the IP address in text form, IPv4 dotted or IPv6
+     * @param port the TCP port, 1 to 65535
      */
     public TcpEndpoint(String ip, int port) {
         error_code ec = new error_code();
@@ -177,6 +181,8 @@ public final class TcpEndpoint implements Cloneable {
     }
 
     /**
+     * The IP address of this endpoint.
+     *
      * @return the address
      */
     public Address address() {
@@ -184,7 +190,9 @@ public final class TcpEndpoint implements Cloneable {
     }
 
     /**
-     * @return the port
+     * The TCP port of this endpoint.
+     *
+     * @return the port, 0 if unset
      */
     public int port() {
         return endp.port();

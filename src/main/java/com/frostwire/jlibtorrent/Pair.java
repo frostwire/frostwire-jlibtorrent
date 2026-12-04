@@ -106,7 +106,9 @@ import com.frostwire.jlibtorrent.swig.string_string_pair;
 public final class Pair<T1, T2> {
 
     /**
-     * @param first  first element
+     * Creates a pair.
+     *
+     * @param first first element
      * @param second second element
      */
     public Pair(T1 first, T2 second) {

@@ -132,6 +132,9 @@ public class InfoHash {
         this.ih_t = swig;
     }
 
+    /**
+     * Creates an empty info-hash: neither a v1 nor a v2 hash is set.
+     */
     public InfoHash() {
         this.ih_t = new info_hash_t();
     }
@@ -147,22 +150,47 @@ public class InfoHash {
         return ih_t;
     }
 
+    /**
+     * Whether a v1 (SHA-1) info-hash is present, that is whether it is not all zeros.
+     *
+     * @return {@code true} if there is a v1 info-hash
+     */
     public boolean hasV1() {
         return ih_t.has_v1();
     }
 
+    /**
+     * Whether a v2 (SHA-256) info-hash is present, that is whether it is not all zeros.
+     *
+     * @return {@code true} if there is a v2 info-hash
+     */
     public boolean hasV2() {
         return ih_t.has_v2();
     }
 
+    /**
+     * The v2 info-hash truncated to 160 bits if there is a v2 hash, otherwise the v1 hash. This is the hash trackers and the DHT use to identify the torrent.
+     *
+     * @return the best 20 byte hash
+     */
     public Sha1Hash getBest() {
         return new Sha1Hash(ih_t.get_best());
     }
 
+    /**
+     * The v1 (SHA-1) info-hash. All zeros if the torrent has no v1 hash; if {@link #hasV2()} is false it may be a truncated v2 hash.
+     *
+     * @return the v1 hash
+     */
     public Sha1Hash getV1() {
         return new Sha1Hash(ih_t.getV1());
     }
 
+    /**
+     * The v2 (SHA-256) info-hash. All zeros if the torrent has no v2 hash.
+     *
+     * @return the v2 hash
+     */
     public Sha256Hash getV2() {
         return new Sha256Hash(ih_t.getV2());
     }

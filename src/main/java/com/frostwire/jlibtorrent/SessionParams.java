@@ -23,8 +23,8 @@ import java.io.IOException;
  * // With custom settings
  * SessionParams params = new SessionParams();
  * SettingsPack settings = params.getSettings();
- * settings.downloadRateLimit(1000);     // 1 MB/s max
- * settings.uploadRateLimit(500);        // 500 KB/s max
+ * settings.downloadRateLimit(1_000_000); // 1 MB/s max (the unit is bytes per second)
+ * settings.uploadRateLimit(500_000);     // 500 KB/s max
  * settings.activeDownloads(3);          // Max 3 concurrent downloads
  * settings.connectionsLimit(200);       // Max 200 connections
  * // ... more settings ...
@@ -126,6 +126,12 @@ public class SessionParams {
         this(bdecode0(data));
     }
 
+    /**
+     * Reads session parameters from bencoded session state, as written by {@code write_session_params}.
+     *
+     * @param data the bencoded session state
+     * @throws IllegalArgumentException if the data can not be decoded
+     */
     @SuppressWarnings("unused")
     public SessionParams(byte[] data) {
         this(bdecode0(data));
@@ -144,6 +150,8 @@ public class SessionParams {
     }
 
     /**
+     * The settings the session starts with.
+     *
      * @return the settings pack
      */
     @SuppressWarnings("unused")

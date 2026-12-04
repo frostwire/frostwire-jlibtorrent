@@ -260,6 +260,12 @@ public final class BDecodeNode {
         return bdecode_node.to_string(n, false, 2);
     }
 
+    /**
+     * Checks whether this dictionary has a list under the key.
+     *
+     * @param key the dictionary key
+     * @return {@code true} if there is a list for the key
+     */
     public boolean hasList(String key) {
         if (n.type() == bdecode_node.type_t.none_t) {
             return false;
@@ -268,6 +274,12 @@ public final class BDecodeNode {
         return target_node.type() != bdecode_node.type_t.none_t;
     }
 
+    /**
+     * Checks whether this dictionary has a nested dictionary under the key.
+     *
+     * @param key the dictionary key
+     * @return {@code true} if there is a dictionary for the key
+     */
     public boolean hasDict(String key) {
         if (n.type() == bdecode_node.type_t.none_t) {
             return false;
@@ -276,6 +288,12 @@ public final class BDecodeNode {
         return target_node.type() != bdecode_node.type_t.none_t;
     }
 
+    /**
+     * Checks whether this is a dictionary with a string under the key.
+     *
+     * @param key the dictionary key
+     * @return {@code true} if there is a string for the key
+     */
     public boolean hasString(String key) {
         if (n.type() != bdecode_node.type_t.dict_t) {
             return false;
@@ -284,6 +302,12 @@ public final class BDecodeNode {
         return target_node.type() == bdecode_node.type_t.string_t;
     }
 
+    /**
+     * Checks whether this is a dictionary with an integer under the key.
+     *
+     * @param key the dictionary key
+     * @return {@code true} if there is an integer for the key
+     */
     public boolean hasInt(String key) {
         if (n.type() != bdecode_node.type_t.dict_t) {
             return false;
@@ -292,6 +316,12 @@ public final class BDecodeNode {
         return target_node.type() == bdecode_node.type_t.int_t;
     }
 
+    /**
+     * Gets the list stored under the key.
+     *
+     * @param key the dictionary key
+     * @return the list node, or {@code null} if there is none
+     */
     public BDecodeNode getList(String key) {
         if (!hasList(key)) {
             return null;
@@ -301,6 +331,12 @@ public final class BDecodeNode {
         return result;
     }
 
+    /**
+     * Gets the nested dictionary stored under the key.
+     *
+     * @param key the dictionary key
+     * @return the dictionary node, or {@code null} if there is none
+     */
     public BDecodeNode getDict(String key) {
         if (!hasDict(key)) {
             return null;
@@ -310,6 +346,12 @@ public final class BDecodeNode {
         return result;
     }
 
+    /**
+     * Gets the string stored under the key.
+     *
+     * @param key the dictionary key
+     * @return the string value; empty if the key is missing, {@code null} if this node is empty
+     */
     public String getString(String key) {
         if (n.type() == bdecode_node.type_t.none_t) {
             return null;
@@ -317,6 +359,12 @@ public final class BDecodeNode {
         return n.dict_find_string_value_s(key);
     }
 
+    /**
+     * Gets the integer stored under the key.
+     *
+     * @param key the dictionary key
+     * @return the integer value, or 0 if there is none
+     */
     public long getInt(String key) {
         if (!hasInt(key)) {
             return 0;
@@ -324,6 +372,13 @@ public final class BDecodeNode {
         return n.dict_find_int_value_s(key, 0);
     }
 
+    /**
+     * Parses bencoded data.
+     *
+     * @param data the bencoded bytes
+     * @return the root node of the parsed tree
+     * @throws IllegalArgumentException if the data is not valid bencoding
+     */
     public static BDecodeNode bdecode(byte[] data) {
         byte_vector buffer = Vectors.bytes2byte_vector(data);
         bdecode_node n = new bdecode_node();

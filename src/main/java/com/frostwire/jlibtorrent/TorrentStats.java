@@ -51,6 +51,12 @@ public final class TorrentStats {
     private boolean isSeeding;
     private boolean isFinished;
 
+    /**
+     * Creates the statistics of one torrent.
+     *
+     * @param infoHash the info-hash of the torrent; updates for other torrents are ignored
+     * @param maxSamples how many samples each series keeps; older samples are dropped
+     */
     public TorrentStats(Sha1Hash infoHash, int maxSamples) {
         this.ih = infoHash.clone();
 
@@ -61,10 +67,22 @@ public final class TorrentStats {
         this.uploadRateSeries = new IntSeries(maxSamples);
     }
 
+    /**
+     * How many samples each series keeps.
+     *
+     * @return the capacity of every series
+     */
     public int maxSamples() {
         return maxSamples;
     }
 
+    /**
+     * The samples of one metric, oldest first.
+     *
+     * @param metric {@link SeriesMetric#TIME}, {@link SeriesMetric#DOWNLOAD_RATE} or {@link SeriesMetric#UPLOAD_RATE}
+     * @return the series
+     * @throws UnsupportedOperationException for any other metric
+     */
     public IntSeries series(SeriesMetric metric) {
         switch (metric) {
             case TIME:
@@ -78,6 +96,12 @@ public final class TorrentStats {
         }
     }
 
+    /**
+     * The most recent sample of one metric.
+     *
+     * @param metric the metric, see {@link #series(SeriesMetric)}
+     * @return the last sample, 0 if there are none yet
+     */
     public long last(SeriesMetric metric) {
         return series(metric).last();
     }
@@ -351,6 +375,13 @@ public final class TorrentStats {
         return isFinished;
     }
 
+    /**
+     * Takes a sample from a torrent status: appends the sample time and the rates to the series and refreshes the totals.
+     * <p>
+     * The status is ignored if it belongs to another torrent.
+     *
+     * @param status the latest status of the torrent
+     */
     public void update(TorrentStatus status) {
         if (!ih.equals(status.infoHash())) {
             return; // not for us
@@ -476,7 +507,8 @@ public final class TorrentStats {
      */
     public enum SeriesMetric {
         /**
-         * Timestamp series - when each sample was collected (UNIX time in seconds).
+         * Timestamp series - when each sample was collected, in milliseconds since the UNIX epoch
+         * ({@code System.currentTimeMillis()}).
          */
         TIME,
 

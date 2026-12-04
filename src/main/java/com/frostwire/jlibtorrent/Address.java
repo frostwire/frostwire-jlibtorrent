@@ -213,7 +213,7 @@ public final class Address implements Comparable<Address>, Cloneable {
     }
 
     /**
-     *
+     * Creates the unspecified address (all zeros, IPv4 {@code 0.0.0.0}).
      */
     public Address() {
         this(new address());

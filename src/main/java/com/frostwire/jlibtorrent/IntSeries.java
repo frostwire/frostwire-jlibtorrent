@@ -227,6 +227,11 @@ public final class IntSeries {
         return size != 0 ? buffer[end] : 0;
     }
 
+    /**
+     * The number of samples currently stored, at most the capacity of the series.
+     *
+     * @return the number of samples
+     */
     public int size() {
         return size;
     }

@@ -118,7 +118,10 @@ public final class Sha256Hash implements Comparable<Sha256Hash>, Cloneable {
     }
 
     /**
-     * @param bytes hash as an array of bytes
+     * Creates a hash from its raw bytes; the bytes are copied.
+     *
+     * @param bytes the 32 bytes of the hash
+     * @throws IllegalArgumentException if there are not exactly 32 bytes
      */
     public Sha256Hash(byte[] bytes) {
         if (bytes.length != 32) {
@@ -161,7 +164,9 @@ public final class Sha256Hash implements Comparable<Sha256Hash>, Cloneable {
     }
 
     /**
-     * @return the number of leading zeroes
+     * Counts the zero bits at the start of the hash, most significant bit first.
+     *
+     * @return the number of leading zero bits, 256 if the hash is all zeros
      */
     public int countLeadingZeroes() {
         return h.count_leading_zeroes();

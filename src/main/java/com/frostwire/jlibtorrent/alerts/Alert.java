@@ -174,6 +174,11 @@ public interface Alert<T extends alert> {
     //			}
     //		}
     //	}
+    /**
+     * The kind of this alert.
+     *
+     * @return the alert type
+     */
     AlertType type();
 
     /**

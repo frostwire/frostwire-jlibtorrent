@@ -173,6 +173,11 @@ public final class Ed25519 {
     private Ed25519() {
     }
 
+    /**
+     * Creates a random 32 byte seed with libtorrent's cryptographically secure random number generator, to be turned into a keypair with {@link #createKeypair(byte[])}.
+     *
+     * @return {@link #SEED_SIZE} random bytes
+     */
     public static byte[] createSeed() {
         byte_array_32 seed = ed25519_create_seed();
         try {
@@ -182,6 +187,13 @@ public final class Ed25519 {
         }
     }
 
+    /**
+     * Derives an Ed25519 keypair from a seed. The same seed always gives the same keypair.
+     *
+     * @param seed {@link #SEED_SIZE} bytes, see {@link #createSeed()}
+     * @return the public key ({@link #PUBLIC_KEY_SIZE} bytes) as first and the secret key ({@link #SECRET_KEY_SIZE} bytes) as second
+     * @throws IllegalArgumentException if the seed is {@code null} or not {@link #SEED_SIZE} bytes
+     */
     public static Pair<byte[], byte[]> createKeypair(byte[] seed) {
         if (seed == null || seed.length != SEED_SIZE) {
             throw new IllegalArgumentException("seed must be not null and of size " + SEED_SIZE);
@@ -203,6 +215,15 @@ public final class Ed25519 {
         }
     }
 
+    /**
+     * Signs a message.
+     *
+     * @param message the bytes to sign
+     * @param publicKey the {@link #PUBLIC_KEY_SIZE} byte public key
+     * @param secretKey the {@link #SECRET_KEY_SIZE} byte secret key
+     * @return the {@link #SIGNATURE_SIZE} byte signature
+     * @throws IllegalArgumentException if a key has the wrong size
+     */
     @SuppressWarnings("unused")
     public static byte[] sign(byte[] message, byte[] publicKey, byte[] secretKey) {
         if (publicKey == null || publicKey.length != PUBLIC_KEY_SIZE) {
@@ -224,6 +245,15 @@ public final class Ed25519 {
         }
     }
 
+    /**
+     * Checks a signature made by {@link #sign(byte[], byte[], byte[])}.
+     *
+     * @param signature the {@link #SIGNATURE_SIZE} byte signature
+     * @param message the bytes that were signed
+     * @param publicKey the {@link #PUBLIC_KEY_SIZE} byte public key of the signer
+     * @return {@code true} if the signature is valid for the message and key
+     * @throws IllegalArgumentException if an argument has the wrong size
+     */
     @SuppressWarnings("unused")
     public static boolean verify(byte[] signature, byte[] message, byte[] publicKey) {
         if (signature == null || signature.length != SIGNATURE_SIZE) {
@@ -244,6 +274,14 @@ public final class Ed25519 {
         }
     }
 
+    /**
+     * Adds a scalar to a public key, deriving a new public key without the secret key. {@link #addScalarSecret(byte[], byte[])} derives the matching secret key.
+     *
+     * @param publicKey the {@link #PUBLIC_KEY_SIZE} byte public key
+     * @param scalar the {@link #SCALAR_SIZE} byte scalar
+     * @return the derived {@link #PUBLIC_KEY_SIZE} byte public key
+     * @throws IllegalArgumentException if an argument has the wrong size
+     */
     @SuppressWarnings("unused")
     public static byte[] addScalarPublic(byte[] publicKey, byte[] scalar) {
         if (publicKey == null || publicKey.length != PUBLIC_KEY_SIZE) {
@@ -263,6 +301,14 @@ public final class Ed25519 {
         }
     }
 
+    /**
+     * Adds a scalar to a secret key, deriving the secret key that matches {@link #addScalarPublic(byte[], byte[])}.
+     *
+     * @param secretKey the {@link #SECRET_KEY_SIZE} byte secret key
+     * @param scalar the {@link #SCALAR_SIZE} byte scalar
+     * @return the derived {@link #SECRET_KEY_SIZE} byte secret key
+     * @throws IllegalArgumentException if an argument has the wrong size
+     */
     @SuppressWarnings("unused")
     public static byte[] addScalarSecret(byte[] secretKey, byte[] scalar) {
         if (secretKey == null || secretKey.length != SECRET_KEY_SIZE) {
@@ -282,6 +328,14 @@ public final class Ed25519 {
         }
     }
 
+    /**
+     * Computes a shared secret from the public key of one party and the secret key of the other; both parties get the same value.
+     *
+     * @param publicKey the {@link #PUBLIC_KEY_SIZE} byte public key of the other party
+     * @param secretKey our {@link #SECRET_KEY_SIZE} byte secret key
+     * @return the {@link #SHARED_SECRET_SIZE} byte shared secret
+     * @throws IllegalArgumentException if a key has the wrong size
+     */
     @SuppressWarnings("unused")
     public static byte[] keyExchange(byte[] publicKey, byte[] secretKey) {
         if (publicKey == null || publicKey.length != PUBLIC_KEY_SIZE) {

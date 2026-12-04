@@ -328,8 +328,10 @@ public final class BlockInfo {
         }
 
         /**
+         * Finds the block state for a native libtorrent value.
+         *
          * @param swigValue the native value
-         * @return the state
+         * @return the matching state, or {@code UNKNOWN} if jlibtorrent does not know the value
          */
         public static BlockState fromSwig(int swigValue) {
             BlockState[] enumValues = BlockState.class.getEnumConstants();

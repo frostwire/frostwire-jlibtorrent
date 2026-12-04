@@ -235,6 +235,12 @@ public final class EnumNet {
     private EnumNet() {
     }
 
+    /**
+     * Lists the IP interfaces configured on this machine.
+     *
+     * @param session the session whose network context is used
+     * @return the interfaces, empty if the session is not started
+     */
     public static List<IpInterface> enumInterfaces(SessionManager session) {
         if (session.swig() == null) {
             return Collections.emptyList();
@@ -251,6 +257,12 @@ public final class EnumNet {
         return l;
     }
 
+    /**
+     * Lists the routes of the routing table of this machine.
+     *
+     * @param session the session whose network context is used
+     * @return the routes, empty if the session is not started
+     */
     public static List<IpRoute> enumRoutes(SessionManager session) {
         if (session.swig() == null) {
             return Collections.emptyList();
@@ -267,6 +279,14 @@ public final class EnumNet {
         return l;
     }
 
+    /**
+     * Finds the default gateway to use through an interface.
+     *
+     * @param session the session (not used to resolve the gateway)
+     * @param ipInterface the interface
+     * @param routes the routes, as returned natively by {@code enum_routes}
+     * @return the gateway address
+     */
     public static Address getGateway(SessionManager session, IpInterface ipInterface, ip_route_vector routes) {
       return new Address(libtorrent.get_gateway(ipInterface.swig(), routes));
     }
@@ -369,26 +389,56 @@ public final class EnumNet {
             return s;
         }
 
+        /**
+         * The IP address assigned to the interface.
+         *
+         * @return the address
+         */
         public Address interfaceAddress() {
             return interfaceAddress;
         }
 
+        /**
+         * The netmask of the interface address, which sets the size of the subnet.
+         *
+         * @return the netmask
+         */
         public Address netmask() {
             return netmask;
         }
 
+        /**
+         * The system name of the interface, for example {@code en0} or {@code eth0}.
+         *
+         * @return the interface name
+         */
         public String name() {
             return name;
         }
 
+        /**
+         * A human readable name of the interface. May be empty.
+         *
+         * @return the friendly name
+         */
         public String friendlyName() {
             return friendlyName;
         }
 
+        /**
+         * A description of the interface, such as the adapter description on Windows. May be empty.
+         *
+         * @return the description
+         */
         public String description() {
             return description;
         }
 
+        /**
+         * Whether the address is preferred: it is not tentative, a duplicate or deprecated.
+         *
+         * @return {@code true} if the address is preferred
+         */
         public boolean preferred() {
             return preferred;
         }
@@ -550,22 +600,49 @@ public final class EnumNet {
             return this.s;
         }
 
+        /**
+         * The destination network of the route.
+         *
+         * @return the destination address
+         */
         public Address destination() {
             return destination;
         }
 
+        /**
+         * The netmask of the destination network of the route.
+         *
+         * @return the netmask
+         */
         public Address netmask() {
             return netmask;
         }
 
+        /**
+         * The gateway the route goes through.
+         *
+         * @return the gateway address
+         */
         public Address gateway() {
             return gateway;
         }
 
+        /**
+         * The name of the interface the route uses.
+         *
+         * @return the interface name
+         */
         public String name() {
             return name;
         }
 
+        /**
+         * The maximum transmission unit of the route.
+         * <p>
+         * Unit: bytes.
+         *
+         * @return the MTU in bytes, 0 if unknown
+         */
         public int mtu() {
             return mtu;
         }

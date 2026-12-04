@@ -85,7 +85,10 @@ public final class Sha1Hash implements Comparable<Sha1Hash>, Cloneable {
     }
 
     /**
-     * @param bytes hash as an array of bytes
+     * Creates a hash from its raw bytes; the bytes are copied.
+     *
+     * @param bytes the 20 bytes of the hash
+     * @throws IllegalArgumentException if there are not exactly 20 bytes
      */
     public Sha1Hash(byte[] bytes) {
         if (bytes.length != 20) {
@@ -146,7 +149,9 @@ public final class Sha1Hash implements Comparable<Sha1Hash>, Cloneable {
     }
 
     /**
-     * @return the number of leading zeroes
+     * Counts the zero bits at the start of the hash, most significant bit first. DHT node ids use it as a distance measure.
+     *
+     * @return the number of leading zero bits, 160 if the hash is all zeros
      */
     public int countLeadingZeroes() {
         return h.count_leading_zeroes();

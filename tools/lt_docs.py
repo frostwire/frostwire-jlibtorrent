@@ -36,6 +36,7 @@ import html
 import json
 import os
 import re
+import subprocess
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -53,21 +54,40 @@ SKIP_WORDS = {'if', 'for', 'while', 'switch', 'return', 'sizeof', 'static_assert
               'decltype', 'operator'}
 
 
+def pinned_revision():
+    """The libtorrent revision jlibtorrent is built from: LibTorrent.revision()."""
+    src = open(os.path.join(JAVA, 'LibTorrent.java'), encoding='utf-8').read()
+    m = re.search(r'public static String revision\(\) \{\s*return "([0-9a-f]{40})"', src)
+    return m.group(1) if m else None
+
+
+REV = None  # set from --rev / the pin; None reads the working tree of ./libtorrent
+
+
+def lt_read(rel):
+    """Text of a libtorrent file at the pinned revision (the checkout in ./libtorrent may have moved)."""
+    if REV:
+        return subprocess.run(['git', '-C', LT, 'show', '%s:%s' % (REV, rel)], capture_output=True, check=True).stdout.decode('utf-8', 'replace')
+    return open(os.path.join(LT, rel), encoding='utf-8', errors='replace').read()
+
+
 def read_headers():
     files = []
     for d in ('include/libtorrent', 'include/libtorrent/extensions', 'include/libtorrent/kademlia'):
-        p = os.path.join(LT, d)
-        if os.path.isdir(p):
-            for f in sorted(os.listdir(p)):
-                if f.endswith('.hpp'):
-                    files.append(os.path.join(p, f))
+        if REV:
+            out = subprocess.run(['git', '-C', LT, 'ls-tree', '--name-only', REV, d + '/'], capture_output=True).stdout.decode().split()
+            names = [o for o in out if o.endswith('.hpp')]
+        else:
+            p = os.path.join(LT, d)
+            names = [d + '/' + f for f in sorted(os.listdir(p)) if f.endswith('.hpp')] if os.path.isdir(p) else []
+        files.extend(names)
     return files
 
 
 def parse_header(path, index):
     """Collect "//" doc comments and map them to the declaration that follows (or, for a trailing
     comment, the one on the same line)."""
-    lines = open(path, encoding='utf-8', errors='replace').read().split('\n')
+    lines = lt_read(path).split('\n')
     scopes = []  # (kind, name, depth)
     depth = 0
     pending = []  # doc comment lines
@@ -185,7 +205,7 @@ def load_metrics(index):
     """session_stats.cpp: a comment group describes every METRIC(category, name) up to the next comment."""
     types = {}
     cur = None
-    for line in open(os.path.join(LT, 'include/libtorrent/performance_counters.hpp'), encoding='utf-8'):
+    for line in lt_read('include/libtorrent/performance_counters.hpp').split('\n'):
         line = line.split('//')[0].strip()
         if 'enum stats_counter_t' in line:
             cur = 'counter'
@@ -198,7 +218,7 @@ def load_metrics(index):
     group = []
     last_was_comment = False
     abi1 = False
-    for raw in open(os.path.join(LT, 'src/session_stats.cpp'), encoding='utf-8'):
+    for raw in lt_read('src/session_stats.cpp').split('\n'):
         s = raw.strip()
         if 'TORRENT_ABI_VERSION == 1' in s:
             abi1 = True
@@ -257,13 +277,27 @@ def rst_to_html(text):
         return t
 
     literal_next = False
+    literal_open = False
+
+    def dedent(block):
+        import textwrap
+        return textwrap.dedent('\n'.join(block)).strip('\n')
+
     for p in paras:
         lines = p.split('\n')
         esc = lambda t: html.escape(t, quote=False).replace('@', '&#64;').replace('{', '&#123;').replace('}', '&#125;')
-        if literal_next:
+        if literal_next or (literal_open and p[:1] in ' \t'):
+            # a literal block is every indented paragraph that follows its introducer
+            block = [l.rstrip() for l in lines]
+            if literal_open and out and out[-1].startswith('<pre>'):
+                prev = out.pop()[len('<pre>'):-len('</pre>')]
+                out.append('<pre>' + prev + '\n\n' + esc(dedent(block)) + '</pre>')
+            else:
+                out.append('<pre>' + esc(dedent(block)) + '</pre>')
             literal_next = False
-            out.append('<pre>' + esc('\n'.join(l.strip() for l in lines)) + '</pre>')
+            literal_open = True
             continue
+        literal_open = False
         if len(lines) == 1 and re.match(r'\s*\.\.\s+(code|code-block|parsed-literal)', p):
             literal_next = True
             continue
@@ -485,6 +519,9 @@ def boilerplate(lines, i):
         return ['Gives access to the native libtorrent object this class wraps.', '<p>', 'Advanced use only: the {@code swig} package is generated code and not part of the stable API.', '', '@return the underlying native object']
     m = re.match(r'^public static (\w+) fromSwig\((int|\w+) (\w+)\) \{$', d)
     if m:
+        body = '\n'.join(lines[i:i + 14])
+        if m.group(2) == 'int' and 'throw new' in body.split('fromSwig', 1)[-1].split('\n    }')[0]:
+            return ['Finds the constant for a native libtorrent value.', '', '@param %s the native value' % m.group(3), '@return the matching constant', '@throws IllegalArgumentException if the value is not one of the known constants']
         if m.group(2) == 'int':
             return ['Finds the constant for a native libtorrent value.', '', '@param %s the native value' % m.group(3), '@return the matching constant, or {@code UNKNOWN} if jlibtorrent does not know the value (for example one added by a newer libtorrent)']
         return ['Finds the constant for a native libtorrent value.', '', '@param %s the native value' % m.group(3), '@return the matching constant']
@@ -671,7 +708,11 @@ def main():
     ap.add_argument('--out')
     ap.add_argument('--dry-run', action='store_true')
     ap.add_argument('--only', help='only Java files whose path contains this text')
+    ap.add_argument('--rev', help='libtorrent revision to read (default: the pin, LibTorrent.revision(); "worktree" reads ./libtorrent as is)')
     a = ap.parse_args()
+    global REV
+    REV = None if a.rev == 'worktree' else (a.rev or pinned_revision())
+    print('libtorrent revision: %s' % (REV or 'working tree'), file=sys.stderr)
     index = build_index()
     if a.cmd == 'index':
         txt = json.dumps(index, indent=1, sort_keys=True)

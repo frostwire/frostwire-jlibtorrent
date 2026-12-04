@@ -166,22 +166,47 @@ public final class LibTorrent {
         return "f29e8b53368ea475a36d9d293d063b61f82bfb59";
     }
 
+    /**
+     * The version of Boost the native library was built with, as {@code BOOST_VERSION}: {@code major * 100000 + minor * 100 + patch}, for example 108700 for 1.87.0.
+     *
+     * @return the Boost version number
+     */
     public static int boostVersionNum() {
         return libtorrent.boost_version();
     }
 
+    /**
+     * The version of Boost the native library was built with, as {@code BOOST_LIB_VERSION}, for example {@code "1_87"}.
+     *
+     * @return the Boost version string
+     */
     public static String boostVersion() {
         return libtorrent.boost_lib_version();
     }
 
+    /**
+     * The version of OpenSSL the native library was built with, as {@code OPENSSL_VERSION_NUMBER}.
+     *
+     * @return the OpenSSL version number
+     */
     public static int opensslVersionNum() {
         return libtorrent.openssl_version_number();
     }
 
+    /**
+     * The version of OpenSSL the native library was built with, as {@code OPENSSL_VERSION_TEXT}.
+     *
+     * @return the OpenSSL version text
+     */
     public static String opensslVersion() {
         return libtorrent.openssl_version_text();
     }
 
+    /**
+     * The version of jlibtorrent the native library belongs to, for example {@code "2.1.2.0"}. The Java and the native code must come from the same version.
+     *
+     * @return the jlibtorrent version
+     */
     public static String jlibtorrentVersion() {
         return libtorrent_jni.jlibtorrentVersion();
     }

@@ -164,6 +164,12 @@ public final class Vectors {
     private Vectors() {
     }
 
+    /**
+     * Copies a native byte vector into a new Java array. The vector is left untouched.
+     *
+     * @param v the native vector
+     * @return the bytes
+     */
     public static byte[] byte_vector2bytes(byte_vector v) {
         // one JNI call (frostwire/frostwire-jlibtorrent#338)
         byte[] arr = new byte[(int) v.size()];
@@ -187,22 +193,46 @@ public final class Vectors {
         }
     }
 
+    /**
+     * Copies a native byte vector into an existing Java array.
+     *
+     * @param v the native vector
+     * @param arr the destination, at least as long as the vector
+     */
     public static void byte_vector2bytes(byte_vector v, byte[] arr) {
         v.copy_to(arr);
     }
 
+    /**
+     * Copies a Java array into a new native byte vector. The caller owns the vector and should call {@code delete()} on it when done.
+     *
+     * @param arr the bytes
+     * @return the new native vector
+     */
     public static byte_vector bytes2byte_vector(byte[] arr) {
         byte_vector v = new byte_vector();
         v.assign_bytes(arr);  // one JNI call (frostwire/frostwire-jlibtorrent#338)
         return v;
     }
 
+    /**
+     * Copies a Java array into an existing native byte vector, element by element; the vector must already be at least as long as the array.
+     *
+     * @param arr the bytes
+     * @param v the destination native vector
+     */
     public static void bytes2byte_vector(byte[] arr, byte_vector v) {
         for (int i = 0; i < arr.length; i++) {
             v.set(i, arr[i]);
         }
     }
 
+    /**
+     * Copies a native int vector into a new Java array.
+     *
+     * @param v the native vector
+     * @return the values
+     */
     public static int[] int_vector2ints(int_vector v) {
         int size = (int) v.size();
         int[] arr = new int[size];
@@ -214,6 +244,12 @@ public final class Vectors {
         return arr;
     }
 
+    /**
+     * Copies a native 64 bit integer vector into a new Java array.
+     *
+     * @param v the native vector
+     * @return the values
+     */
     public static long[] int64_vector2longs(int64_vector v) {
         int size = (int) v.size();
         long[] arr = new long[size];
@@ -225,6 +261,12 @@ public final class Vectors {
         return arr;
     }
 
+    /**
+     * Copies a native read-only byte span into a new Java array.
+     *
+     * @param v the native span
+     * @return the bytes
+     */
     public static byte[] byte_span2bytes(byte_const_span v) {
         int size = (int) v.size();
         byte[] arr = new byte[size];
@@ -236,6 +278,12 @@ public final class Vectors {
         return arr;
     }
 
+    /**
+     * Creates a native byte vector of the given length, filled with zeros.
+     *
+     * @param size the length in bytes
+     * @return the new native vector, to be {@code delete()}d by the caller
+     */
     public static byte_vector new_byte_vector(int size) {
         byte_vector v = new byte_vector();
         byte z = (byte) 0;
@@ -246,6 +294,12 @@ public final class Vectors {
         return v;
     }
 
+    /**
+     * Copies a native string vector into a new list.
+     *
+     * @param v the native vector
+     * @return the strings
+     */
     public static List<String> string_vector2list(string_vector v) {
         int size = (int) v.size();
         ArrayList<String> l = new ArrayList<>(size);
@@ -257,6 +311,14 @@ public final class Vectors {
         return l;
     }
 
+    /**
+     * Decodes a native byte vector as text, stopping at the first zero byte (a C string).
+     *
+     * @param v the native vector
+     * @param encoding the name of the character set, such as {@code "UTF-8"}
+     * @return the text, empty if the vector starts with a zero byte
+     * @throws RuntimeException if the encoding is not supported
+     */
     public static String byte_vector2string(byte_vector v, String encoding) {
         byte[] arr = Vectors.byte_vector2bytes(v);
 
@@ -276,14 +338,34 @@ public final class Vectors {
         }
     }
 
+    /**
+     * Decodes a native byte vector as US-ASCII text, stopping at the first zero byte.
+     *
+     * @param v the native vector
+     * @return the text
+     */
     public static String byte_vector2ascii(byte_vector v) {
         return byte_vector2string(v, "US-ASCII");
     }
 
+    /**
+     * Decodes a native byte vector as UTF-8 text, stopping at the first zero byte.
+     *
+     * @param v the native vector
+     * @return the text
+     */
     public static String byte_vector2utf8(byte_vector v) {
         return byte_vector2string(v, "UTF-8");
     }
 
+    /**
+     * Encodes text into a new native byte vector. The caller owns the vector.
+     *
+     * @param s the text
+     * @param encoding the name of the character set, such as {@code "UTF-8"}
+     * @return the new native vector
+     * @throws RuntimeException if the encoding is not supported
+     */
     public static byte_vector string2byte_vector(String s, String encoding) {
         try {
             byte[] arr = s.getBytes(encoding);
@@ -293,10 +375,22 @@ public final class Vectors {
         }
     }
 
+    /**
+     * Encodes text as US-ASCII into a new native byte vector. The caller owns the vector.
+     *
+     * @param s the text
+     * @return the new native vector
+     */
     public static byte_vector ascii2byte_vector(String s) {
         return string2byte_vector(s, "US-ASCII");
     }
 
+    /**
+     * Copies the first 32 bytes of a Java array into a new native array.
+     *
+     * @param arr at least 32 bytes
+     * @return the new native array
+     */
     public static byte_array_32 bytes2byte_array_32(byte[] arr) {
         byte_array_32 v = new byte_array_32();
 
@@ -307,6 +401,12 @@ public final class Vectors {
         return v;
     }
 
+    /**
+     * Copies a native 32 byte array into a new Java array.
+     *
+     * @param v the native array
+     * @return the 32 bytes
+     */
     public static byte[] byte_array2bytes(byte_array_32 v) {
         int size = (int) v.size();
         byte[] arr = new byte[size];
@@ -318,6 +418,12 @@ public final class Vectors {
         return arr;
     }
 
+    /**
+     * Copies a native 64 byte array into a new Java array.
+     *
+     * @param v the native array
+     * @return the 64 bytes
+     */
     public static byte[] byte_array2bytes(byte_array_64 v) {
         int size = (int) v.size();
         byte[] arr = new byte[size];
@@ -329,6 +435,12 @@ public final class Vectors {
         return arr;
     }
 
+    /**
+     * Copies the first 64 bytes of a Java array into a new native array.
+     *
+     * @param arr at least 64 bytes
+     * @return the new native array
+     */
     public static byte_array_64 bytes2byte_array_64(byte[] arr) {
         byte_array_64 v = new byte_array_64();
 

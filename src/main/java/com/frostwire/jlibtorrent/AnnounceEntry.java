@@ -226,6 +226,11 @@ public final class AnnounceEntry {
         return e.getTier();
     }
 
+    /**
+     * Sets the tier this tracker belongs to. Trackers of tier 0 are tried first, then tier 1 if they all fail, and so on.
+     *
+     * @param value the tier, 0 is the first
+     */
     public void tier(short value) {
         e.setTier(value);
     }
@@ -240,6 +245,11 @@ public final class AnnounceEntry {
         return e.getFail_limit();
     }
 
+    /**
+     * Sets the maximum number of consecutive announce failures to this tracker before it is not used anymore. 0 means unlimited.
+     *
+     * @param value the failure limit, a count of announces in a row
+     */
     public void failLimit(short value) {
         e.setFail_limit(value);
     }

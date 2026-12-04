@@ -189,6 +189,9 @@ public final class TorrentBuilder {
 
     private Listener listener;
 
+    /**
+     * Creates a builder with a piece size chosen automatically, the creation date set to now and no trackers.
+     */
     public TorrentBuilder() {
         this.pieceSize = 0;
         this.flags = new create_flags_t();
@@ -203,6 +206,11 @@ public final class TorrentBuilder {
         this.collections = new LinkedList<>();
     }
 
+    /**
+     * The file or directory the torrent is created from.
+     *
+     * @return the path, {@code null} if not set yet
+     */
     public File path() {
         return path;
     }
@@ -344,6 +352,11 @@ public final class TorrentBuilder {
         return this;
     }
 
+    /**
+     * The url seeds added so far.
+     *
+     * @return the url seeds
+     */
     @SuppressWarnings("unused")
     public List<String> urlSeeds() {
         return urlSeeds;
@@ -414,6 +427,11 @@ public final class TorrentBuilder {
         return this;
     }
 
+    /**
+     * The trackers added so far, as pairs of announce URL and tier.
+     *
+     * @return the trackers
+     */
     public List<Pair<String, Integer>> trackers() {
         return trackers;
     }
@@ -488,7 +506,9 @@ public final class TorrentBuilder {
     }
 
     /**
-     * @see #addSimilarTorrent(Sha1Hash)
+     * The info-hashes of similar torrents added so far (BEP 38).
+     *
+     * @return the similar torrents
      */
     @SuppressWarnings("unused")
     public List<Sha1Hash> similarTorrents() {
@@ -496,6 +516,10 @@ public final class TorrentBuilder {
     }
 
     /**
+     * Adds several similar torrents (BEP 38).
+     *
+     * @param value the info-hashes of the similar torrents, {@code null} is ignored
+     * @return this builder
      * @see #addSimilarTorrent(Sha1Hash)
      */
     @SuppressWarnings("unused")
@@ -525,10 +549,22 @@ public final class TorrentBuilder {
         return this;
     }
 
+    /**
+     * The collection names added so far (BEP 38).
+     *
+     * @return the collections
+     */
     public List<String> collections() {
         return collections;
     }
 
+    /**
+     * Adds several collection names (BEP 38).
+     *
+     * @param value the collection names, {@code null} is ignored
+     * @return this builder
+     * @see #addCollection(String)
+     */
     @SuppressWarnings("unused")
     public TorrentBuilder addCollections(List<String> value) {
         if (value != null) {
@@ -556,11 +592,22 @@ public final class TorrentBuilder {
         return this;
     }
 
+    /**
+     * The listener that filters files and receives hashing progress.
+     *
+     * @return the listener, {@code null} if none
+     */
     @SuppressWarnings("unused")
     public Listener listener() {
         return listener;
     }
 
+    /**
+     * Sets the listener that filters files and receives hashing progress.
+     *
+     * @param value the listener, {@code null} to accept every file and report nothing
+     * @return this builder
+     */
     public TorrentBuilder listener(Listener value) {
         this.listener = value;
         return this;
@@ -843,20 +890,45 @@ public final class TorrentBuilder {
             this.entry = new Entry(t.generate());
         }
 
+        /**
+         * The generated torrent as a bencoded tree. Pass it to {@link Entry#bencode()} to get the bytes of the .torrent file.
+         *
+         * @return the torrent entry
+         */
         public Entry entry() {
             return entry;
         }
 
+        /**
+         * The number of pieces of the generated torrent.
+         *
+         * @return the piece count
+         */
         @SuppressWarnings("unused")
         public int numPieces() {
             return t.num_pieces();
         }
 
+        /**
+         * The size of every piece of the generated torrent except possibly the last.
+         * <p>
+         * Unit: bytes.
+         *
+         * @return the piece length in bytes
+         */
         @SuppressWarnings("unused")
         public int pieceLength() {
             return t.piece_length();
         }
 
+        /**
+         * The size of one piece of the generated torrent; the last piece can be smaller than {@link #pieceLength()}.
+         * <p>
+         * Unit: bytes.
+         *
+         * @param index the piece index, counted from 0
+         * @return the piece size in bytes
+         */
         @SuppressWarnings("unused")
         public int pieceSize(int index) {
             return t.piece_size(index);

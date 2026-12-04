@@ -135,6 +135,11 @@ public final class PiecesTracker {
     private final long[][] sizes;
     private final boolean[] complete;
 
+    /**
+     * Creates a tracker for the pieces and files of a torrent. Every piece starts as incomplete.
+     *
+     * @param ti the torrent metadata
+     */
     public PiecesTracker(TorrentInfo ti) {
         this.numFiles = ti.numFiles();
         this.numPieces = ti.numPieces();
@@ -169,22 +174,52 @@ public final class PiecesTracker {
         }
     }
 
+    /**
+     * The number of files in the torrent.
+     *
+     * @return the file count
+     */
     public int numFiles() {
         return numFiles;
     }
 
+    /**
+     * The number of pieces in the torrent.
+     *
+     * @return the piece count
+     */
     public int numPieces() {
         return numPieces;
     }
 
+    /**
+     * Whether a piece was marked complete.
+     *
+     * @param pieceIndex the piece index, counted from 0
+     * @return {@code true} if the piece is complete
+     */
     public boolean isComplete(int pieceIndex) {
         return complete[pieceIndex];
     }
 
+    /**
+     * Marks a piece as complete or incomplete.
+     *
+     * @param pieceIndex the piece index, counted from 0
+     * @param complete {@code true} if the piece is now complete
+     */
     public void setComplete(int pieceIndex, boolean complete) {
         this.complete[pieceIndex] = complete;
     }
 
+    /**
+     * The number of bytes of a file that are available contiguously from its start: the data of its complete pieces up to the first incomplete one. This is what a player can read without waiting.
+     * <p>
+     * Unit: bytes.
+     *
+     * @param fileIndex the file index, counted from 0
+     * @return the bytes available from the start of the file
+     */
     public long getSequentialDownloadedBytes(int fileIndex) {
         int[] pieces = files[fileIndex];
 
@@ -203,6 +238,12 @@ public final class PiecesTracker {
         return downloaded;
     }
 
+    /**
+     * The number of pieces of a file that are complete contiguously from its first piece, up to the first incomplete one.
+     *
+     * @param fileIndex the file index, counted from 0
+     * @return the number of pieces
+     */
     public int getSequentialDownloadedPieces(int fileIndex) {
         int[] pieces = files[fileIndex];
 

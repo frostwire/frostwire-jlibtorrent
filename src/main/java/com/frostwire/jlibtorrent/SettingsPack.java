@@ -190,7 +190,11 @@ public final class SettingsPack {
     }
 
     /**
-     * @return the session-global download rate limit in bytes per second. (0 for unlimited)
+     * The session-global download rate limit.
+     * <p>
+     * Unit: bytes per second. 0 means unlimited.
+     *
+     * @return the limit in bytes per second
      */
     public int downloadRateLimit() {
         return sp.get_int(settings_pack.int_types.download_rate_limit.swigValue());

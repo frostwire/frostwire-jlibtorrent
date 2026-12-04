@@ -60,14 +60,18 @@ public final class ErrorCode {
     }
 
     /**
-     * @return the internal error code value
+     * The numeric error value; 0 means no error. Its meaning depends on the error category, which is why {@link #message()} is usually what you want.
+     *
+     * @return the error value
      */
     public int value() {
         return value;
     }
 
     /**
-     * @return the error message
+     * The human readable description of the error, as the native error category reports it.
+     *
+     * @return the message
      */
     public String message() {
         return message;

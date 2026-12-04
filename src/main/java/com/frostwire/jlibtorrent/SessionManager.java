@@ -259,8 +259,8 @@ public class SessionManager {
      * <pre>
      * SessionParams params = new SessionParams();
      * SettingsPack settings = params.getSettings();
-     * settings.downloadRateLimit(500); // 500 KB/s max download
-     * settings.uploadRateLimit(200);   // 200 KB/s max upload
+     * settings.downloadRateLimit(500_000); // 500 KB/s max download (bytes per second)
+     * settings.uploadRateLimit(200_000);   // 200 KB/s max upload
      * settings.activeDownloads(5);     // Max 5 concurrent downloads
      * sm.start(params);
      * </pre>

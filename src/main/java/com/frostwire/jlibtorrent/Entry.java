@@ -148,10 +148,20 @@ public final class Entry {
         this.e = e;
     }
 
+    /**
+     * Creates a string entry.
+     *
+     * @param s the string value
+     */
     public Entry(String s) {
         this(new entry(s));
     }
 
+    /**
+     * Creates an integer entry.
+     *
+     * @param n the integer value
+     */
     public Entry(long n) {
         this(new entry(n));
     }
@@ -167,10 +177,21 @@ public final class Entry {
         return e;
     }
 
+    /**
+     * Serializes this entry, and everything under it, to bencoded bytes.
+     *
+     * @return the bencoded bytes
+     */
     public byte[] bencode() {
         return Vectors.byte_vector2bytesAndDelete(e.bencode());
     }
 
+    /**
+     * The value of a string entry, decoded as UTF-8. Use {@link #bytes()} for binary strings.
+     *
+     * @return the string value
+     * @throws RuntimeException if this entry is not a string
+     */
     public String string() {
         return e.string();
     }
@@ -235,27 +256,31 @@ public final class Entry {
     }
 
     /**
-     * The <code>integer()</code>, <code>string()</code>, <code>list()</code>, <code>dict()</code> and <code>preformatted()</code> functions are accessors that return the respective type. If the <code>entry</code> object isn't of the type you request, the accessor will throw system_error. You can ask an <code>entry</code> for its type through the <code>type()</code> function.
-     * <p>If you want to create an <code>entry</code> you give it the type you want it to have in its constructor, and then use one of the non-const accessors to get a reference which you then can assign the value you want it to have.
-     * <p>The typical code to get info from a torrent file will then look like this:
-     * <pre>entry torrent_file;
-     * // ...</pre>
-     * <p>// throws if this is not a dictionary entry::dictionary_type const&amp; dict = torrent_file.dict(); entry::dictionary_type::const_iterator i; i = dict.find("announce"); if (i != dict.end()) &#123; std::string tracker_url = i-&gt;second.string(); std::cout &lt;&lt; tracker_url &lt;&lt; "\n"; &#125;
-     * <p>The following code is equivalent, but a little bit shorter:
-     * <pre>entry torrent_file;
-     * // ...</pre>
-     * <p>// throws if this is not a dictionary if (entry* i = torrent_file.find_key("announce")) &#123; std::string tracker_url = i-&gt;string(); std::cout &lt;&lt; tracker_url &lt;&lt; "\n"; &#125;
-     * <p>To make it easier to extract information from a torrent file, the class torrent_info exists.
-     * <!-- libtorrent:entry::integer -->
+     * The value of an integer entry.
+     *
+     * @return the integer value
+     * @throws RuntimeException if this entry is not an integer
      */
     public long integer() {
         return e.integer();
     }
 
+    /**
+     * The elements of a list entry.
+     *
+     * @return the list, backed by this entry
+     * @throws RuntimeException if this entry is not a list
+     */
     public List<Entry> list() {
         return new EntryList(e.list());
     }
 
+    /**
+     * The key/value pairs of a dictionary entry. Keys that are not valid UTF-8 are indistinguishable here, see {@link #dictionaryKeys()}.
+     *
+     * @return the dictionary, backed by this entry
+     * @throws RuntimeException if this entry is not a dictionary
+     */
     public Map<String, Entry> dictionary() {
         return new EntryMap(e.dict());
     }
@@ -323,6 +348,13 @@ public final class Entry {
         }
     }
 
+    /**
+     * Reads and parses a bencoded file, such as a .torrent file.
+     *
+     * @param file the file to read
+     * @return the root entry
+     * @throws IOException if the file can not be read or is not valid bencoding
+     */
     public static Entry bdecode(File file) throws IOException {
         byte[] data = Files.bytes(file);
         return bdecode(data);

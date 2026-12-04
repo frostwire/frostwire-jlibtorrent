@@ -357,6 +357,11 @@ public enum Operation {
         return swigValue;
     }
 
+    /**
+     * The name libtorrent gives this operation, for example {@code "file_write"}.
+     *
+     * @return the native name, or {@code "invalid enum value"} if it can not be resolved
+     */
     public String nativeName() {
         try {
             return libtorrent.operation_name(operation_t.swigToEnum(swigValue));

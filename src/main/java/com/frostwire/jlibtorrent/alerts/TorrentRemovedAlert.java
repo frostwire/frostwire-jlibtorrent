@@ -27,7 +27,7 @@ public final class TorrentRemovedAlert extends TorrentAlert<torrent_removed_aler
     }
 
     /**
-     * The best info-hash of the removed torrent (v1 SHA-1, or the truncated v2 hash for a v2-only torrent). The handle of this alert is usually invalid, so this is how the torrent is identified.
+     * The best info-hash of the removed torrent: its v2 hash truncated to 160 bits if it has a v2 hash, otherwise the v1 hash. The handle of this alert is usually invalid, so this is how the torrent is identified.
      *
      * @return the info-hash
      */

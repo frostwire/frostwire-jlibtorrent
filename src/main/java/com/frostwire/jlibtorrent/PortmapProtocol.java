@@ -83,10 +83,19 @@ import com.frostwire.jlibtorrent.swig.portmap_protocol;
  */
 public enum PortmapProtocol {
 
+    /**
+     * No protocol.
+     */
     NONE(portmap_protocol.none.swigValue()),
 
+    /**
+     * A TCP port mapping.
+     */
     TCP(portmap_protocol.tcp.swigValue()),
 
+    /**
+     * A UDP port mapping.
+     */
     UDP(portmap_protocol.udp.swigValue());
 
     PortmapProtocol(int swigValue) {
@@ -108,7 +117,8 @@ public enum PortmapProtocol {
      * Finds the constant for a native libtorrent value.
      *
      * @param swigValue the native value
-     * @return the matching constant, or {@code UNKNOWN} if jlibtorrent does not know the value (for example one added by a newer libtorrent)
+     * @return the matching constant
+     * @throws IllegalArgumentException if the value is not one of the known constants
      */
     public static PortmapProtocol fromSwig(int swigValue) {
         PortmapProtocol[] enumValues = PortmapProtocol.class.getEnumConstants();

@@ -60,22 +60,28 @@ public final class PieceIndexBitfield {
     }
 
     /**
-     * @param index the bit index
-     * @return the bit value
+     * Reads one bit.
+     *
+     * @param index the bit index, counted from 0
+     * @return {@code true} if the bit is set
      */
     public boolean getBit(int index) {
         return f.get_bit(index);
     }
 
     /**
-     * @param index the bit index
+     * Sets one bit to 0.
+     *
+     * @param index the bit index, counted from 0
      */
     public void clearBit(int index) {
         f.clear_bit(index);
     }
 
     /**
-     * @param index the bit index
+     * Sets one bit to 1.
+     *
+     * @param index the bit index, counted from 0
      */
     public void setBit(int index) {
         f.set_bit(index);
@@ -91,7 +97,9 @@ public final class PieceIndexBitfield {
     }
 
     /**
-     * @return true if no bit is set
+     * Whether every bit is 0.
+     *
+     * @return {@code true} if no bit is set
      */
     public boolean isNoneSet() {
         return f.none_set();
@@ -125,14 +133,18 @@ public final class PieceIndexBitfield {
     }
 
     /**
-     * @return the bit index
+     * Finds the first bit that is set.
+     *
+     * @return the index of the lowest set bit, or -1 if no bit is set
      */
     public int findFirstSet() {
         return f.find_first_set();
     }
 
     /**
-     * @return the bit index
+     * Finds the last bit that is not set.
+     *
+     * @return the index of the highest bit that is 0
      */
     public int findLastClear() {
         return f.find_last_clear();
@@ -150,7 +162,9 @@ public final class PieceIndexBitfield {
     }
 
     /**
-     * @param bits the number of bits
+     * Sets the size of the bitfield. If it grows, the new bits are 0.
+     *
+     * @param bits the new number of bits
      */
     public void resize(int bits) {
         f.resize(bits);

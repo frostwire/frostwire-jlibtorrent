@@ -150,7 +150,8 @@ public enum Priority {
      * Finds the constant for a native libtorrent value.
      *
      * @param swigValue the native value
-     * @return the matching constant, or {@code UNKNOWN} if jlibtorrent does not know the value (for example one added by a newer libtorrent)
+     * @return the matching constant
+     * @throws IllegalArgumentException if the value is not one of the known constants
      */
     public static Priority fromSwig(int swigValue) {
         Priority[] enumValues = Priority.class.getEnumConstants();
@@ -162,6 +163,13 @@ public enum Priority {
         throw new IllegalArgumentException("Invalid native value");
     }
 
+    /**
+     * Creates an array filled with one priority, for example to set the priority of every file of a torrent.
+     *
+     * @param value the priority of every element
+     * @param size the length of the array
+     * @return the new array
+     */
     public static Priority[] array(Priority value, int size) {
         Priority[] arr = new Priority[size];
 

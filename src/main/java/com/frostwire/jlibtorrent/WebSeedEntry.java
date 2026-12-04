@@ -24,7 +24,10 @@ public final class WebSeedEntry {
     private final String url;
 
     /**
-     * @param url the web seed's URL
+     * Creates a web seed entry for a URL.
+     *
+     * @param url the web seed URL
+     * @throws IllegalArgumentException if the URL is {@code null}
      */
     public WebSeedEntry(String url) {
         if (url == null) {
@@ -34,7 +37,9 @@ public final class WebSeedEntry {
     }
 
     /**
-     * @return the web seed's URL
+     * The URL of the web seed (BEP 17 and BEP 19).
+     *
+     * @return the URL
      */
     public String url() {
         return url;
@@ -113,7 +118,9 @@ public final class WebSeedEntry {
         private final int swigValue;
 
         /**
-         * @return the value libtorrent 2.0's {@code web_seed_entry::type_t} had for this type
+         * The native libtorrent numeric value of this web seed type.
+         *
+         * @return the native value
          */
         public int swig() {
             return swigValue;

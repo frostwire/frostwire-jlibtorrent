@@ -159,6 +159,11 @@ public final class PerformanceAlert extends TorrentAlert<performance_alert> {
 
         private final int swigValue;
 
+        /**
+         * The native libtorrent numeric value of this warning.
+         *
+         * @return the native value
+         */
         public int getSwig() {
             return swigValue;
         }
