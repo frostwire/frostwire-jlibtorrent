@@ -5,9 +5,9 @@ name: Javadoc coverage
 on:
   push:
     branches: [master]
-    paths: ['src/main/java/**', 'gradle/doc-coverage.gradle', 'doc-coverage-baseline.txt', 'build.gradle']
+    paths: ['.github/workflows/javadoc-coverage.yml', 'src/main/java/**', 'gradle/doc-coverage.gradle', 'doc-coverage-baseline.txt', 'build.gradle']
   pull_request:
-    paths: ['src/main/java/**', 'gradle/doc-coverage.gradle', 'doc-coverage-baseline.txt', 'build.gradle']
+    paths: ['.github/workflows/javadoc-coverage.yml', 'src/main/java/**', 'gradle/doc-coverage.gradle', 'doc-coverage-baseline.txt', 'build.gradle']
   workflow_dispatch:
 
 jobs:
