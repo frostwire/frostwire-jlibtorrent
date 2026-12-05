@@ -1385,6 +1385,8 @@ public class libtorrent_jni {
   public final static native long default_dont_download_get();
   public final static native long i2p_torrent_get();
   public final static native long disable_v1_hashes_get();
+  public final static native long allow_i2p_peers_get();
+  public final static native long allow_clearnet_peers_get();
   public final static native long all_get();
   public final static native long default_flags_get();
   public final static native long new_torrent_flags_t();

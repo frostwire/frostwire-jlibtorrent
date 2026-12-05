@@ -135,6 +135,16 @@ public class libtorrent implements libtorrentConstants {
     return (cPtr == 0) ? null : new torrent_flags_t(cPtr, false, null);
   }
 
+  public static torrent_flags_t getAllow_i2p_peers() {
+    long cPtr = libtorrent_jni.allow_i2p_peers_get();
+    return (cPtr == 0) ? null : new torrent_flags_t(cPtr, false, null);
+  }
+
+  public static torrent_flags_t getAllow_clearnet_peers() {
+    long cPtr = libtorrent_jni.allow_clearnet_peers_get();
+    return (cPtr == 0) ? null : new torrent_flags_t(cPtr, false, null);
+  }
+
   public static torrent_flags_t getAll() {
     long cPtr = libtorrent_jni.all_get();
     return (cPtr == 0) ? null : new torrent_flags_t(cPtr, false, null);
