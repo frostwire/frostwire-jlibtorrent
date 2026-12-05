@@ -1,4 +1,4 @@
-2.1.3.2 (unreleased)
+2.1.3.2 (2026-12-05)
  * libtorrent upgraded to 5a3b1433d (RC_2_1 head, arvidn/libtorrent#9259 merged), from f29e8b533 (RC_2_1 after v2.1.3). The
    public API change is the pair of new torrent flags below (SWIG glue regenerated, new bindings in TorrentFlags). The 23
    upstream commits (ChangeLog 2.1.4 not released, plus the 2.0.17 fixes merged into it):
