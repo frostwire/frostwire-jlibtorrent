@@ -1,4 +1,4 @@
-2.1.3.1 (unreleased)
+2.1.3.1 (2026-12-03)
  * peer_info.get_i2p_destination(): the sha256 hash of an I2P peer's destination (peer_info::i2p_destination(), all zeros for a
    non-I2P peer; check flags & peer_info.i2p_socket first). The peer's address is base32(hash) + ".b32.i2p". Needed to show I2P
    peers' addresses in a peer list; peer_alert.get_i2p_destination() already existed (SWIG glue regenerated).
@@ -6,7 +6,7 @@
    sets the peer id fingerprint, built from the libtorrent version, when the application didn't set its own
    (settings_pack::peer_fingerprint). Applications that set a fingerprint are not affected.
 
-2.1.3.0 (unreleased)
+2.1.3.0 (2026-11-28)
  * libtorrent upgraded to f29e8b533 (RC_2_1 tip after v2.1.3), from 2fdc87690 (RC_2_1, 2.1.2 + fixes). The only
    public API change is the new info_hash_t.contains() (SWIG glue regenerated). Natives of 2.1.2.x are replaced by
    this release's
