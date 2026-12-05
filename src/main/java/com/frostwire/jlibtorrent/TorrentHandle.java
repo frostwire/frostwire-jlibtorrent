@@ -1629,4 +1629,110 @@ public final class TorrentHandle {
     public void renameFile(int index, String newName) {
         th.rename_file(index, newName);
     }
+
+    /**
+     * Whether every bit of {@code flag} is set on this torrent right now.
+     * <pre>{@code
+     * if (th.hasFlag(TorrentFlags.SEQUENTIAL_DOWNLOAD)) { ... }
+     * }</pre>
+     *
+     * @param flag one flag from {@link TorrentFlags}, or several that must all be set
+     * @return true when the flag is set; false also for an invalid handle
+     * @see #flags()
+     */
+    public boolean hasFlag(torrent_flags_t flag) {
+        return th.is_valid() && TorrentFlags.has(th.flags(), flag);
+    }
+
+    /**
+     * Whether libtorrent has this torrent flagged as an I2P torrent (see {@link TorrentFlags#I2P_TORRENT}).
+     *
+     * @return true for an I2P torrent
+     */
+    public boolean isI2pTorrent() {
+        return hasFlag(TorrentFlags.I2P_TORRENT);
+    }
+
+    /**
+     * Which peer networks this torrent was added with: the explicit choice of
+     * {@link AddTorrentParams#peerNetworks(PeerNetworks)}, or {@link PeerNetworks#AUTO} when none was made
+     * (then {@link #isI2pTorrent()} and the session's {@code allow_i2p_mixed} setting decide).
+     * The choice cannot be changed on a running torrent.
+     *
+     * @return the peer networks of the torrent; {@link PeerNetworks#AUTO} for an invalid handle
+     */
+    public PeerNetworks peerNetworks() {
+        if (!th.is_valid()) {
+            return PeerNetworks.AUTO;
+        }
+        return PeerNetworks.fromFlags(th.flags());
+    }
+
+    /**
+     * The info-hashes of the torrent, the v1 and the v2 one for a hybrid torrent.
+     *
+     * @return the info-hashes, which have neither version for an invalid handle
+     */
+    public InfoHash infoHashes() {
+        return new InfoHash(th.info_hashes());
+    }
+
+    /**
+     * A number that identifies the torrent in its session for as long as it is in it, the same for every
+     * handle to it. It is what {@link #equals(Object)} compares.
+     *
+     * @return the torrent id, 0 for an invalid handle
+     */
+    public long id() {
+        return th.id();
+    }
+
+    /**
+     * Asks the torrent to connect to a peer now, as if the peer had been found by the tracker or the DHT.
+     * It does nothing when the torrent does not allow the peer's network (see {@link PeerNetworks}) and the
+     * connection attempt may still fail later: its outcome is reported through alerts.
+     *
+     * @param peer the address and port of the peer
+     */
+    public void connectPeer(TcpEndpoint peer) {
+        th.connect_peer(peer.swig());
+    }
+
+    /**
+     * Asks the torrent to connect to an I2P peer, given the SHA-256 hash of its destination (what
+     * {@code PeerInfo.i2pDestination()} gives). It needs a session with an I2P SAM bridge configured.
+     *
+     * @param i2pDestination the SHA-256 hash of the peer's I2P destination
+     */
+    public void connectPeer(Sha256Hash i2pDestination) {
+        th.connect_peer(i2pDestination.swig());
+    }
+
+    /**
+     * Two handles are equal when they refer to the same torrent of the same session, which includes two
+     * invalid handles.
+     *
+     * @param o the object to compare with
+     * @return true when {@code o} is a handle to the same torrent
+     */
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) {
+            return true;
+        }
+        if (!(o instanceof TorrentHandle)) {
+            return false;
+        }
+        return th.op_eq(((TorrentHandle) o).th);
+    }
+
+    /**
+     * A hash code consistent with {@link #equals(Object)}.
+     *
+     * @return the hash code
+     */
+    @Override
+    public int hashCode() {
+        return Long.hashCode(th.id());
+    }
 }

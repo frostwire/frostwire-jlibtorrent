@@ -303,6 +303,60 @@ public final class TorrentFlags {
     public static final torrent_flags_t DISABLE_PEX = libtorrent.getDisable_pex();    
 
     /**
+     * Marks the torrent as an I2P torrent. When neither {@link #ALLOW_I2P_PEERS} nor
+     * {@link #ALLOW_CLEARNET_PEERS} is set, an I2P torrent only uses I2P peers, unless the
+     * {@code allow_i2p_mixed} setting is on, and any other torrent uses both I2P and clearnet peers.
+     * It is set automatically when a torrent is added with at least one tracker whose host name ends
+     * with {@code .i2p} (also by {@code AddTorrentParams.parseMagnetUri()} and when reading resume
+     * data). Changing it on a running torrent does not disconnect peers that are already connected.
+     * <p>
+     * To say which peers a torrent may use, prefer {@link #ALLOW_I2P_PEERS} and
+     * {@link #ALLOW_CLEARNET_PEERS}, or {@link PeerNetworks}.
+     */
+    public static final torrent_flags_t I2P_TORRENT = libtorrent.getI2p_torrent();
+
+    /**
+     * For hybrid (v1 and v2) torrents, skip the SHA-1 (v1) piece hash validation and verify only the
+     * SHA-256 (v2) hashes. It cannot be changed after the torrent is added.
+     */
+    public static final torrent_flags_t DISABLE_V1_HASHES = libtorrent.getDisable_v1_hashes();
+
+    /**
+     * The torrent may use I2P peers. Together with {@link #ALLOW_CLEARNET_PEERS} it selects the peer
+     * networks of this one torrent: only this flag means I2P only, only {@link #ALLOW_CLEARNET_PEERS}
+     * means clearnet only, both mean mixed, none means automatic (see {@link #I2P_TORRENT}). When
+     * either is set they take precedence over {@link #I2P_TORRENT} and the {@code allow_i2p_mixed}
+     * setting. Clearnet is everything that is not I2P: TCP, uTP, WebRTC, web seeds, the DHT, local
+     * service discovery and non-I2P trackers.
+     * <p>
+     * It can only be set when adding the torrent: {@code setFlags()} and {@code unsetFlags()} leave it
+     * unchanged. To change it, remove the torrent and add it again with its resume data, which carries
+     * the flag. Prefer {@link PeerNetworks} to combining the two flags by hand.
+     */
+    public static final torrent_flags_t ALLOW_I2P_PEERS = libtorrent.getAllow_i2p_peers();
+
+    /**
+     * The torrent may use clearnet peers (everything that is not I2P). See {@link #ALLOW_I2P_PEERS}
+     * for how the two flags combine; like it, it can only be set when adding the torrent.
+     */
+    public static final torrent_flags_t ALLOW_CLEARNET_PEERS = libtorrent.getAllow_clearnet_peers();
+
+    /**
+     * Whether every bit of {@code flag} is set in {@code flags}, so callers need not know about
+     * {@code and_()} and {@code nonZero()} of the native flag type.
+     * <pre>{@code
+     * boolean paused = TorrentFlags.has(handle.flags(), TorrentFlags.PAUSED);
+     * }</pre>
+     *
+     * @param flags the flags to inspect, such as {@code TorrentHandle.flags()}
+     * @param flag  one flag, or several that must all be set
+     * @return true when all the bits of {@code flag} are set in {@code flags}
+     */
+    public static boolean has(torrent_flags_t flags, torrent_flags_t flag) {
+        return flags.and_(flag).eq(flag);
+    }
+
+    /**
      * Every flag set: a mask that selects all flags, for {@link TorrentHandle#setFlags(torrent_flags_t,
      * torrent_flags_t)}.
      */

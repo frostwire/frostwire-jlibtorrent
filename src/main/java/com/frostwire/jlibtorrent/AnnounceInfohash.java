@@ -159,4 +159,34 @@ public class AnnounceInfohash {
     public boolean isWorking() {
         return swig.getFails() == 0;
     }
+
+    /**
+     * The number of seeds (complete peers) the tracker reported in its last scrape reply, or the announce reply
+     * when it has no scrape, 0 until the tracker answered.
+     *
+     * @return the number of seeds, or 0 when unknown
+     */
+    public int scrapeComplete() {
+        return swig.getScrape_complete();
+    }
+
+    /**
+     * The number of downloaders (incomplete peers) the tracker reported in its last scrape or announce reply, 0
+     * until the tracker answered.
+     *
+     * @return the number of downloaders, or 0 when unknown
+     */
+    public int scrapeIncomplete() {
+        return swig.getScrape_incomplete();
+    }
+
+    /**
+     * The number of times the torrent was completed according to the tracker, from its last scrape reply, 0 when
+     * unknown.
+     *
+     * @return the number of completed downloads, or 0 when unknown
+     */
+    public int scrapeDownloaded() {
+        return swig.getScrape_downloaded();
+    }
 }

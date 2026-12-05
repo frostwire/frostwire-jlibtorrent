@@ -530,6 +530,26 @@ public final class AddTorrentParams {
     }
 
     /**
+     * Which peer networks the torrent may use, as set by {@link #peerNetworks(PeerNetworks)} or by flags.
+     *
+     * @return the choice made in the flags, {@link PeerNetworks#AUTO} when neither network flag is set
+     */
+    public PeerNetworks peerNetworks() {
+        return PeerNetworks.fromFlags(p.getFlags());
+    }
+
+    /**
+     * Chooses which peer networks the torrent may use: I2P only, clearnet only, both, or the automatic policy
+     * (the default). Every other flag is kept. The choice is final once the torrent is added, and it is saved in
+     * resume data.
+     *
+     * @param networks the choice, see {@link PeerNetworks}
+     */
+    public void peerNetworks(PeerNetworks networks) {
+        p.setFlags(networks.applyTo(p.getFlags()));
+    }
+
+    /**
      * Url seeds to be added to the torrent (`BEP 17`_).
      *
      * @return the url seeds
@@ -683,5 +703,35 @@ public final class AddTorrentParams {
     public static Entry writeResumeData(AddTorrentParams params) {
         entry e = libtorrent.write_resume_data(params.swig());
         return new Entry(e);
+    }
+
+    /**
+     * Reads the resume data a torrent saved ({@link #writeResumeData(AddTorrentParams)} bencoded, as in the
+     * {@link com.frostwire.jlibtorrent.alerts.SaveResumeDataAlert}) back into parameters that can be passed to the
+     * session to add the torrent again. The torrent flags of the data are applied, among them the peer networks
+     * ({@link #peerNetworks()}).
+     * <pre>{@code
+     * AddTorrentParams params = AddTorrentParams.readResumeData(Files.readAllBytes(resumeFile.toPath()));
+     * params.savePath(saveDir.getAbsolutePath());
+     * }</pre>
+     *
+     * @param data the bencoded resume data
+     * @return the parameters
+     * @throws IllegalArgumentException if {@code data} is not valid resume data
+     */
+    public static AddTorrentParams readResumeData(byte[] data) {
+        byte_vector v = Vectors.bytes2byte_vector(data);
+        error_code ec = new error_code();
+        try {
+            add_torrent_params params = add_torrent_params.read_resume_data(v, ec);
+            if (ec.value() != 0) {
+                params.delete();
+                throw new IllegalArgumentException("Invalid resume data: " + ec.message());
+            }
+            return new AddTorrentParams(params);
+        } finally {
+            ec.delete();
+            v.delete();
+        }
     }
 }

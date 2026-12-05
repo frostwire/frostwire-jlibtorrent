@@ -835,4 +835,24 @@ public enum AlertType {
         arr[107] = IP_BAN;
         return arr;
     }
+
+    /**
+     * The native ids of some alert types, for {@link com.frostwire.jlibtorrent.AlertListener#types()}, which asks
+     * for the types to receive as an array of ids.
+     * <pre>{@code
+     * public int[] types() {
+     *     return AlertType.codes(AlertType.ADD_TORRENT, AlertType.TORRENT_FINISHED);
+     * }
+     * }</pre>
+     *
+     * @param types the alert types, in any number
+     * @return the ids, in the same order; an empty array for no types
+     */
+    public static int[] codes(AlertType... types) {
+        int[] ids = new int[types.length];
+        for (int i = 0; i < types.length; i++) {
+            ids[i] = types[i].swigValue;
+        }
+        return ids;
+    }
 }

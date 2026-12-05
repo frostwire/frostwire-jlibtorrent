@@ -300,4 +300,29 @@ public final class Address implements Comparable<Address>, Cloneable {
     public Address clone() {
         return new Address(new address(addr));
     }
+
+    /**
+     * Whether a string is an IPv4 address in dotted decimal form or an IPv6 address in hexadecimal notation, which
+     * is what {@link #Address(String)} accepts, without throwing.
+     * <pre>{@code
+     * if (Address.isValid(text)) { filter.block(text, text); }
+     * }</pre>
+     *
+     * @param ip the text to check, may be {@code null}
+     * @return true when {@code ip} parses as an IP address
+     */
+    public static boolean isValid(String ip) {
+        if (ip == null) {
+            return false;
+        }
+        error_code ec = new error_code();
+        try {
+            address a = address.from_string(ip, ec);
+            boolean ok = ec.value() == 0;
+            a.delete();
+            return ok;
+        } finally {
+            ec.delete();
+        }
+    }
 }

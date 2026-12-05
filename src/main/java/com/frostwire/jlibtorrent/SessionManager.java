@@ -342,7 +342,7 @@ public class SessionManager {
      * @param prefix the two letter client id
      * @return the fingerprint, in the {@code -XXNNNN-} form
      */
-    static String peerFingerprint(String prefix) {
+    public static String peerFingerprint(String prefix) {
         String[] parts = LibTorrent.version().split("\\.");
         int[] v = new int[4];
         for (int i = 0; i < v.length && i < parts.length; i++) {
@@ -1588,6 +1588,22 @@ public class SessionManager {
     }
 
     /**
+     * Like {@link #saveState()} but as an {@link Entry}, so the application can add its own keys to the
+     * dictionary before bencoding it, with {@code entry.dictionary().put(key, new Entry(value))} and
+     * {@link Entry#bencode()}. It holds the settings, the DHT routing table and the plugin state.
+     *
+     * @return the state, or {@code null} when the session is stopped
+     */
+    public Entry saveStateEntry() {
+        if (session == null) {
+            return null;
+        }
+
+        session_params params = session.session_state();
+        return new Entry(session_params.write_session_params(params, save_state_flags_t.all()));
+    }
+
+    /**
      * Instructs the session to reopen all listen and outgoing sockets.
      * <p>
      * It's useful in the case your platform doesn't support the built in
@@ -2055,5 +2071,34 @@ public class SessionManager {
          * Used to detect and reject stale updates.
          */
         public final long seq;
+    }
+
+    /**
+     * A copy of the IP filter of the session: the ranges that are blocked. Changing the copy does not
+     * change the session, see {@link #ipFilter(IpFilter)}. The caller owns it and may
+     * {@link IpFilter#close() close} it.
+     *
+     * @return a copy of the filter; an empty one when the session is stopped
+     */
+    public IpFilter ipFilter() {
+        return session != null ? new IpFilter(session.get_ip_filter()) : new IpFilter();
+    }
+
+    /**
+     * Replaces the IP filter of the session with a copy of {@code filter}: the ranges it blocks are refused
+     * for the torrents that apply the filter, see {@link TorrentFlags#APPLY_IP_FILTER}. Peers that are
+     * already connected and now blocked are disconnected. Does nothing when the session is stopped.
+     * <pre>{@code
+     * IpFilter filter = session.ipFilter();
+     * filter.block("203.0.113.0", "203.0.113.255");
+     * session.ipFilter(filter);
+     * }</pre>
+     *
+     * @param filter the new filter; an empty one removes all the blocked ranges
+     */
+    public void ipFilter(IpFilter filter) {
+        if (session != null) {
+            session.set_ip_filter(filter.swig());
+        }
     }
 }

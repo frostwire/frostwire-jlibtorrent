@@ -199,4 +199,25 @@ public enum Priority {
 
         return v;
     }
+
+    /**
+     * The libtorrent priority level, from 0 (do not download) to 7 (the highest), as a plain number, for tables and
+     * labels. It is the same number as {@link #swig()}.
+     *
+     * @return the priority level
+     */
+    public int value() {
+        return swigValue;
+    }
+
+    /**
+     * Finds the priority of a libtorrent level, the inverse of {@link #value()}.
+     *
+     * @param value a level from 0 to 7
+     * @return the matching constant
+     * @throws IllegalArgumentException if the value is not between 0 and 7
+     */
+    public static Priority fromValue(int value) {
+        return fromSwig(value);
+    }
 }

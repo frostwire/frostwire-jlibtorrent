@@ -653,4 +653,26 @@ public class SessionHandle {
     public boolean isListening() {
         return s.is_listening();
     }
+
+    /**
+     * A copy of the IP filter of the session: the ranges that are blocked. Changing the copy does not
+     * change the session, see {@link #ipFilter(IpFilter)}. The caller owns it and may
+     * {@link IpFilter#close() close} it.
+     *
+     * @return a copy of the filter, empty when none was set
+     */
+    public IpFilter ipFilter() {
+        return new IpFilter(s.get_ip_filter());
+    }
+
+    /**
+     * Replaces the IP filter of the session with a copy of {@code filter}: the ranges it blocks are refused
+     * for the torrents that apply the filter, see {@link TorrentFlags#APPLY_IP_FILTER}. Peers that are
+     * already connected and now blocked are disconnected.
+     *
+     * @param filter the new filter; an empty one removes all the blocked ranges
+     */
+    public void ipFilter(IpFilter filter) {
+        s.set_ip_filter(filter.swig());
+    }
 }

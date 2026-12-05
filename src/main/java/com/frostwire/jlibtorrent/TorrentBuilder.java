@@ -767,6 +767,12 @@ public final class TorrentBuilder {
     @SuppressWarnings("unused")
     public static final create_flags_t CANONICAL_FILES = create_torrent.canonical_files;
 
+    /**
+     * Do not store the attributes (executable, hidden) of the files in the torrent, which also keeps the torrent
+     * the same when the files are shared from a file system that does not have them.
+     */
+    public static final create_flags_t NO_ATTRIBUTES = create_torrent.no_attributes;
+
 
     /**
      * Callback interface for torrent creation events.

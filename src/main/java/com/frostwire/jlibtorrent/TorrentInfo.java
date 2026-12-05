@@ -85,7 +85,7 @@ import java.util.List;
  * @author gubatron
  * @author aldenml
  */
-public final class TorrentInfo {
+public final class TorrentInfo implements AutoCloseable {
 
     private static Logger LOG = Logger.getLogger(TorrentInfo.class);
 
@@ -823,13 +823,29 @@ public final class TorrentInfo {
      *         are missing; the message is libtorrent's
      */
     public Entry toEntry() {
-        return new Entry(writeTorrentFile());
+        return new Entry(writeTorrentFile(libtorrent.getInclude_dht_nodes()));
     }
 
-    private entry writeTorrentFile() {
+    /**
+     * Writes this metadata as an {@link Entry}, optionally without requiring the v2 piece layers that
+     * {@link #toEntry()} needs for a v2 or hybrid torrent. This is what to use to read the info
+     * dictionary of metadata taken from a session ({@link TorrentHandle#torrentFile()}), which has no piece
+     * layers: the result is not a complete .torrent file for a v2 torrent.
+     *
+     * @param allowMissingPieceLayers true to write a v2 or hybrid torrent that lacks its piece layers
+     * @return the torrent as an {@link Entry}
+     * @throws IllegalStateException if libtorrent can't write it; the message is libtorrent's
+     */
+    public Entry toEntry(boolean allowMissingPieceLayers) {
+        return new Entry(writeTorrentFile(allowMissingPieceLayers
+                ? libtorrent.getInclude_dht_nodes().or_(libtorrent.getAllow_missing_piece_layer())
+                : libtorrent.getInclude_dht_nodes()));
+    }
+
+    private entry writeTorrentFile(write_torrent_flags_t flags) {
         try {
             // DHT nodes too, as libtorrent 2.0's create_torrent(torrent_info) wrote them
-            entry e = libtorrent.write_torrent_file(swigParams(), libtorrent.getInclude_dht_nodes());
+            entry e = libtorrent.write_torrent_file(swigParams(), flags);
             // libtorrent 2.1 writes "announce" only for a single tracker. Write the first one next
             // to "announce-list" as well, as 2.0 did, for clients that don't read announce-list
             ArrayList<AnnounceEntry> trackers = trackers();
@@ -938,5 +954,33 @@ public final class TorrentInfo {
         } catch (Throwable e) {
             throw new IllegalArgumentException("Can't decode data mapped buffer: " + e.getMessage(), e);
         }
+    }
+
+    /**
+     * The info-hashes of the torrent: the v1 (SHA-1) one, the v2 (SHA-256) one, or both for a hybrid torrent.
+     *
+     * @return the info-hashes
+     */
+    public InfoHash infoHashes() {
+        return new InfoHash(infoHashType());
+    }
+
+    /**
+     * Frees the native memory of a torrent info that you own, for example one made with {@link #TorrentInfo(byte[])},
+     * instead of waiting for the garbage collector. The object cannot be used afterwards. Closing one that came from
+     * {@link TorrentHandle#torrentFile()} only drops this reference: the session's data stays.
+     * <pre>{@code
+     * try (TorrentInfo ti = new TorrentInfo(torrentFile)) {
+     *     System.out.println(ti.name());
+     * }
+     * }</pre>
+     */
+    @Override
+    public void close() {
+        if (atp != null) {
+            atp.delete();
+            atp = null;
+        }
+        ti.delete();
     }
 }

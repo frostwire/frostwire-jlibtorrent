@@ -178,13 +178,16 @@ public class PeerInfo {
     protected String ip;
 
     /**
+     * The SHA-256 hash of the I2P destination of the peer, null for a peer that is not on I2P.
+     */
+    protected Sha256Hash i2pDestination;
+
+    /**
      * Takes a snapshot of a native peer description: every value is copied here, so this object stays
      * valid after the native {@code peer_info} is released.
      * <p>
-     * Not copied: the I2P destination of an I2P peer. For a peer with the {@code i2p_socket} flag
-     * {@link #ip()} is not meaningful and the destination (a SHA-256 hash of it) is only available from
-     * the native object, {@code peer_info.get_i2p_destination()}, for example from
-     * {@code TorrentHandle.swig().get_peer_info(peer_info_vector)}.
+     * For a peer with the {@code i2p_socket} flag {@link #ip()} is not meaningful: use
+     * {@link #isI2p()}, {@link #i2pDestination()} and {@link #i2pAddress()}.
      *
      * @param p the native object to copy
      */
@@ -325,6 +328,65 @@ public class PeerInfo {
         progress = p.getProgress();
         progressPpm = p.getProgress_ppm();
         ip = new TcpEndpoint(p.remote_endpoint()).toString();
+        i2pDestination = null;
+        if ((flags & peer_info.i2p_socket.to_int()) != 0) {
+            Sha256Hash dest = new Sha256Hash(p.get_i2p_destination());
+            i2pDestination = dest.isAllZeros() ? null : dest;
+        }
+    }
+
+    /**
+     * Whether this peer is connected over I2P, in which case {@link #ip()} is not meaningful.
+     *
+     * @return true for an I2P peer
+     */
+    public boolean isI2p() {
+        return (flags & peer_info.i2p_socket.to_int()) != 0;
+    }
+
+    /**
+     * The SHA-256 hash of the I2P destination of this peer, which is what
+     * {@link TorrentHandle#connectPeer(Sha256Hash)} takes.
+     *
+     * @return the hash, or null when the peer is not on I2P or libtorrent did not know its destination
+     */
+    public Sha256Hash i2pDestination() {
+        return i2pDestination;
+    }
+
+    /**
+     * The {@code .b32.i2p} address of this peer: the base32 text of {@link #i2pDestination()}, lower case,
+     * without padding, followed by {@code .b32.i2p}.
+     * <pre>{@code
+     * for (PeerInfo p : handle.peerInfo()) {
+     *     String who = p.isI2p() ? p.i2pAddress() : p.ip();
+     * }
+     * }</pre>
+     *
+     * @return the address, or null when {@link #i2pDestination()} is null
+     */
+    public String i2pAddress() {
+        if (i2pDestination == null) {
+            return null;
+        }
+        byte[] hash = Hex.decode(i2pDestination.toHex());
+        final String alphabet = "abcdefghijklmnopqrstuvwxyz234567";
+        StringBuilder sb = new StringBuilder(52 + 8);
+        int buffer = 0;
+        int bits = 0;
+        for (byte b : hash) {
+            buffer = (buffer << 8) | (b & 0xFF);
+            bits += 8;
+            while (bits >= 5) {
+                sb.append(alphabet.charAt((buffer >> (bits - 5)) & 31));
+                bits -= 5;
+            }
+            buffer &= (1 << bits) - 1;
+        }
+        if (bits > 0) {
+            sb.append(alphabet.charAt((buffer << (5 - bits)) & 31));
+        }
+        return sb.append(".b32.i2p").toString();
     }
 
     /**

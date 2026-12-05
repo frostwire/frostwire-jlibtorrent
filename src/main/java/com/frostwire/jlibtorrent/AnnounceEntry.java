@@ -274,4 +274,61 @@ public final class AnnounceEntry {
     public boolean isVerified() {
         return e.getVerified();
     }
+
+    /**
+     * The largest number of seeds any endpoint of this tracker reported, for the v1 and the v2 info-hash.
+     *
+     * @return the number of seeds, 0 when the tracker has not answered
+     * @see AnnounceInfohash#scrapeComplete()
+     */
+    public int scrapeComplete() {
+        int n = 0;
+        for (AnnounceEndpoint e : endpoints()) {
+            n = Math.max(n, Math.max(e.infohashV1().scrapeComplete(), e.infohashV2().scrapeComplete()));
+        }
+        return n;
+    }
+
+    /**
+     * The largest number of downloaders any endpoint of this tracker reported, for the v1 and the v2 info-hash.
+     *
+     * @return the number of downloaders, 0 when the tracker has not answered
+     * @see AnnounceInfohash#scrapeIncomplete()
+     */
+    public int scrapeIncomplete() {
+        int n = 0;
+        for (AnnounceEndpoint e : endpoints()) {
+            n = Math.max(n, Math.max(e.infohashV1().scrapeIncomplete(), e.infohashV2().scrapeIncomplete()));
+        }
+        return n;
+    }
+
+    /**
+     * The largest number of completed downloads any endpoint of this tracker reported.
+     *
+     * @return the number of completed downloads, 0 when unknown
+     * @see AnnounceInfohash#scrapeDownloaded()
+     */
+    public long scrapeDownloaded() {
+        long n = 0;
+        for (AnnounceEndpoint e : endpoints()) {
+            n = Math.max(n, Math.max(e.infohashV1().scrapeDownloaded(), e.infohashV2().scrapeDownloaded()));
+        }
+        return n;
+    }
+
+    /**
+     * Whether the tracker is working: at least one enabled endpoint whose last announce, for the v1 or the v2
+     * info-hash, did not fail.
+     *
+     * @return true when some enabled endpoint announces successfully
+     */
+    public boolean isWorking() {
+        for (AnnounceEndpoint e : endpoints()) {
+            if (e.enabled() && (e.infohashV1().isWorking() || e.infohashV2().isWorking())) {
+                return true;
+            }
+        }
+        return false;
+    }
 }

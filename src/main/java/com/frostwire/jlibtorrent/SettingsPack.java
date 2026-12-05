@@ -1404,4 +1404,440 @@ public final class SettingsPack {
         sp.set_int(settings_pack.int_types.natpmp_lease_duration.swigValue(), value);
         return this;
     }
+
+    /**
+     * Returns the {@code i2p_hostname} setting: the host name or IP of the I2P SAM bridge; empty (the default) means no I2P.
+     *
+     * @return the current value, or the libtorrent default when the pack does not have it
+     */
+    public String i2pHostname() {
+        return sp.get_str(settings_pack.string_types.i2p_hostname.swigValue());
+    }
+
+    /**
+     * Sets {@code i2p_hostname}: the host name or IP of the I2P SAM bridge; empty (the default) means no I2P.
+     *
+     * @param value the new value
+     * @return this pack, for chaining
+     */
+    public SettingsPack i2pHostname(String value) {
+        sp.set_str(settings_pack.string_types.i2p_hostname.swigValue(), value);
+        return this;
+    }
+
+    /**
+     * Whether this pack holds a value for {@code i2p_hostname}, which means that applying it changes the
+     * setting. A pack made from the session's own settings has every value.
+     *
+     * @return true when the value is present
+     * @see #hasValue(int)
+     */
+    public boolean hasI2pHostname() {
+        return sp.has_val(settings_pack.string_types.i2p_hostname.swigValue());
+    }
+
+    /**
+     * Returns the {@code i2p_port} setting: the port of the I2P SAM bridge.
+     *
+     * @return the current value, or the libtorrent default when the pack does not have it
+     */
+    public int i2pPort() {
+        return sp.get_int(settings_pack.int_types.i2p_port.swigValue());
+    }
+
+    /**
+     * Sets {@code i2p_port}: the port of the I2P SAM bridge.
+     *
+     * @param value the new value
+     * @return this pack, for chaining
+     */
+    public SettingsPack i2pPort(int value) {
+        sp.set_int(settings_pack.int_types.i2p_port.swigValue(), value);
+        return this;
+    }
+
+    /**
+     * Whether this pack holds a value for {@code i2p_port}, which means that applying it changes the
+     * setting. A pack made from the session's own settings has every value.
+     *
+     * @return true when the value is present
+     * @see #hasValue(int)
+     */
+    public boolean hasI2pPort() {
+        return sp.has_val(settings_pack.int_types.i2p_port.swigValue());
+    }
+
+    /**
+     * Returns the {@code allow_i2p_mixed} setting: whether I2P torrents may also use clearnet peers; it only applies to torrents that have neither {@code TorrentFlags#ALLOW_I2P_PEERS} nor {@code TorrentFlags#ALLOW_CLEARNET_PEERS} (see {@link PeerNetworks}).
+     *
+     * @return the current value, or the libtorrent default when the pack does not have it
+     */
+    public boolean allowI2pMixed() {
+        return sp.get_bool(settings_pack.bool_types.allow_i2p_mixed.swigValue());
+    }
+
+    /**
+     * Sets {@code allow_i2p_mixed}: whether I2P torrents may also use clearnet peers; it only applies to torrents that have neither {@code TorrentFlags#ALLOW_I2P_PEERS} nor {@code TorrentFlags#ALLOW_CLEARNET_PEERS} (see {@link PeerNetworks}).
+     *
+     * @param value the new value
+     * @return this pack, for chaining
+     */
+    public SettingsPack allowI2pMixed(boolean value) {
+        sp.set_bool(settings_pack.bool_types.allow_i2p_mixed.swigValue(), value);
+        return this;
+    }
+
+    /**
+     * Whether this pack holds a value for {@code allow_i2p_mixed}, which means that applying it changes the
+     * setting. A pack made from the session's own settings has every value.
+     *
+     * @return true when the value is present
+     * @see #hasValue(int)
+     */
+    public boolean hasAllowI2pMixed() {
+        return sp.has_val(settings_pack.bool_types.allow_i2p_mixed.swigValue());
+    }
+
+    /**
+     * Returns the {@code i2p_inbound_quantity} setting: the number of inbound I2P tunnels of the session.
+     *
+     * @return the current value, or the libtorrent default when the pack does not have it
+     */
+    public int i2pInboundQuantity() {
+        return sp.get_int(settings_pack.int_types.i2p_inbound_quantity.swigValue());
+    }
+
+    /**
+     * Sets {@code i2p_inbound_quantity}: the number of inbound I2P tunnels of the session.
+     *
+     * @param value the new value
+     * @return this pack, for chaining
+     */
+    public SettingsPack i2pInboundQuantity(int value) {
+        sp.set_int(settings_pack.int_types.i2p_inbound_quantity.swigValue(), value);
+        return this;
+    }
+
+    /**
+     * Returns the {@code i2p_outbound_quantity} setting: the number of outbound I2P tunnels of the session.
+     *
+     * @return the current value, or the libtorrent default when the pack does not have it
+     */
+    public int i2pOutboundQuantity() {
+        return sp.get_int(settings_pack.int_types.i2p_outbound_quantity.swigValue());
+    }
+
+    /**
+     * Sets {@code i2p_outbound_quantity}: the number of outbound I2P tunnels of the session.
+     *
+     * @param value the new value
+     * @return this pack, for chaining
+     */
+    public SettingsPack i2pOutboundQuantity(int value) {
+        sp.set_int(settings_pack.int_types.i2p_outbound_quantity.swigValue(), value);
+        return this;
+    }
+
+    /**
+     * Returns the {@code i2p_inbound_length} setting: the number of hops of the inbound I2P tunnels.
+     *
+     * @return the current value, or the libtorrent default when the pack does not have it
+     */
+    public int i2pInboundLength() {
+        return sp.get_int(settings_pack.int_types.i2p_inbound_length.swigValue());
+    }
+
+    /**
+     * Sets {@code i2p_inbound_length}: the number of hops of the inbound I2P tunnels.
+     *
+     * @param value the new value
+     * @return this pack, for chaining
+     */
+    public SettingsPack i2pInboundLength(int value) {
+        sp.set_int(settings_pack.int_types.i2p_inbound_length.swigValue(), value);
+        return this;
+    }
+
+    /**
+     * Returns the {@code i2p_outbound_length} setting: the number of hops of the outbound I2P tunnels.
+     *
+     * @return the current value, or the libtorrent default when the pack does not have it
+     */
+    public int i2pOutboundLength() {
+        return sp.get_int(settings_pack.int_types.i2p_outbound_length.swigValue());
+    }
+
+    /**
+     * Sets {@code i2p_outbound_length}: the number of hops of the outbound I2P tunnels.
+     *
+     * @param value the new value
+     * @return this pack, for chaining
+     */
+    public SettingsPack i2pOutboundLength(int value) {
+        sp.set_int(settings_pack.int_types.i2p_outbound_length.swigValue(), value);
+        return this;
+    }
+
+    /**
+     * Returns the {@code i2p_inbound_length_variance} setting: how many hops the length of the inbound I2P tunnels may vary by.
+     *
+     * @return the current value, or the libtorrent default when the pack does not have it
+     */
+    public int i2pInboundLengthVariance() {
+        return sp.get_int(settings_pack.int_types.i2p_inbound_length_variance.swigValue());
+    }
+
+    /**
+     * Sets {@code i2p_inbound_length_variance}: how many hops the length of the inbound I2P tunnels may vary by.
+     *
+     * @param value the new value
+     * @return this pack, for chaining
+     */
+    public SettingsPack i2pInboundLengthVariance(int value) {
+        sp.set_int(settings_pack.int_types.i2p_inbound_length_variance.swigValue(), value);
+        return this;
+    }
+
+    /**
+     * Returns the {@code i2p_outbound_length_variance} setting: how many hops the length of the outbound I2P tunnels may vary by.
+     *
+     * @return the current value, or the libtorrent default when the pack does not have it
+     */
+    public int i2pOutboundLengthVariance() {
+        return sp.get_int(settings_pack.int_types.i2p_outbound_length_variance.swigValue());
+    }
+
+    /**
+     * Sets {@code i2p_outbound_length_variance}: how many hops the length of the outbound I2P tunnels may vary by.
+     *
+     * @param value the new value
+     * @return this pack, for chaining
+     */
+    public SettingsPack i2pOutboundLengthVariance(int value) {
+        sp.set_int(settings_pack.int_types.i2p_outbound_length_variance.swigValue(), value);
+        return this;
+    }
+
+    /**
+     * Returns the {@code proxy_hostname} setting: the host name or IP of the proxy, used when the proxy type is not {@code ProxyType#NONE}.
+     *
+     * @return the current value, or the libtorrent default when the pack does not have it
+     */
+    public String proxyHostname() {
+        return sp.get_str(settings_pack.string_types.proxy_hostname.swigValue());
+    }
+
+    /**
+     * Sets {@code proxy_hostname}: the host name or IP of the proxy, used when the proxy type is not {@code ProxyType#NONE}.
+     *
+     * @param value the new value
+     * @return this pack, for chaining
+     */
+    public SettingsPack proxyHostname(String value) {
+        sp.set_str(settings_pack.string_types.proxy_hostname.swigValue(), value);
+        return this;
+    }
+
+    /**
+     * Returns the {@code proxy_port} setting: the port of the proxy.
+     *
+     * @return the current value, or the libtorrent default when the pack does not have it
+     */
+    public int proxyPort() {
+        return sp.get_int(settings_pack.int_types.proxy_port.swigValue());
+    }
+
+    /**
+     * Sets {@code proxy_port}: the port of the proxy.
+     *
+     * @param value the new value
+     * @return this pack, for chaining
+     */
+    public SettingsPack proxyPort(int value) {
+        sp.set_int(settings_pack.int_types.proxy_port.swigValue(), value);
+        return this;
+    }
+
+    /**
+     * Returns the {@code proxy_username} setting: the user name for a proxy of a type that needs authentication, see {@code ProxyType#needsAuthentication()}.
+     *
+     * @return the current value, or the libtorrent default when the pack does not have it
+     */
+    public String proxyUsername() {
+        return sp.get_str(settings_pack.string_types.proxy_username.swigValue());
+    }
+
+    /**
+     * Sets {@code proxy_username}: the user name for a proxy of a type that needs authentication, see {@code ProxyType#needsAuthentication()}.
+     *
+     * @param value the new value
+     * @return this pack, for chaining
+     */
+    public SettingsPack proxyUsername(String value) {
+        sp.set_str(settings_pack.string_types.proxy_username.swigValue(), value);
+        return this;
+    }
+
+    /**
+     * Returns the {@code proxy_password} setting: the password for a proxy of a type that needs authentication, see {@code ProxyType#needsAuthentication()}.
+     *
+     * @return the current value, or the libtorrent default when the pack does not have it
+     */
+    public String proxyPassword() {
+        return sp.get_str(settings_pack.string_types.proxy_password.swigValue());
+    }
+
+    /**
+     * Sets {@code proxy_password}: the password for a proxy of a type that needs authentication, see {@code ProxyType#needsAuthentication()}.
+     *
+     * @param value the new value
+     * @return this pack, for chaining
+     */
+    public SettingsPack proxyPassword(String value) {
+        sp.set_str(settings_pack.string_types.proxy_password.swigValue(), value);
+        return this;
+    }
+
+    /**
+     * Returns the {@code proxy_hostnames} setting: whether host names are resolved by the proxy (SOCKS5 and HTTP) instead of locally.
+     *
+     * @return the current value, or the libtorrent default when the pack does not have it
+     */
+    public boolean proxyHostnames() {
+        return sp.get_bool(settings_pack.bool_types.proxy_hostnames.swigValue());
+    }
+
+    /**
+     * Sets {@code proxy_hostnames}: whether host names are resolved by the proxy (SOCKS5 and HTTP) instead of locally.
+     *
+     * @param value the new value
+     * @return this pack, for chaining
+     */
+    public SettingsPack proxyHostnames(boolean value) {
+        sp.set_bool(settings_pack.bool_types.proxy_hostnames.swigValue(), value);
+        return this;
+    }
+
+    /**
+     * Returns the {@code proxy_peer_connections} setting: whether peer connections go through the proxy.
+     *
+     * @return the current value, or the libtorrent default when the pack does not have it
+     */
+    public boolean proxyPeerConnections() {
+        return sp.get_bool(settings_pack.bool_types.proxy_peer_connections.swigValue());
+    }
+
+    /**
+     * Sets {@code proxy_peer_connections}: whether peer connections go through the proxy.
+     *
+     * @param value the new value
+     * @return this pack, for chaining
+     */
+    public SettingsPack proxyPeerConnections(boolean value) {
+        sp.set_bool(settings_pack.bool_types.proxy_peer_connections.swigValue(), value);
+        return this;
+    }
+
+    /**
+     * Returns the {@code proxy_tracker_connections} setting: whether tracker connections go through the proxy.
+     *
+     * @return the current value, or the libtorrent default when the pack does not have it
+     */
+    public boolean proxyTrackerConnections() {
+        return sp.get_bool(settings_pack.bool_types.proxy_tracker_connections.swigValue());
+    }
+
+    /**
+     * Sets {@code proxy_tracker_connections}: whether tracker connections go through the proxy.
+     *
+     * @param value the new value
+     * @return this pack, for chaining
+     */
+    public SettingsPack proxyTrackerConnections(boolean value) {
+        sp.set_bool(settings_pack.bool_types.proxy_tracker_connections.swigValue(), value);
+        return this;
+    }
+
+    /**
+     * Returns the {@code max_retry_port_bind} setting: how many consecutive ports above the listen port libtorrent tries when binding fails.
+     *
+     * @return the current value, or the libtorrent default when the pack does not have it
+     */
+    public int maxRetryPortBind() {
+        return sp.get_int(settings_pack.int_types.max_retry_port_bind.swigValue());
+    }
+
+    /**
+     * Sets {@code max_retry_port_bind}: how many consecutive ports above the listen port libtorrent tries when binding fails.
+     *
+     * @param value the new value
+     * @return this pack, for chaining
+     */
+    public SettingsPack maxRetryPortBind(int value) {
+        sp.set_int(settings_pack.int_types.max_retry_port_bind.swigValue(), value);
+        return this;
+    }
+
+    /**
+     * Returns the {@code enable_ip_notifier} setting: whether libtorrent watches the network interfaces for changes and re-opens its sockets accordingly.
+     *
+     * @return the current value, or the libtorrent default when the pack does not have it
+     */
+    public boolean enableIpNotifier() {
+        return sp.get_bool(settings_pack.bool_types.enable_ip_notifier.swigValue());
+    }
+
+    /**
+     * Sets {@code enable_ip_notifier}: whether libtorrent watches the network interfaces for changes and re-opens its sockets accordingly.
+     *
+     * @param value the new value
+     * @return this pack, for chaining
+     */
+    public SettingsPack enableIpNotifier(boolean value) {
+        sp.set_bool(settings_pack.bool_types.enable_ip_notifier.swigValue(), value);
+        return this;
+    }
+
+    /**
+     * Returns the {@code user_agent} setting: the string sent as user agent to trackers, web seeds and other HTTP servers.
+     *
+     * @return the current value, or the libtorrent default when the pack does not have it
+     */
+    public String userAgent() {
+        return sp.get_str(settings_pack.string_types.user_agent.swigValue());
+    }
+
+    /**
+     * Sets {@code user_agent}: the string sent as user agent to trackers, web seeds and other HTTP servers.
+     *
+     * @param value the new value
+     * @return this pack, for chaining
+     */
+    public SettingsPack userAgent(String value) {
+        sp.set_str(settings_pack.string_types.user_agent.swigValue(), value);
+        return this;
+    }
+
+    /**
+     * Returns the {@code proxy_type} setting: the kind of proxy connections go through.
+     *
+     * @return the proxy type, {@link ProxyType#NONE} by default
+     * @throws IllegalArgumentException if the pack holds a value that is not a known proxy type
+     */
+    public ProxyType proxyType() {
+        return ProxyType.fromValue(sp.get_int(settings_pack.int_types.proxy_type.swigValue()));
+    }
+
+    /**
+     * Sets {@code proxy_type}. A proxy also needs {@link #proxyHostname(String)} and
+     * {@link #proxyPort(int)}, and for the types with a password {@link #proxyUsername(String)} and
+     * {@link #proxyPassword(String)}.
+     *
+     * @param value the proxy type, {@link ProxyType#NONE} turns the proxy off
+     * @return this pack, for chaining
+     */
+    public SettingsPack proxyType(ProxyType value) {
+        sp.set_int(settings_pack.int_types.proxy_type.swigValue(), value.value());
+        return this;
+    }
 }

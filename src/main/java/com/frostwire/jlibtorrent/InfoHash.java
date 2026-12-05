@@ -140,6 +140,34 @@ public class InfoHash {
     }
 
     /**
+     * Creates the info-hash of a v1 torrent.
+     *
+     * @param v1 the SHA-1 info-hash; it is copied
+     */
+    public InfoHash(Sha1Hash v1) {
+        this.ih_t = new info_hash_t(v1.swig());
+    }
+
+    /**
+     * Creates the info-hash of a v2 torrent.
+     *
+     * @param v2 the SHA-256 info-hash; it is copied
+     */
+    public InfoHash(Sha256Hash v2) {
+        this.ih_t = new info_hash_t(v2.swig());
+    }
+
+    /**
+     * Creates the info-hash of a hybrid torrent, which has both.
+     *
+     * @param v1 the SHA-1 info-hash; it is copied
+     * @param v2 the SHA-256 info-hash; it is copied
+     */
+    public InfoHash(Sha1Hash v1, Sha256Hash v2) {
+        this.ih_t = new info_hash_t(v1.swig(), v2.swig());
+    }
+
+    /**
      * Gives access to the native libtorrent object this class wraps.
      * <p>
      * Advanced use only: the {@code swig} package is generated code and not part of the stable API.
