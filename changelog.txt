@@ -13,6 +13,20 @@
    non-private torrent that allows I2P peers, not only on i2p torrents. Torrents added with an .i2p tracker in
    add_torrent_params::trackers are now treated as i2p torrents. The allow_i2p_mixed setting only applies to torrents that
    have neither flag
+ * new: PeerNetworks (AUTO, I2P_ONLY, CLEARNET_ONLY, MIXED) over the two flags: AddTorrentParams.peerNetworks(), TorrentHandle.peerNetworks(),
+   isI2pTorrent(), hasFlag(). TorrentFlags gets I2P_TORRENT, DISABLE_V1_HASHES, ALLOW_I2P_PEERS, ALLOW_CLEARNET_PEERS and has(flags, flag).
+   AddTorrentParams.readResumeData(byte[]) reads resume data back (the flags included). TorrentHandle.connectPeer(TcpEndpoint) and
+   connectPeer(Sha256Hash) (an I2P destination), infoHashes(), id(), and equals()/hashCode() by torrent (two handles of the same torrent
+   are equal now; before, no two handles were)
+ * new, so applications stop calling swig() (docs/API_ERGONOMICS.md has the table that drives FrostWire's refactor): SettingsPack typed
+   accessors for the I2P settings (i2pHostname, i2pPort, allowI2pMixed, tunnel quantities, lengths and variances, hasI2pHostname()...), the
+   proxy (proxyType(ProxyType), proxyHostname, proxyPort, proxyUsername, proxyPassword, proxyHostnames, proxyPeerConnections,
+   proxyTrackerConnections), maxRetryPortBind, enableIpNotifier and userAgent; IpFilter (AutoCloseable) with SessionManager.ipFilter() and
+   ipFilter(IpFilter) (also on SessionHandle); Address.isValid(); AlertType.codes(AlertType...) for AlertListener.types(); Priority.value()
+   and fromValue(); PeerInfo.isI2p(), i2pDestination(), i2pAddress() (the .b32.i2p address); AnnounceEntry.scrapeComplete(),
+   scrapeIncomplete(), scrapeDownloaded(), isWorking() and the same scrape values on AnnounceInfohash; TorrentInfo is AutoCloseable and has
+   infoHashes() and toEntry(allowMissingPieceLayers); InfoHash constructors from Sha1Hash/Sha256Hash; SessionManager.saveStateEntry();
+   SessionManager.peerFingerprint() is public; TorrentBuilder.NO_ATTRIBUTES
  * libtorrent fixes, security and hardening (upstream ChangeLog 2.1.4 and the 2.0.17 fixes merged into it):
    - fix a use-after-free of the SSL context of SSL torrents in stale tracker connections (the context is now shared with
      http_connection, websocket streams and tracker requests), fix a use-after-free in http_connection, fix an SSL torrents
