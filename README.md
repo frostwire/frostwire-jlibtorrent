@@ -324,6 +324,8 @@ Note that there are multiple version of jlibtorrent for different platforms: `jl
 
 For examples look at https://github.com/frostwire/frostwire-jlibtorrent/tree/master/src/test/java/com/frostwire/jlibtorrent/demo
 
+I2P: `demo/I2pTorrent.java` shows the SAM bridge settings, the per torrent choice of I2P only, clearnet only or mixed (`PeerNetworks`), and how to tell I2P peers apart.
+
 Architectures supported:
 
 - Android (armeabi-v7a, arm64-v8a, x86, x86_64) sdk 26 (Android 8.0) and up: the native libraries are built for API 26
