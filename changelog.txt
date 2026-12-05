@@ -26,7 +26,7 @@
    and fromValue(); PeerInfo.isI2p(), i2pDestination(), i2pAddress() (the .b32.i2p address); AnnounceEntry.scrapeComplete(),
    scrapeIncomplete(), scrapeDownloaded(), isWorking() and the same scrape values on AnnounceInfohash; TorrentInfo is AutoCloseable and has
    infoHashes() and toEntry(allowMissingPieceLayers); InfoHash constructors from Sha1Hash/Sha256Hash; SessionManager.saveStateEntry();
-   SessionManager.peerFingerprint() is public; TorrentBuilder.NO_ATTRIBUTES
+   SessionManager.peerFingerprint() is public; SessionManager.listenPort(); SettingsPack.setPeerFingerprint(String); TorrentBuilder.NO_ATTRIBUTES
  * libtorrent fixes, security and hardening (upstream ChangeLog 2.1.4 and the 2.0.17 fixes merged into it):
    - fix a use-after-free of the SSL context of SSL torrents in stale tracker connections (the context is now shared with
      http_connection, websocket streams and tracker requests), fix a use-after-free in http_connection, fix an SSL torrents

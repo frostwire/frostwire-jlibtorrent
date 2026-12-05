@@ -117,6 +117,22 @@ public class JavaFriendlyApiTest {
     }
 
     @Test
+    public void theFingerprintCanBeSetFromText() {
+        SettingsPack sp = new SettingsPack();
+        sp.setPeerFingerprint("-FW2130-");
+        assertEquals("-FW2130-", new String(sp.getPeerFingerprint(), java.nio.charset.StandardCharsets.ISO_8859_1));
+    }
+
+    @Test
+    public void theListenPortIsKnownWhileRunning() {
+        assertEquals(-1, new SessionManager().listenPort());
+        try (LoopbackSession s = LoopbackSession.start()) {
+            assertEquals(s.listenPort(), s.sm.listenPort());
+            assertTrue(s.sm.listenPort() > 0);
+        }
+    }
+
+    @Test
     public void thePeerFingerprintHelperIsPublic() {
         String fw = SessionManager.peerFingerprint("FW");
         assertTrue(fw, fw.matches("-FW\\d{4}-"));

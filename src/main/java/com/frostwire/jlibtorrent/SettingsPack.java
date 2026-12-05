@@ -190,6 +190,16 @@ public final class SettingsPack {
     }
 
     /**
+     * Sets the fingerprint from text, for example the {@code -FW2130-} that
+     * {@link SessionManager#peerFingerprint(String)} builds. See {@link #setPeerFingerprint(byte[])}.
+     *
+     * @param value the fingerprint, in ASCII
+     */
+    public void setPeerFingerprint(String value) {
+        setPeerFingerprint(value.getBytes(java.nio.charset.StandardCharsets.ISO_8859_1));
+    }
+
+    /**
      * The session-global download rate limit.
      * <p>
      * Unit: bytes per second. 0 means unlimited.

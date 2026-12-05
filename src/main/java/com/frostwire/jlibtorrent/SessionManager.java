@@ -1588,6 +1588,17 @@ public class SessionManager {
     }
 
     /**
+     * The TCP port the session listens on for peers: the one it bound to, which differs from the configured one
+     * when that was 0 or in use.
+     *
+     * @return the listen port, or {@code -1} when the session is stopped
+     * @see SessionHandle#getListenPort()
+     */
+    public int listenPort() {
+        return session != null ? session.listen_port() : -1;
+    }
+
+    /**
      * Like {@link #saveState()} but as an {@link Entry}, so the application can add its own keys to the
      * dictionary before bencoding it, with {@code entry.dictionary().put(key, new Entry(value))} and
      * {@link Entry#bencode()}. It holds the settings, the DHT routing table and the plugin state.
