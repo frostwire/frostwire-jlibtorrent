@@ -1268,10 +1268,17 @@ public class SessionManager {
                     // we have a download with the same info-hash
                     add = false;
 
-                    torrent_info ti = th.torrent_file_ptr();
-                    if (ti != null && ti.is_valid()) {
-                        // torrent info is good, so is metadata
-                        th.save_resume_data(torrent_handle.save_info_dict);
+                    torrent_info_ref ref = th.torrent_file_ref();
+                    if (ref != null) {
+                        try {
+                            torrent_info ti = ref.get();
+                            if (ti != null && ti.is_valid()) {
+                                // torrent info is good, so is metadata
+                                th.save_resume_data(torrent_handle.save_info_dict);
+                            }
+                        } finally {
+                            ref.delete();
+                        }
                     }
                 } else {
                     add = true;

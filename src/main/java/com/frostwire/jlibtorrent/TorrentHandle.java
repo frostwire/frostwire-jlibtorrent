@@ -248,18 +248,18 @@ public final class TorrentHandle {
     }
 
     /**
-     * Returns the torrent's metadata: name, files, piece hashes. This is cheap, the
-     * session's own object rather than a copy, so use it for reading.
+     * Returns the torrent's metadata: name, files, piece hashes. This is cheap, a shared
+     * reference to the session's own object rather than a copy, so use it for reading. It keeps
+     * the metadata alive even after the torrent is removed from the session or the session stops,
+     * as long as you hold it.
      * <p>
-     * Three limits:
+     * Two limits:
      * <ul>
      *   <li>Since libtorrent 2.1 it is the info dictionary only: no trackers (see
      *   {@link #trackers()}), web seeds ({@link #urlSeeds()}), comment or creator.</li>
      *   <li>It has no v2 piece layers. To write the
      *   torrent back out as a .torrent file, use {@link #torrentFileWithHashes()}, or
      *   {@link TorrentInfo#bencode()} throws for v2 torrents.</li>
-     *   <li>It is only valid while the torrent is in the session. Don't keep it after removing the
-     *   torrent.</li>
      * </ul>
      * <pre>{@code
      * TorrentInfo ti = handle.torrentFile();
@@ -275,6 +275,12 @@ public final class TorrentHandle {
         if (!th.is_valid()) {
             return null;
         }
+        if (th.getClass() == torrent_handle.class) {
+            torrent_info_ref ref = th.torrent_file_ref();
+            return ref != null ? new TorrentInfo(ref) : null;
+        }
+        // Test subclasses of torrent_handle may override torrent_file_ptr() with a null or empty
+        // native pointer; fall back so they never dereference it via JNI.
         torrent_info ti = th.torrent_file_ptr();
         return ti != null ? new TorrentInfo(ti) : null;
     }
