@@ -1,4 +1,4 @@
-2.1.3.3 (unreleased)
+2.1.3.3 (2026-12-08)
  * TorrentHandle.torrentFile() keeps the torrent's metadata alive: its TorrentInfo stays valid after the torrent is
    removed from the session or the session stops, and TorrentInfo.close() drops the shared reference right away. Before,
    it wrapped a raw pointer that libtorrent frees, and reading the TorrentInfo then crashed the JVM with SIGSEGV
