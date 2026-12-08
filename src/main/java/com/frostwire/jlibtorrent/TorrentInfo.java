@@ -95,6 +95,9 @@ public final class TorrentInfo implements AutoCloseable {
     // field; created on first use for a TorrentInfo made from a bare torrent_info
     private add_torrent_params atp;
 
+    // keeps the native owner of ti reachable while this object is, see TorrentHandle.torrentFile()
+    private torrent_info_ref owner;
+
     /**
      * Wraps a native torrent info.
      *
@@ -102,6 +105,26 @@ public final class TorrentInfo implements AutoCloseable {
      */
     public TorrentInfo(torrent_info ti) {
         this.ti = ti;
+    }
+
+    /**
+     * Wraps a shared reference to a session's torrent metadata so it stays valid even after the
+     * torrent is removed from the session or the session stops.
+     *
+     * @param ref a share of a session's {@code torrent_info}
+     */
+    TorrentInfo(torrent_info_ref ref) {
+        if (ref == null) {
+            throw new IllegalArgumentException("torrent_info_ref must not be null");
+        }
+        torrent_info t = ref.get();
+        if (t == null) {
+            ref.delete();
+            throw new IllegalArgumentException("torrent_info_ref has no torrent_info");
+        }
+        // t is a view into ref, and keeps it reachable
+        this.ti = t;
+        this.owner = ref;
     }
 
     /**
@@ -968,7 +991,8 @@ public final class TorrentInfo implements AutoCloseable {
     /**
      * Frees the native memory of a torrent info that you own, for example one made with {@link #TorrentInfo(byte[])},
      * instead of waiting for the garbage collector. The object cannot be used afterwards. Closing one that came from
-     * {@link TorrentHandle#torrentFile()} only drops this reference: the session's data stays.
+     * {@link TorrentHandle#torrentFile()} drops this shared reference right away: if the torrent is still in the
+     * session, the session's data stays.
      * <pre>{@code
      * try (TorrentInfo ti = new TorrentInfo(torrentFile)) {
      *     System.out.println(ti.name());
@@ -976,11 +1000,15 @@ public final class TorrentInfo implements AutoCloseable {
      * }</pre>
      */
     @Override
-    public void close() {
+    public synchronized void close() {
+        ti.delete();
         if (atp != null) {
             atp.delete();
             atp = null;
         }
-        ti.delete();
+        if (owner != null) {
+            owner.delete();
+            owner = null;
+        }
     }
 }

@@ -609,6 +609,11 @@ public class torrent_status {
     return (cPtr == 0) ? null : new torrent_info(cPtr, false, this);
   }
 
+  public torrent_info_ref torrent_file_ref() {
+    long cPtr = libtorrent_jni.torrent_status_torrent_file_ref(swigCPtr, this);
+    return (cPtr == 0) ? null : new torrent_info_ref(cPtr, true);
+  }
+
   public long get_next_announce() {
     return libtorrent_jni.torrent_status_get_next_announce(swigCPtr, this);
   }

@@ -45,6 +45,16 @@ namespace libtorrent {
             return $self->torrent_file.lock().get();
         }
 
+        // Same metadata as torrent_file_ptr(), but the result keeps it alive: null without metadata.
+        %newobject torrent_file_ref;
+        torrent_info_ref* torrent_file_ref() {
+            std::shared_ptr<libtorrent::torrent_info const> p = $self->torrent_file.lock();
+            if (!p) {
+                return nullptr;
+            }
+            return new torrent_info_ref(std::move(p));
+        }
+
         int64_t get_next_announce() {
             return libtorrent::total_milliseconds($self->next_announce);
         }
