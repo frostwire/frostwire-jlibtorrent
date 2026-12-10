@@ -19,6 +19,8 @@ jobs:
     permissions:
       contents: read
       packages: write        # GITHUB_TOKEN perms (still needed for publish)
+    outputs:
+      version: ${{ steps.vars.outputs.version }}
     steps:
       - uses: actions/checkout@v7
 
@@ -120,3 +122,58 @@ jobs:
         env:
           USERNAME: ${{ github.actor }}
           TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  # Last step of a release: update the Maven repository at https://dl.frostwire.com/maven (it used to be a
+  # manual `deploy_jlibtorrent_maven_release X.Y.Z.W` on virginia1). The key VIRGINIA1_DEPLOY_KEY can only run
+  # `deploy X.Y.Z.W` (forced command /usr/local/sbin/jlibtorrent-maven-deploy-receiver, see frostwire-tools
+  # bin/jlibtorrent-maven-deploy-receiver). The job then checks that what Gradle will fetch really resolves, and
+  # fails the workflow when it does not, so a release is never "done" with a repository that cannot serve it.
+  deploy-maven:
+    needs: publish
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    env:
+      VERSION: ${{ needs.publish.outputs.version }}
+    steps:
+      - name: Deploy the Maven metadata on virginia1
+        env:
+          DEPLOY_KEY: ${{ secrets.VIRGINIA1_DEPLOY_KEY }}
+          KNOWN_HOSTS: ${{ secrets.VIRGINIA1_KNOWN_HOSTS }}
+        run: |
+          set -euo pipefail
+          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "bad version '$VERSION'"; exit 1; }
+          install -m 700 -d ~/.ssh
+          umask 077
+          printf '%s\n' "$DEPLOY_KEY" > ~/.ssh/deploy_key
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+          ssh -i ~/.ssh/deploy_key -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes \
+              -o "UserKnownHostsFile=$HOME/.ssh/known_hosts" \
+              ubuntu@virginia1.frostwire.com "deploy $VERSION"
+          rm -f ~/.ssh/deploy_key
+
+      - name: Verify the repository serves the release
+        run: |
+          set -euo pipefail
+          BASE=https://dl.frostwire.com/maven/com/frostwire
+          fail=0
+          check() {
+            code=$(curl -sIL -o /dev/null -w '%{http_code}' --retry 5 --retry-delay 10 --retry-all-errors "$BASE/$1")
+            echo "$code $1"
+            [ "$code" = 200 ] || fail=1
+          }
+          for a in jlibtorrent jlibtorrent-macosx-arm64 jlibtorrent-macosx-x86_64 jlibtorrent-windows \
+                   jlibtorrent-linux-x86_64 jlibtorrent-linux-arm64 jlibtorrent-android-arm \
+                   jlibtorrent-android-x86 jlibtorrent-android-arm64 jlibtorrent-android-x86_64; do
+            check "$a/$VERSION/$a-$VERSION.pom"
+            check "$a/$VERSION/$a-$VERSION.jar"
+          done
+          check "jlibtorrent-android/$VERSION/jlibtorrent-android-$VERSION.pom"
+          check "jlibtorrent-android/$VERSION/jlibtorrent-android-$VERSION.aar"
+          check "jlibtorrent-android/$VERSION/jlibtorrent-android-$VERSION.module"
+          for a in jlibtorrent jlibtorrent-android; do
+            rel=$(curl -fsS "$BASE/$a/maven-metadata.xml" | sed -n 's:.*<release>\(.*\)</release>.*:\1:p')
+            echo "$a metadata release: $rel"
+            [ "$rel" = "$VERSION" ] || { echo "metadata of $a does not list $VERSION as release"; fail=1; }
+          done
+          exit $fail
