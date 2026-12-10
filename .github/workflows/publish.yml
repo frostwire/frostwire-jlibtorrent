@@ -124,10 +124,12 @@ jobs:
           TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
   # Last step of a release: update the Maven repository at https://dl.frostwire.com/maven (it used to be a
-  # manual `deploy_jlibtorrent_maven_release X.Y.Z.W` on virginia1). The key VIRGINIA1_DEPLOY_KEY can only run
-  # `deploy X.Y.Z.W` (forced command /usr/local/sbin/jlibtorrent-maven-deploy-receiver, see frostwire-tools
-  # bin/jlibtorrent-maven-deploy-receiver). The job then checks that what Gradle will fetch really resolves, and
-  # fails the workflow when it does not, so a release is never "done" with a repository that cannot serve it.
+  # manual `deploy_jlibtorrent_maven_release X.Y.Z.W` on virginia1). www.frostwire.com/downloads follows the
+  # metadata this writes, so the deploy is built not to break anything: the script on the server stages and
+  # validates the release and snapshots the repository first (a failure changes nothing), and this job rolls the
+  # snapshot back if the repository does not serve the release afterwards.
+  # The key VIRGINIA1_DEPLOY_KEY can only run `deploy X.Y.Z.W` or `rollback` (forced command
+  # /usr/local/sbin/jlibtorrent-maven-deploy-receiver, see frostwire-tools bin/jlibtorrent-maven-deploy-receiver).
   deploy-maven:
     needs: publish
     runs-on: ubuntu-24.04
@@ -135,8 +137,9 @@ jobs:
       contents: read
     env:
       VERSION: ${{ needs.publish.outputs.version }}
+      DEPLOY_HOST: ubuntu@virginia1.frostwire.com
     steps:
-      - name: Deploy the Maven metadata on virginia1
+      - name: Set up the SSH key
         env:
           DEPLOY_KEY: ${{ secrets.VIRGINIA1_DEPLOY_KEY }}
           KNOWN_HOSTS: ${{ secrets.VIRGINIA1_KNOWN_HOSTS }}
@@ -147,12 +150,26 @@ jobs:
           umask 077
           printf '%s\n' "$DEPLOY_KEY" > ~/.ssh/deploy_key
           printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
-          ssh -i ~/.ssh/deploy_key -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes \
-              -o "UserKnownHostsFile=$HOME/.ssh/known_hosts" \
-              ubuntu@virginia1.frostwire.com "deploy $VERSION"
-          rm -f ~/.ssh/deploy_key
+          cat > ~/.ssh/config <<EOF
+          Host deploy
+            HostName virginia1.frostwire.com
+            User ubuntu
+            IdentityFile ~/.ssh/deploy_key
+            IdentitiesOnly yes
+            StrictHostKeyChecking yes
+            UserKnownHostsFile ~/.ssh/known_hosts
+          EOF
+          sed -i 's/^          //' ~/.ssh/config
+
+      - name: Deploy the Maven metadata on virginia1
+        id: deploy
+        run: |
+          # VERSION was validated as w.x.y.z above and is meant to expand here, on the client
+          # shellcheck disable=SC2029
+          ssh deploy "deploy $VERSION"
 
       - name: Verify the repository serves the release
+        id: verify
         run: |
           set -euo pipefail
           BASE=https://dl.frostwire.com/maven/com/frostwire
@@ -177,3 +194,22 @@ jobs:
             [ "$rel" = "$VERSION" ] || { echo "metadata of $a does not list $VERSION as release"; fail=1; }
           done
           exit $fail
+
+      - name: Roll the repository back (verification failed after the deploy changed it)
+        if: ${{ always() && steps.deploy.outcome == 'success' && steps.verify.outcome == 'failure' }}
+        run: ssh deploy "rollback"
+
+      - name: Check the www.frostwire.com/downloads page links this release
+        if: ${{ steps.verify.outcome == 'success' }}
+        run: |
+          set -euo pipefail
+          # the page reads the metadata on every request; retry a few times for the page cache
+          for _ in 1 2 3 4 5 6; do
+            page=$(curl -fsSL https://www.frostwire.com/downloads || true)
+            if grep -q "jlibtorrent-$VERSION.jar" <<<"$page"; then
+              echo "the downloads page links jlibtorrent-$VERSION.jar"; exit 0
+            fi
+            sleep 20
+          done
+          echo "the downloads page does not link jlibtorrent-$VERSION.jar (the Maven repository is fine: no rollback)"
+          exit 1
