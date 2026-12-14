@@ -6,6 +6,7 @@ import java.util.List;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotEquals;
+import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 
 /**
@@ -25,6 +26,36 @@ public class StatsMetricTest {
         }
 
         assertEquals(-1, LibTorrent.findMetricIdx("anything"));
+    }
+
+    /**
+     * libtorrent a23acb7b5 added the gauge peer.num_rtc_peers (WebRTC peers) between num_i2p_peers and
+     * num_ssl_peers, so every later gauge moved up one slot. The per socket-type peer gauges must follow the order
+     * of socket_type_t, which is what libtorrent indexes them with; before the fix the SSL ones were one slot off
+     * and SSL uTP peers were counted as half-open. Metric indices must always be looked up by name.
+     */
+    @Test
+    public void testPeerSocketTypeGaugesIncludeRtc() {
+        int i2p = LibTorrent.findMetricIdx("peer.num_i2p_peers");
+        int rtc = LibTorrent.findMetricIdx("peer.num_rtc_peers");
+        int ssl = LibTorrent.findMetricIdx("peer.num_ssl_peers");
+        int sslUtp = LibTorrent.findMetricIdx("peer.num_ssl_utp_peers");
+        int halfOpen = LibTorrent.findMetricIdx("peer.num_peers_half_open");
+        assertTrue(i2p >= 0);
+        assertEquals(i2p + 1, rtc);
+        assertEquals(rtc + 1, ssl);
+        assertEquals(ssl + 3, sslUtp);
+        assertEquals(sslUtp + 1, halfOpen);
+
+        StatsMetric found = null;
+        for (StatsMetric m : LibTorrent.sessionStatsMetrics()) {
+            if (m.name.equals("peer.num_rtc_peers")) {
+                found = m;
+            }
+        }
+        assertNotNull("peer.num_rtc_peers is listed", found);
+        assertEquals(StatsMetric.TYPE_GAUGE, found.type);
+        assertEquals(rtc, found.valueIndex);
     }
 
     /**
