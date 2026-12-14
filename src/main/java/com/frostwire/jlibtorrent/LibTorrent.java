@@ -30,9 +30,9 @@ import java.util.List;
  * // LibTorrent version: 2.1.2
  * // LibTorrent version num: 20102
  * // LibTorrent revision: a23acb7b5c71692b05170d26453c994084c14dfc
- * // JLibTorrent version: 2.1.3.0
+ * // JLibTorrent version: 2.1.3.4
  * // Boost version: 1_78_0
- * // OpenSSL version: OpenSSL 1.1.1n  15 Mar 2022
+ * // OpenSSL version: OpenSSL 4.1.1 1 Dec 2026
  * </pre>
  * <p>
  * <b>Platform Detection and Capabilities:</b>
@@ -152,18 +152,13 @@ public final class LibTorrent {
     /**
      * The git revision of libtorrent the native library is using.
      * <p>
-     * This is not the internal revision libtorrent reports, since
-     * that string is updated from time to time. This library can be
-     * using an up to date revision, this string is manually
-     * hardcoded in each version of jlibtorrent (it must be the HEAD of the
-     * libtorrent submodule, and the first "libtorrent upgraded to" line of
-     * changelog.txt; a test checks the latter). See
-     * {@link libtorrent#LIBTORRENT_REVISION} for the libtorrent string.
+     * The native build verifies the checkout and submodules against the pin and
+     * embeds the full commit ID. The upstream version string can lag behind HEAD.
      *
      * @return the git revision
      */
     public static String revision() {
-        return "a23acb7b5c71692b05170d26453c994084c14dfc";
+        return libtorrent_jni.libtorrentGitRevision();
     }
 
     /**

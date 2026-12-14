@@ -13,7 +13,7 @@ public class libtorrent_jni {
 
     public static String jlibtorrentVersion() {
         // extracted from the gradle with the run-swig step
-        return "2.1.3.3";
+        return "2.1.3.4";
     }
 
     public static boolean isMacOS() {
@@ -60,6 +60,9 @@ public class libtorrent_jni {
 
     /** The jlibtorrent version the loaded native library was built from (frostwire/frostwire-jlibtorrent#327). */
     public static final native String jlibtorrentNativeVersion();
+
+    /** Verified libtorrent commit used by the loaded native library. */
+    public static final native String libtorrentGitRevision();
 
     public static final native long directBufferAddress(java.nio.Buffer buffer);
     public static final native long directBufferCapacity(java.nio.Buffer buffer);

@@ -13,6 +13,8 @@ is byte-identical to its Android jar's (so the checks above cover it), and its c
 Exits non-zero listing every problem.
 """
 
+from pathlib import Path
+import re
 import struct
 import sys
 import zipfile
@@ -79,7 +81,32 @@ def machine_of(data, fmt):
     return None
 
 
+def read_pins():
+    swig = Path(__file__).resolve().parents[2] / "swig"
+    scripts = [(swig / f).read_text() for f in ("build-utils.shinc", "Dockerfile")]
+    pins = []
+    for key, pattern in (("OPENSSL_VERSION", r"\d+\.\d+\.\d+"), ("LIBTORRENT_REVISION", "[0-9a-f]{40}")):
+        values = [re.findall(rf'^(?:export|ENV) {key}="?({pattern})"?(?:\s|$)', s, re.M) for s in scripts]
+        if len(values[0]) != 1 or values[0] != values[1]:
+            raise ValueError(f"missing or inconsistent {key} in build-utils.shinc and Dockerfile")
+        pins.append(values[0][0])
+    return tuple(pins)
+
+
+OPENSSL, LIBTORRENT = read_pins()
+
+
+def check_versions(data, version, name, problems):
+    for label, value in (("jlibtorrent", version), ("libtorrent", LIBTORRENT)):
+        if not re.search(rb"(?<![0-9a-f.])" + re.escape(value.encode()) + rb"\0", data):
+            problems.append(f"{name}: missing {label} {value}")
+    versions = set(re.findall(rb"OpenSSL (\d+\.\d+\.\d+[a-z]*) ", data))
+    if versions != {OPENSSL.encode()}:
+        problems.append(f"{name}: expected OpenSSL {OPENSSL}, found {sorted(versions)}")
+
+
 def check_native(directory, version, prefix, spec, problems):
+    before = len(problems)
     path, fmt, machine, needs_16k = spec
     name = f"{prefix}-{version}.jar"
     try:
@@ -98,13 +125,13 @@ def check_native(directory, version, prefix, spec, problems):
     if found != machine:
         problems.append(f"{name}: {path} is not a {fmt} binary for machine {machine:#x} (found {found})")
         return
-    if version.encode() not in data:
-        problems.append(f"{name}: {path} does not carry version {version}")
+    check_versions(data, version, name, problems)
     if needs_16k:
         aligns = elf_info(data)[1]
         if not aligns or min(aligns) < 16384:
             problems.append(f"{name}: LOAD segments aligned to {aligns}, Android needs 16384")
-    print(f"ok  {name}  {path}  {len(data)} bytes")
+    if len(problems) == before:
+        print(f"ok  {name}  {path}  {len(data)} bytes")
 
 
 def check_java(directory, version, problems):
@@ -113,6 +140,12 @@ def check_java(directory, version, problems):
         try:
             with zipfile.ZipFile(f"{directory}/{name}") as jar:
                 names = set(jar.namelist())
+                if not suffix:
+                    jni = "com/frostwire/jlibtorrent/swig/libtorrent_jni.class"
+                    # CONSTANT_Utf8 with the exact JNI version string.
+                    expected = b"\x01" + struct.pack(">H", len(version)) + version.encode()
+                    if jni not in names or expected not in jar.read(jni):
+                        problems.append(f"{name}: missing JNI version {version}")
         except FileNotFoundError:
             problems.append(f"{name}: missing")
             continue

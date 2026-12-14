@@ -45,7 +45,7 @@ public class WrappersMiscTest {
         LibTorrent.hasWebTorrentSupport();
     }
 
-    /** The hardcoded revision must follow the libtorrent upgrade recorded in the changelog. */
+    /** The native revision must follow the libtorrent upgrade recorded in the changelog. */
     @Test
     public void revisionMatchesTheLatestLibtorrentUpgradeInTheChangelog() throws Exception {
         String revision = LibTorrent.revision();

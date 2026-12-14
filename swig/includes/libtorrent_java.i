@@ -52,6 +52,9 @@
     /** The jlibtorrent version the loaded native library was built from (frostwire/frostwire-jlibtorrent#327). */
     public static final native String jlibtorrentNativeVersion();
 
+    /** Verified libtorrent commit used by the loaded native library. */
+    public static final native String libtorrentGitRevision();
+
     public static final native long directBufferAddress(java.nio.Buffer buffer);
     public static final native long directBufferCapacity(java.nio.Buffer buffer);
 %}
@@ -118,6 +121,10 @@ extern "C" {
 // library reports the version it was built from.
 SWIGEXPORT jstring JNICALL Java_com_frostwire_jlibtorrent_swig_libtorrent_1jni_jlibtorrentNativeVersion(JNIEnv *jenv, jclass jcls) {
     return jenv->NewStringUTF("$JLIBTORRENT_VERSION$");
+}
+
+SWIGEXPORT jstring JNICALL Java_com_frostwire_jlibtorrent_swig_libtorrent_1jni_libtorrentGitRevision(JNIEnv *jenv, jclass jcls) {
+    return jenv->NewStringUTF("$LIBTORRENT_GIT_REVISION$");
 }
 
 SWIGEXPORT jlong JNICALL Java_com_frostwire_jlibtorrent_swig_libtorrent_1jni_directBufferAddress(JNIEnv *jenv, jclass jcls, jobject jbuf) {

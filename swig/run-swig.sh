@@ -5,6 +5,8 @@ abort_if_var_unset "SRC" ${SRC}
 abort_if_var_unset "LIBTORRENT_ROOT" ${LIBTORRENT_ROOT}
 abort_if_var_unset "BOOST_ROOT" ${BOOST_ROOT}
 
+verify_libtorrent_checkout || exit 1
+
 # Extracted from ../build.gradle
 JLIBTORRENT_VERSION=`sed -n -e '/^version /s/.* //p' ../build.gradle | tr -d "'"`
 abort_if_var_unset "JLIBTORRENT_VERSION" ${JLIBTORRENT_VERSION}
@@ -97,13 +99,10 @@ function runJni()
     # Resolve the placeholders of includes/libtorrent_ownership.i (frostwire/frostwire-jlibtorrent#337)
     perl resolve-borrow-owner.pl "${JAVA_SRC_OUTPUT}"/*.java || exit 1
 
-    # replace jlibtorrent version
-    #uname=`uname -s`
-    if [ "$(uname)" == "Darwin" ]; then
-      sed -i '' 's/\$JLIBTORRENT_VERSION\$/'"${JLIBTORRENT_VERSION}"'/g' ../src/main/java/com/frostwire/jlibtorrent/swig/libtorrent_jni.java libtorrent_jni.cpp && echo "Updated jlibtorrent version ${JLIBTORRENT_VERSION} in libtorrent_jni.java and libtorrent_jni.cpp"
-    else
-      sed -i 's/\$JLIBTORRENT_VERSION\$/'"${JLIBTORRENT_VERSION}"'/g' ../src/main/java/com/frostwire/jlibtorrent/swig/libtorrent_jni.java libtorrent_jni.cpp && echo "Updated jlibtorrent version ${JLIBTORRENT_VERSION} in libtorrent_jni.java and libtorrent_jni.cpp"
-    fi
+    export JLIBTORRENT_VERSION
+    perl -pi -e 's/\$JLIBTORRENT_VERSION\$/$ENV{JLIBTORRENT_VERSION}/g; s/\$LIBTORRENT_GIT_REVISION\$/$ENV{LIBTORRENT_REVISION}/g' \
+        "${JAVA_SRC_OUTPUT}/libtorrent_jni.java" libtorrent_jni.cpp || exit 1
+
 }
 
 prepareHeaderOverlay

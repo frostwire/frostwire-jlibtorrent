@@ -15,7 +15,7 @@
 #include <set>
 
 #include <boost/version.hpp>
-#include <openssl/opensslv.h>
+#include <openssl/crypto.h>
 
 //#include <boost/asio/ip/address.hpp>
 //#include <boost/asio/ip/address_v4.hpp>
@@ -247,11 +247,11 @@ const char* boost_lib_version() {
 }
 
 int openssl_version_number() {
-    return OPENSSL_VERSION_NUMBER;
+    return OpenSSL_version_num();
 }
 
 const char* openssl_version_text() {
-    return OPENSSL_VERSION_TEXT;
+    return OpenSSL_version(OPENSSL_VERSION);
 }
 
 int find_metric_idx_s(std::string const& name) {
