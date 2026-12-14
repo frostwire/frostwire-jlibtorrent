@@ -26,7 +26,13 @@
      if that fails. The macOS library now links the Security framework
    - the UDP socket's receive buffer is raised to at least 1.5 MiB (subject to OS limits) and the uTP receive window
      advertised to peers is capped to it
+   - on Windows (MinGW builds, like jlibtorrent's DLL), Asio's thread backend is pinned to pthreads in libtorrent and
+     everything linking it, so two thread backends are no longer mixed in one binary, which caused random 0xC0000005
+     access violations in the session (upstream e9e8824dd)
+   - libdatachannel (WebTorrent) updated from 0.24.8 to 0.25.0-11-g74914230: SctpTransport start and WebSocket TLS
+     deadlock fixes, libjuice 1.7.6, newer usrsctp (upstream 479f8bc86)
    - tracker_completion_timeout default lowered from 30 to 10 seconds
+   - a full check no longer re-checks complete unfinished pieces it is about to check anyway (upstream 3c91eb885)
    - fix short writes in the copy_file() fallbacks and other copy_file() fixes, keep DHT sample nodes when a reply has
      no samples, fix session_impl::next_id(), fix the UDP tracker error message, fix truncated sockaddrs and IPv6 masks
      in routing table messages, retry binding a socket on Windows when EACCES isn't fatal

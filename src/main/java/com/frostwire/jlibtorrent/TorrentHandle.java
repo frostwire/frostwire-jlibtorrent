@@ -150,7 +150,7 @@ public final class TorrentHandle {
      * @deprecated libtorrent ignores it: {@link #addPiece(int, byte[], add_piece_flags_t)}
      * with this flag behaves like {@link #addPiece(int, byte[])}
      */
-    @Deprecated
+    @Deprecated(since = "2.1.3.4")
     public static final add_piece_flags_t OVERWRITE_EXISTING = torrent_handle.overwrite_existing;
 
     /**

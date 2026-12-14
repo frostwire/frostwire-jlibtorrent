@@ -1,5 +1,6 @@
 package com.frostwire.jlibtorrent;
 
+import com.frostwire.jlibtorrent.swig.counters;
 import org.junit.Test;
 
 import java.util.List;
@@ -46,6 +47,11 @@ public class StatsMetricTest {
         assertEquals(rtc + 1, ssl);
         assertEquals(ssl + 3, sslUtp);
         assertEquals(sslUtp + 1, halfOpen);
+
+        // the Java glue must agree with the native list: a stale counters.java would keep the old slots
+        int glueI2p = counters.stats_gauge_t.num_i2p_peers.swigValue();
+        assertEquals(glueI2p + 1, counters.stats_gauge_t.num_rtc_peers.swigValue());
+        assertEquals(glueI2p + 2, counters.stats_gauge_t.num_ssl_peers.swigValue());
 
         StatsMetric found = null;
         for (StatsMetric m : LibTorrent.sessionStatsMetrics()) {
