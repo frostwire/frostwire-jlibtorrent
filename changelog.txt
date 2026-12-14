@@ -36,6 +36,8 @@
    - fix short writes in the copy_file() fallbacks and other copy_file() fixes, keep DHT sample nodes when a reply has
      no samples, fix session_impl::next_id(), fix the UDP tracker error message, fix truncated sockaddrs and IPv6 masks
      in routing table messages, retry binding a socket on Windows when EACCES isn't fatal
+ * OpenSSL updated from 4.1.0 to 4.1.1, a security release (fixes in TLS 1.3 key share processing, ECH, ASN.1
+   re-encoding and QUIC stream reassembly)
  * new session stats gauge peer.num_rtc_peers (WebRTC peers), between peer.num_i2p_peers and peer.num_ssl_peers: every
    later metric index moved up one. Look metrics up by name (LibTorrent.findMetricIdx()), never by a stored index
  * TorrentHandle.OVERWRITE_EXISTING is deprecated, as libtorrent ignores it; addPiece() docs updated. Docs on resume data
