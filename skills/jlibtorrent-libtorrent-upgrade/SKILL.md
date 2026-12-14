@@ -125,6 +125,8 @@ Look for:
 
 **Lesson Learned (eb397173d upgrade):** 123 commits exposed only `torrent_info::resolve_duplicate_filenames()`, which upstream marks `// hidden` (internal). A header diff can also be comment-only (`settings_pack.hpp` +26 lines, no new settings). Check for `// hidden` before wrapping something SWIG exposed.
 
+**Lesson Learned (a23acb7b5 upgrade, 2026-12-14):** 45 commits changed one generated file, `swig/counters.java` (new gauge `num_rtc_peers` in the middle of the enum: every later metric index shifts, so Java must look metrics up by name, `LibTorrent.findMetricIdx()`). Functions removed from a header (`kademlia/node_id.hpp`) don't matter unless a `.i` file names them. A flag upstream turns into a no-op (`add_piece` `overwrite_existing`) is kept in Java and `@Deprecated`. Also diff libtorrent's own `Jamfile`: it added `<framework>Security` for macOS, which reaches our dylib through `/torrent//torrent` (check `otool -L`).
+
 Commit: `SWIG regeneration: <list new features>`
 
 ---
