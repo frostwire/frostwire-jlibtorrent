@@ -1,3 +1,40 @@
+2.1.3.4 (unreleased)
+ * libtorrent upgraded to a23acb7b5 (RC_2_1 head, arvidn/libtorrent#9353 merged), from 5a3b1433d (45 commits, still
+   libtorrent 2.1.3; ChangeLog 2.1.4 not released). SWIG glue regenerated: the only binding change is the new
+   peer.num_rtc_peers gauge. The upstream fixes:
+ * fix incoming I2P connections after the SAM bridge restarts (arvidn/libtorrent#9353): after one failed STREAM ACCEPT,
+   for example when the I2P router was restarted, libtorrent issued no new accept for the rest of the session, also
+   not on a new SAM session, so the torrents stopped receiving I2P peers. The accept socket is now reset on every exit
+   of the accept handler
+ * libtorrent fixes, security and hardening:
+   - at most 500 trackers are loaded per torrent: a torrent with thousands of trackers could monopolize the session's
+     announce slots and stall the network thread on fail-over (ANT-2026-IRL9IEA4)
+   - UPnP only contacts devices by literal IP address, never resolves a host name from a device's reply (ANT-2026-N2YWV79Y)
+   - incoming piece data is rejected while the torrent checks its files (ANT-2026-V9YYQ7H8), no time critical piece
+     requests are sent while checking, and resume data saved while checking keeps a correct have-pieces bitfield
+     (it covers the pieces checked so far, rounded down to a multiple of 8, and checking resumes from its end)
+   - fix a piece picker edge case: with a prefer-contiguous count that isn't a multiple of the blocks per piece the
+     counter could go below zero and pick more blocks than asked (ANT-2026-6CH9TQRF)
+   - remove the outdated DHT sniffer trap, whose secret node ids were used for bootstrap and refresh targets
+     (ANT-2026-0565NKH6)
+   - fix the destruction order in utp_socket_manager
+   - fix the per socket-type peer counters: the SSL ones were one slot off and SSL uTP peers were counted as half-open
+     peers, which also feeds the connection limit check
+   - add_piece() never overwrites blocks already downloaded, written or being hashed; the overwrite_existing flag has
+     no effect (TorrentHandle.OVERWRITE_EXISTING is deprecated)
+   - on macOS, root certificates are loaded from the system trust settings (keychain); /etc/ssl/cert.pem is only read
+     if that fails. The macOS library now links the Security framework
+   - the UDP socket's receive buffer is raised to at least 1.5 MiB (subject to OS limits) and the uTP receive window
+     advertised to peers is capped to it
+   - tracker_completion_timeout default lowered from 30 to 10 seconds
+   - fix short writes in the copy_file() fallbacks and other copy_file() fixes, keep DHT sample nodes when a reply has
+     no samples, fix session_impl::next_id(), fix the UDP tracker error message, fix truncated sockaddrs and IPv6 masks
+     in routing table messages, retry binding a socket on Windows when EACCES isn't fatal
+ * new session stats gauge peer.num_rtc_peers (WebRTC peers), between peer.num_i2p_peers and peer.num_ssl_peers: every
+   later metric index moved up one. Look metrics up by name (LibTorrent.findMetricIdx()), never by a stored index
+ * TorrentHandle.OVERWRITE_EXISTING is deprecated, as libtorrent ignores it; addPiece() docs updated. Docs on resume data
+   saved while checking in AddTorrentParams.readResumeData()
+
 2.1.3.3 (2026-12-08)
  * TorrentHandle.torrentFile() keeps the torrent's metadata alive: its TorrentInfo stays valid after the torrent is
    removed from the session or the session stops, and TorrentInfo.close() drops the shared reference right away. Before,

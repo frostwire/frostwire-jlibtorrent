@@ -29,7 +29,7 @@ import java.util.List;
  * // Output example:
  * // LibTorrent version: 2.1.2
  * // LibTorrent version num: 20102
- * // LibTorrent revision: 5a3b1433d5201c06b03593309858d35d9356a847
+ * // LibTorrent revision: a23acb7b5c71692b05170d26453c994084c14dfc
  * // JLibTorrent version: 2.1.3.0
  * // Boost version: 1_78_0
  * // OpenSSL version: OpenSSL 1.1.1n  15 Mar 2022
@@ -163,7 +163,7 @@ public final class LibTorrent {
      * @return the git revision
      */
     public static String revision() {
-        return "5a3b1433d5201c06b03593309858d35d9356a847";
+        return "a23acb7b5c71692b05170d26453c994084c14dfc";
     }
 
     /**
