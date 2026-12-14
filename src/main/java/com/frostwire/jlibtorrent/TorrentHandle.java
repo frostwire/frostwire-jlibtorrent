@@ -138,9 +138,19 @@ public final class TorrentHandle {
     }
 
     /**
-     * Instruct libtorrent to overwrite any data that may already have been
-     * downloaded with the data of the new piece being added.
+     * This flag has no effect (libtorrent upstream b43190ea7).
+     * <p>
+     * Blocks that have already been downloaded, or are being written or hash
+     * checked, are never overwritten, since that would require synchronizing
+     * with the disk subsystem. Only the missing blocks of a piece are written.
+     * To replace data that failed the hash check, add the piece again once
+     * {@link com.frostwire.jlibtorrent.alerts.HashFailedAlert} has been posted
+     * for it.
+     *
+     * @deprecated libtorrent ignores it: {@link #addPiece(int, byte[], add_piece_flags_t)}
+     * with this flag behaves like {@link #addPiece(int, byte[])}
      */
+    @Deprecated
     public static final add_piece_flags_t OVERWRITE_EXISTING = torrent_handle.overwrite_existing;
 
     /**
@@ -150,11 +160,10 @@ public final class TorrentHandle {
      * The data in the buffer is copied and passed on to the disk IO thread
      * to be written at a later point.
      * <p>
-     * By default, data that's already been downloaded is not overwritten by
-     * this buffer. If you trust this data to be correct (and pass the piece
-     * hash check) you may pass the overwrite_existing flag. This will
-     * instruct libtorrent to overwrite any data that may already have been
-     * downloaded with this data.
+     * Only the blocks of the piece that have not been downloaded yet are
+     * written. Pieces we already have, and blocks already downloaded, are not
+     * written to. {@link #OVERWRITE_EXISTING} no longer changes that: there is
+     * currently no add_piece flag with an effect.
      * <p>
      * Since the data is written asynchronously, you may know that is passed
      * or failed the hash check by waiting for
@@ -175,8 +184,8 @@ public final class TorrentHandle {
     }
 
     /**
-     * Same as calling  with
-     * {@code flags} with value 0.
+     * Same as calling {@link #addPiece(int, byte[], add_piece_flags_t)} with
+     * no flags.
      *
      * @param piece the piece index
      * @param data  the piece data

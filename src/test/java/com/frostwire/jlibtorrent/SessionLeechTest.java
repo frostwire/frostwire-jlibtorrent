@@ -1,6 +1,8 @@
 package com.frostwire.jlibtorrent;
 
 import com.frostwire.jlibtorrent.alerts.AddTorrentAlert;
+import com.frostwire.jlibtorrent.alerts.CacheFlushedAlert;
+import com.frostwire.jlibtorrent.alerts.HashFailedAlert;
 import com.frostwire.jlibtorrent.alerts.MetadataReceivedAlert;
 import com.frostwire.jlibtorrent.alerts.PieceFinishedAlert;
 import com.frostwire.jlibtorrent.alerts.PieceInfoAlert;
@@ -289,6 +291,7 @@ public class SessionLeechTest {
     }
 
     @Test
+    @SuppressWarnings("deprecation")
     public void aPieceCanBeAddedFromOutside() throws IOException {
         createTorrent(TestTorrents.PIECE_SIZE, "p.bin", 40_000);
         try (LoopbackSession s = LoopbackSession.start()) {
@@ -310,6 +313,53 @@ public class SessionLeechTest {
             CompletableFuture<Boolean> finished1 = s.expect(PieceFinishedAlert.class, a -> a.pieceIndex() == 1);
             th.addPiece(1, piece1, TorrentHandle.OVERWRITE_EXISTING);
             LoopbackSession.get(finished1, "piece 1");
+        }
+    }
+
+    /**
+     * Since libtorrent a23acb7b5 (upstream b43190ea7) add_piece() never overwrites a piece we have, and
+     * OVERWRITE_EXISTING has no effect. Before, wrong data added with the flag replaced a verified piece and failed
+     * the hash check.
+     */
+    @Test
+    @SuppressWarnings("deprecation")
+    public void addPieceNeverOverwritesAPieceWeHave() throws IOException {
+        createTorrent(TestTorrents.PIECE_SIZE, "o.bin", 40_000);
+        try (LoopbackSession s = LoopbackSession.start()) {
+            File dl = folder.newFolder("dl");
+            CompletableFuture<Boolean> added = s.expect(AddTorrentAlert.class);
+            s.sm.download(ti, dl, null, null, null, TorrentFlags.PAUSED);
+            LoopbackSession.get(added, "the torrent");
+            TorrentHandle th = s.sm.find(ti);
+            th.resume();
+
+            byte[] content = Utils.readFileToByteArray(new File(root, "o.bin"));
+            byte[] piece0 = Arrays.copyOf(content, TestTorrents.PIECE_SIZE);
+            CompletableFuture<Boolean> finished0 = s.expect(PieceFinishedAlert.class, a -> a.pieceIndex() == 0);
+            th.addPiece(0, piece0);
+            LoopbackSession.get(finished0, "piece 0");
+            LoopbackSession.awaitCondition("piece 0", () -> th.havePiece(0));
+
+            CompletableFuture<Boolean> hashFailed = s.expect(HashFailedAlert.class, a -> a.pieceIndex() == 0);
+            byte[] garbage = new byte[TestTorrents.PIECE_SIZE];
+            Arrays.fill(garbage, (byte) 0x5A);
+            th.addPiece(0, garbage, TorrentHandle.OVERWRITE_EXISTING);
+            th.addPiece(0, garbage);
+
+            // piece 1, added after the garbage, is a barrier: add_piece() calls run in order on the network thread
+            byte[] piece1 = Arrays.copyOfRange(content, TestTorrents.PIECE_SIZE, 2 * TestTorrents.PIECE_SIZE);
+            CompletableFuture<Boolean> finished1 = s.expect(PieceFinishedAlert.class, a -> a.pieceIndex() == 1);
+            th.addPiece(1, piece1);
+            LoopbackSession.get(finished1, "piece 1");
+
+            CompletableFuture<Boolean> flushed = s.expect(CacheFlushedAlert.class);
+            th.flushCache();
+            LoopbackSession.get(flushed, "the cache flush");
+
+            assertFalse("the garbage was never hashed", hashFailed.isDone());
+            assertTrue(th.havePiece(0));
+            byte[] onDisk = Utils.readFileToByteArray(new File(new File(dl, root.getName()), "o.bin"));
+            assertArrayEquals(piece0, Arrays.copyOf(onDisk, TestTorrents.PIECE_SIZE));
         }
     }
 }

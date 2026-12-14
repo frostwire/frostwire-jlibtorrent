@@ -710,6 +710,10 @@ public final class AddTorrentParams {
      * {@link com.frostwire.jlibtorrent.alerts.SaveResumeDataAlert}) back into parameters that can be passed to the
      * session to add the torrent again. The torrent flags of the data are applied, among them the peer networks
      * ({@link #peerNetworks()}).
+     * <p>
+     * Resume data saved while the torrent was checking its files holds a have-pieces bitfield with fewer bits than
+     * the torrent has pieces: it covers the pieces checked so far, rounded down to a multiple of 8, and checking
+     * resumes from its end when the torrent is added again.
      * <pre>{@code
      * AddTorrentParams params = AddTorrentParams.readResumeData(Files.readAllBytes(resumeFile.toPath()));
      * params.savePath(saveDir.getAbsolutePath());
