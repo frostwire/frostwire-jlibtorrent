@@ -39,6 +39,10 @@
    - fix short writes in the copy_file() fallbacks and other copy_file() fixes, keep DHT sample nodes when a reply has
      no samples, fix session_impl::next_id(), fix the UDP tracker error message, fix truncated sockaddrs and IPv6 masks
      in routing table messages, retry binding a socket on Windows when EACCES isn't fatal
+ * Android and Windows: OpenSSL is built with thread support again. It was configured with no-threads, so its locks did
+   nothing and all threads shared its error queue, while libtorrent's network and disk threads and WebTorrent's DTLS
+   threads use it at the same time: memory corruption and crashes were possible. Linux and macOS were not affected. The
+   build now refuses an OpenSSL without thread support
  * OpenSSL updated from 4.1.0 to 4.1.1, a security release (fixes in TLS 1.3 key share processing, ECH, ASN.1
    re-encoding and QUIC stream reassembly)
  * new session stats gauge peer.num_rtc_peers (WebRTC peers), between peer.num_i2p_peers and peer.num_ssl_peers: every

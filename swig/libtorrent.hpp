@@ -17,6 +17,13 @@
 #include <boost/version.hpp>
 #include <openssl/crypto.h>
 
+// libtorrent's network and disk threads and WebTorrent's DTLS threads use OpenSSL at the same time. Built
+// with no-threads, its locks are no-ops and its error queue is shared by all threads, which corrupts memory.
+// SWIG parses this file without the OpenSSL headers, so it skips the check.
+#if !defined(SWIG) && !defined(OPENSSL_THREADS)
+#error "OpenSSL was built with no-threads: rebuild it with thread support (see swig/Dockerfile)"
+#endif
+
 //#include <boost/asio/ip/address.hpp>
 //#include <boost/asio/ip/address_v4.hpp>
 //#include <boost/asio/ip/address_v6.hpp>

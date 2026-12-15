@@ -126,7 +126,10 @@ RUN cd /src/openssl-src \
     && sed -i 's/    if (getauxval(OSSL_HWCAP2) \& OSSL_HWCAP2_SVE2)/    if ((OPENSSL_armcap_P \& ARMV8_SVE) \&\& (getauxval(OSSL_HWCAP2) \& OSSL_HWCAP2_SVE2))/' crypto/armcap.c \
     && grep -q 'if ((OPENSSL_armcap_P & ARMV8_SVE) && (getauxval(OSSL_HWCAP2) & OSSL_HWCAP2_SVE2))' crypto/armcap.c
 
-ENV OPENSSL_NO_OPTS="no-shared no-makedepend no-stdio no-posix-io no-threads no-ui-console no-zlib no-zlib-dynamic -fno-strict-aliasing -fvisibility=hidden -O3 -fPIC"
+# Never add no-threads, here or for Windows below: it makes OpenSSL's locks no-ops and shares its error
+# queue between threads, while libtorrent's network and disk threads and WebTorrent's DTLS threads all use
+# OpenSSL at once. swig/libtorrent.hpp refuses to compile against such a build.
+ENV OPENSSL_NO_OPTS="no-shared no-makedepend no-stdio no-posix-io no-ui-console no-zlib no-zlib-dynamic -fno-strict-aliasing -fvisibility=hidden -O3 -fPIC"
 
 ENV ANDROID_TOOLCHAIN=${ANDROID_NDK_HOME}/toolchains/llvm/prebuilt/linux-x86_64
 ENV AR=${ANDROID_TOOLCHAIN}/bin/llvm-ar
@@ -196,14 +199,13 @@ RUN cd /src/openssl-src \
     && cd ..
 
 #Build OpenSSL for Windows x86_64
-ENV OPENSSL_NO_OPTS="no-shared no-makedepend no-stdio no-threads no-ui-console no-zlib no-zlib-dynamic no-legacy -fno-strict-aliasing -O3"
+ENV OPENSSL_NO_OPTS="no-shared no-makedepend no-stdio no-ui-console no-zlib no-zlib-dynamic no-legacy -fno-strict-aliasing -O3"
 RUN cd /src \
     && mkdir windows \
     && tar xvfz openssl.tar.gz --directory windows \
     && cd /src/windows/openssl-${OPENSSL_VERSION} \
     && sed -i 's/if defined(_WIN32_WINNT) && _WIN32_WINNT *>= *0x0333/if 0/g' crypto/cryptlib.c \
     && sed -i 's/MessageBox.*//g' crypto/cryptlib.c \
-    && sed -i 's/return return 0;/return 0;/g' crypto/threads_none.c \
     && export CC=x86_64-w64-mingw32-gcc-posix \
     && ./Configure mingw64 ${OPENSSL_NO_OPTS} --prefix=/openssl-windows-x86_64 --libdir=lib \
     && make clean \
