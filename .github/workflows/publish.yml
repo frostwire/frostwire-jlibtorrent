@@ -50,6 +50,9 @@ jobs:
           gh release download "$TAG" --dir build/libs --pattern '*.jar' --pattern '*.aar' --pattern SHA256SUMS.txt
           python3 .github/scripts/verify_release_jars.py build/libs "$RELEASE_VERSION" --checksums
 
+      - name: Check the pinned Gradle distribution and publication tasks
+        run: ./gradlew --no-daemon publish --dry-run
+
       - name: Delete package version if it already exists
         env:
           GH_TOKEN: ${{ secrets.PACKAGES_PAT }}   # classic PAT with delete:packages
@@ -104,7 +107,7 @@ jobs:
           exit 0  # Always succeed - deletion is optional
 
       - name: Publish to GitHub Packages
-        run: gradle publish
+        run: ./gradlew --no-daemon publish
         env:
           USERNAME: ${{ github.actor }}
           TOKEN: ${{ secrets.GITHUB_TOKEN }}
