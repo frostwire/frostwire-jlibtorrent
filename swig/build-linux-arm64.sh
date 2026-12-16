@@ -28,5 +28,5 @@ prepare_boost
 ensure_swig
 prepare_libtorrent
 export BOOST_ROOT=/src/boost_${BOOST_UNDERSCORE_VERSION}
-./run-swig.sh
+./run-swig.sh || exit $?
 build_libraries

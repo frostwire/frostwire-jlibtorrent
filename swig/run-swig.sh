@@ -1,5 +1,6 @@
 #!/bin/bash
 # WARNING: This script is not meant to be run directly. Every OS script must call it so that env path variables can be set correctly
+set -e
 source build-utils.shinc
 abort_if_var_unset "SRC" ${SRC}
 abort_if_var_unset "LIBTORRENT_ROOT" ${LIBTORRENT_ROOT}
@@ -19,6 +20,7 @@ abort_if_var_unset "JLIBTORRENT_VERSION" ${JLIBTORRENT_VERSION}
 # announce_entry.hpp, ip_filter.hpp); without them 4.5.1 generates byte-identical output.
 function prepareHeaderOverlay() {
     HEADER_OVERLAY=$(mktemp -d "${TMPDIR:-/tmp}/jlibtorrent-swig-headers.XXXXXX")
+    trap removeHeaderOverlay EXIT
     mkdir -p "${HEADER_OVERLAY}/libtorrent"
     sed 's/userdata = client_data_t{});/userdata);/g' \
         "${LIBTORRENT_ROOT}/include/libtorrent/torrent_handle.hpp" > "${HEADER_OVERLAY}/libtorrent/torrent_handle.hpp"
@@ -107,4 +109,3 @@ function runJni()
 
 prepareHeaderOverlay
 runJni
-removeHeaderOverlay

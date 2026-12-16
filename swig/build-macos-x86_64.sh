@@ -48,15 +48,14 @@ fi
 
 if [ "${run_swig_only}" = true ]; then
     echo "--swig-only mode on"
-    ./run-swig.sh
-    exit 0
+    exec ./run-swig.sh
 fi
 
 if [ "${run_build_only}" = true ]; then
     echo "--build-only mode on"
     build_libraries
-    exit 0
+    exit $?
 fi
 
-./run-swig.sh
+./run-swig.sh || exit $?
 build_libraries
