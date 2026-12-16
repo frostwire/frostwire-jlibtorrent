@@ -187,7 +187,11 @@ jobs:
 
       - name: Install Homebrew dependencies
         run: |
-          brew install wget pcre2 automake autoconf bison
+          # The Intel image already has wget and PCRE2. Upgrading them can
+          # trigger unrelated source builds and downloads from GNU mirrors.
+          command -v wget >/dev/null || brew install wget
+          command -v pcre2-config >/dev/null || brew install pcre2
+          test -x "$(brew --prefix bison)/bin/bison" || brew install bison
           # CMake builds WebTorrent's usrsctp and libjuice; the runner image usually has it
           command -v cmake >/dev/null || brew install cmake
           # The Homebrew bison must shadow the macOS system bison for SWIG's configure
@@ -221,7 +225,8 @@ jobs:
             fi
             cd "swig-${SWIG_VERSION}"
             if [ ! -f Makefile ]; then
-              ./autogen.sh
+              # The pinned SWIG release ships configure and Makefile.in.
+              # Regenerating them would require automake and autoconf.
               ./configure --without-d --disable-ccache
             fi
             make -j"$(sysctl -n hw.ncpu)"
