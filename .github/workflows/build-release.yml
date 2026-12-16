@@ -41,6 +41,9 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
+      - name: Test release checks before starting native builds
+        run: python3 -B -m unittest discover -s .github/scripts
+
       # The native libraries embed build.gradle's version (run-swig.sh reads it) and the Java side
       # refuses a native library of another version, so a tag that disagrees would ship jars that
       # don't load each other. Fail before building anything.
