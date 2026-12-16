@@ -85,7 +85,7 @@ jobs:
           if docker manifest inspect "$IMAGE" > /dev/null 2>&1; then
             echo "$IMAGE already exists"
           else
-            docker build -t "$IMAGE" --build-arg CORES=$(nproc) swig/
+            docker build -t "$IMAGE" --build-arg CORES="$(nproc)" swig/
             docker push "$IMAGE"
           fi
 
@@ -205,7 +205,7 @@ jobs:
           SWIG_SHA256=$(sed -n 's/^ *export SWIG_SHA256="\([0-9a-f]*\)".*/\1/p' swig/build-utils.shinc)
           SRC="$HOME/src"
           mkdir -p "$SRC"
-          if swig -version 2>/dev/null | grep -q "SWIG Version ${SWIG_VERSION}"; then
+          if grep -Fq "SWIG Version ${SWIG_VERSION}" <<< "$(swig -version 2>/dev/null)"; then
             echo "SWIG ${SWIG_VERSION} already installed"
           else
             cd "$SRC"
@@ -220,7 +220,7 @@ jobs:
               ./autogen.sh
               ./configure --without-d --disable-ccache
             fi
-            make -j$(sysctl -n hw.ncpu)
+            make -j"$(sysctl -n hw.ncpu)"
             sudo make install
           fi
           swig -version
