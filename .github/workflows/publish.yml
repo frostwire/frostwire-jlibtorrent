@@ -22,28 +22,35 @@ jobs:
     outputs:
       version: ${{ steps.vars.outputs.version }}
     steps:
+      - name: Validate release tag
+        id: vars
+        env:
+          TAG: ${{ inputs.release_tag || github.event.release.tag_name }}
+        run: |
+          [[ "$TAG" =~ ^release/[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+$ ]] || exit 1
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "version=${TAG#release/}" >> "$GITHUB_OUTPUT"
+          echo "RELEASE_VERSION=${TAG#release/}" >> "$GITHUB_ENV"
+
       - uses: actions/checkout@v7
+        with:
+          ref: refs/tags/${{ steps.vars.outputs.tag }}
 
       - uses: actions/setup-java@v6
         with:
           java-version: '17'
           distribution: 'temurin'
 
-      # Compute TAG and VERSION once, expose them as outputs
-      - name: Compute tag/version
-        id: vars
+      - name: Stage and validate the release before changing any packages
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.vars.outputs.tag }}
         run: |
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
-            TAG="${{ inputs.release_tag }}"
-          else
-            TAG="${{ github.event.release.tag_name }}"
-          fi
-          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
-          echo "version=${TAG#release/}" >> "$GITHUB_OUTPUT"
-          echo "RELEASE_VERSION=${TAG#release/}" >> $GITHUB_ENV
+          mkdir -p build/libs
+          gh release download "$TAG" --dir build/libs --pattern '*.jar' --pattern '*.aar'
+          python3 .github/scripts/verify_release_jars.py build/libs "$RELEASE_VERSION"
 
       - name: Delete package version if it already exists
-        if: always()
         env:
           GH_TOKEN: ${{ secrets.PACKAGES_PAT }}   # classic PAT with delete:packages
           VERSION: ${{ steps.vars.outputs.version }}
@@ -95,27 +102,6 @@ jobs:
             fi
           done
           exit 0  # Always succeed - deletion is optional
-
-      - name: Download Release Assets from URLs
-        run: |
-          mkdir -p build/libs
-          TAG="${{ steps.vars.outputs.tag }}"
-          ENCODED_TAG=$(echo "$TAG" | sed 's|/|%2F|g')
-          VERSION="${{ steps.vars.outputs.version }}"
-
-          curl -L --fail -o build/libs/jlibtorrent-${VERSION}.jar https://github.com/frostwire/frostwire-jlibtorrent/releases/download/${ENCODED_TAG}/jlibtorrent-${VERSION}.jar
-          curl -L --fail -o build/libs/jlibtorrent-${VERSION}-sources.jar https://github.com/frostwire/frostwire-jlibtorrent/releases/download/${ENCODED_TAG}/jlibtorrent-${VERSION}-sources.jar
-          curl -L --fail -o build/libs/jlibtorrent-${VERSION}-javadoc.jar https://github.com/frostwire/frostwire-jlibtorrent/releases/download/${ENCODED_TAG}/jlibtorrent-${VERSION}-javadoc.jar
-          curl -L --fail -o build/libs/jlibtorrent-macosx-arm64-${VERSION}.jar https://github.com/frostwire/frostwire-jlibtorrent/releases/download/${ENCODED_TAG}/jlibtorrent-macosx-arm64-${VERSION}.jar
-          curl -L --fail -o build/libs/jlibtorrent-macosx-x86_64-${VERSION}.jar https://github.com/frostwire/frostwire-jlibtorrent/releases/download/${ENCODED_TAG}/jlibtorrent-macosx-x86_64-${VERSION}.jar
-          curl -L --fail -o build/libs/jlibtorrent-windows-${VERSION}.jar https://github.com/frostwire/frostwire-jlibtorrent/releases/download/${ENCODED_TAG}/jlibtorrent-windows-${VERSION}.jar
-          curl -L --fail -o build/libs/jlibtorrent-linux-x86_64-${VERSION}.jar https://github.com/frostwire/frostwire-jlibtorrent/releases/download/${ENCODED_TAG}/jlibtorrent-linux-x86_64-${VERSION}.jar
-          curl -L --fail -o build/libs/jlibtorrent-linux-arm64-${VERSION}.jar https://github.com/frostwire/frostwire-jlibtorrent/releases/download/${ENCODED_TAG}/jlibtorrent-linux-arm64-${VERSION}.jar
-          curl -L --fail -o build/libs/jlibtorrent-android-arm-${VERSION}.jar https://github.com/frostwire/frostwire-jlibtorrent/releases/download/${ENCODED_TAG}/jlibtorrent-android-arm-${VERSION}.jar
-          curl -L --fail -o build/libs/jlibtorrent-android-x86-${VERSION}.jar https://github.com/frostwire/frostwire-jlibtorrent/releases/download/${ENCODED_TAG}/jlibtorrent-android-x86-${VERSION}.jar
-          curl -L --fail -o build/libs/jlibtorrent-android-arm64-${VERSION}.jar https://github.com/frostwire/frostwire-jlibtorrent/releases/download/${ENCODED_TAG}/jlibtorrent-android-arm64-${VERSION}.jar
-          curl -L --fail -o build/libs/jlibtorrent-android-x86_64-${VERSION}.jar https://github.com/frostwire/frostwire-jlibtorrent/releases/download/${ENCODED_TAG}/jlibtorrent-android-x86_64-${VERSION}.jar
-          curl -L --fail -o build/libs/jlibtorrent-android-${VERSION}.aar https://github.com/frostwire/frostwire-jlibtorrent/releases/download/${ENCODED_TAG}/jlibtorrent-android-${VERSION}.aar
 
       - name: Publish to GitHub Packages
         run: gradle publish
