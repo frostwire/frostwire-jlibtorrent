@@ -105,6 +105,15 @@ def check_versions(data, version, name, problems):
         problems.append(f"{name}: expected OpenSSL {OPENSSL}, found {sorted(versions)}")
 
 
+def check_thread_backend(data, fmt, name, problems):
+    # OpenSSL 4.1 embeds the linked thread implementation's source filename
+    # in its error strings, even after stripping. Reject missing or mixed evidence.
+    expected = b"win" if fmt == "pe" else b"pthread"
+    backends = set(re.findall(rb"threads_(none|pthread|win)\.c\x00", data))
+    if backends != {expected}:
+        problems.append(f"{name}: expected OpenSSL threads_{expected.decode()}.c, found {sorted(backends)}")
+
+
 def check_native(directory, version, prefix, spec, problems):
     before = len(problems)
     path, fmt, machine, needs_16k = spec
@@ -126,6 +135,7 @@ def check_native(directory, version, prefix, spec, problems):
         problems.append(f"{name}: {path} is not a {fmt} binary for machine {machine:#x} (found {found})")
         return
     check_versions(data, version, name, problems)
+    check_thread_backend(data, fmt, name, problems)
     if needs_16k:
         aligns = elf_info(data)[1]
         if not aligns or min(aligns) < 16384:
@@ -199,9 +209,11 @@ def check_aar(directory, version, problems):
             with zipfile.ZipFile(f"{directory}/{prefix}-{version}.jar") as jar:
                 if aar.read(entry) != jar.read(NATIVE_JARS[prefix][0]):
                     problems.append(f"{name}: {entry} differs from {prefix}-{version}.jar")
-        unexpected = [n for n in names if n.endswith(NATIVE_SUFFIXES) and not n.startswith("jni/")]
+        expected = {f"jni/{abi}/libjlibtorrent.so" for abi in AAR_ABIS}
+        unexpected = [n for n in aar.namelist() if n.endswith(NATIVE_SUFFIXES)
+                      and (n not in expected or aar.namelist().count(n) != 1)]
         if unexpected:
-            problems.append(f"{name}: native libraries outside jni/: {unexpected}")
+            problems.append(f"{name}: unexpected or duplicate native libraries: {unexpected}")
         if len(problems) == before:
             print(f"ok  {name}")
 
