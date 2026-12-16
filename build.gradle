@@ -228,6 +228,9 @@ tasks.register('cleanNativeAndroidX64Jar', Delete) {
 tasks.named('javadoc', Javadoc) {
     exclude '**/swig/**'
     options.addBooleanOption('html5', true)
+    options.encoding = 'UTF-8'
+    options.charSet = 'UTF-8'
+    options.docEncoding = 'UTF-8'
     options.windowTitle = "jlibtorrent ${project.version} API"
     options.docTitle = "jlibtorrent ${project.version}"
     options.addBooleanOption('notimestamp', true)
