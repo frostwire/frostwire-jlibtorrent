@@ -59,3 +59,45 @@ class ManifestTest(unittest.TestCase):
             (Path(dest) / name).write_bytes(b'changed')
             with self.assertRaisesRegex(ValueError, 'checksum mismatch'):
                 check_checksums(dest, version)
+
+
+class DraftTest(unittest.TestCase):
+    def test_only_matching_draft_can_receive_assets(self):
+        import json
+        import os
+        from pathlib import Path
+        import subprocess
+        import tempfile
+
+        script = Path(__file__).with_name('attach_draft.sh').resolve()
+        tag, sha, other = 'release/2.1.3.4', 'a' * 40, 'b' * 40
+        with tempfile.TemporaryDirectory() as dest:
+            root = Path(dest)
+            for command, body in {
+                'git': 'echo "$REF"',
+                'gh': '''case "$1 $2" in
+                    "api --paginate") echo "$EXISTING"; exit "$LOOKUP" ;;
+                    "release view") echo "$META" ;;
+                    "release create") echo create ;;
+                    "release upload") echo upload ;;
+                    *) exit 99 ;;
+                esac''',
+            }.items():
+                f = root / command
+                f.write_text('#!/bin/bash\n' + body + '\n')
+                f.chmod(0o700)
+            for draft, target, ref, existing, lookup, allowed in [
+                (True, sha, '', '', '0', True),
+                (True, sha, sha, '1', '0', True),
+                (False, sha, sha, '1', '0', False),
+                (True, other, '', '1', '0', False),
+                (True, sha, other, '1', '0', False),
+                (True, sha, '', '', '1', False),
+            ]:
+                env = dict(os.environ, PATH=dest + ':' + os.environ['PATH'], TAG=tag, GITHUB_SHA=sha,
+                           REF=ref, EXISTING=existing, LOOKUP=lookup,
+                           META=json.dumps(dict(isDraft=draft, targetCommitish=target, tagName=tag)))
+                result = subprocess.run(['bash', str(script)], cwd=dest, env=env, capture_output=True, text=True)
+                self.assertEqual(result.returncode == 0, allowed, result.stderr)
+                self.assertEqual('upload' in result.stdout, allowed)
+                self.assertEqual('create' in result.stdout, allowed and not existing)

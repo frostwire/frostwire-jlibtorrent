@@ -46,14 +46,15 @@ jobs:
       # don't load each other. Fail before building anything.
       - name: Resolve version and build image
         id: vars
+        env:
+          TAG: ${{ inputs.release_tag }}
         run: |
           GRADLE_VERSION=$(sed -n "s/^version = .*'\([0-9][0-9.]*\)'.*/\1/p" build.gradle)
           if [ -z "$GRADLE_VERSION" ]; then
             echo "::error::could not read the version from build.gradle"; exit 1
           fi
-          TAG="${{ inputs.release_tag }}"
           if [ -n "$TAG" ]; then
-            if [ "${TAG#release/}" != "$GRADLE_VERSION" ]; then
+            if [ "$TAG" != "release/$GRADLE_VERSION" ]; then
               echo "::error::release tag $TAG does not match build.gradle version $GRADLE_VERSION"; exit 1
             fi
           fi
@@ -275,9 +276,4 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAG: ${{ inputs.release_tag }}
-        run: |
-          if ! gh release view "$TAG" > /dev/null 2>&1; then
-            gh release create "$TAG" --draft --target "$GITHUB_SHA" --title "$TAG" \
-              --notes "jlibtorrent ${{ needs.prepare.outputs.version }}. Release notes to come; see changelog.txt."
-          fi
-          gh release upload "$TAG" dist/*.jar dist/*.aar dist/SHA256SUMS.txt --clobber
+        run: bash .github/scripts/attach_draft.sh
