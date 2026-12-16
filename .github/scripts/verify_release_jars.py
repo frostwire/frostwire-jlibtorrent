@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Checks a directory of jlibtorrent release jars before they are published.
 
-Usage: verify_release_jars.py <dir> <version>
+Usage: verify_release_jars.py <dir> <version> [--checksums]
 
 For each of the 12 jars a release ships it checks that the jar exists and, for the native jars,
 that it holds exactly the native library NativeLibraryLoader looks for, at that path, built for
@@ -14,6 +14,7 @@ Exits non-zero listing every problem.
 """
 
 from pathlib import Path
+import hashlib
 import re
 import struct
 import sys
@@ -218,10 +219,37 @@ def check_aar(directory, version, problems):
             print(f"ok  {name}")
 
 
+def release_files(version):
+    files = {f"{prefix}-{version}.jar" for prefix in NATIVE_JARS}
+    files.update(f"jlibtorrent-{version}{suffix}.jar" for suffix in ("", "-sources", "-javadoc"))
+    files.add(f"jlibtorrent-android-{version}.aar")
+    return files
+
+
+def check_checksums(directory, version):
+    """Require one matching entry per published file, using only expected filenames."""
+    root = Path(directory)
+    remaining = release_files(version)
+    for line in (root / "SHA256SUMS.txt").read_text(encoding="ascii").splitlines():
+        digest, _, name = line.partition("  ")
+        if name not in remaining or not re.fullmatch("[0-9a-f]{64}", digest):
+            raise ValueError(f"unexpected, duplicate or malformed SHA256SUMS entry: {line!r}")
+        remaining.remove(name)
+        if hashlib.sha256((root / name).read_bytes()).hexdigest() != digest:
+            raise ValueError(f"checksum mismatch for {name}")
+    if remaining:
+        raise ValueError(f"missing checksums for {sorted(remaining)}")
+
+
 def main():
-    if len(sys.argv) != 3:
+    if len(sys.argv) != 3 and sys.argv[3:] != ["--checksums"]:
         sys.exit(__doc__)
     directory, version = sys.argv[1], sys.argv[2]
+    if sys.argv[3:]:
+        try:
+            check_checksums(directory, version)
+        except (ValueError, OSError) as error:
+            sys.exit(str(error))
     problems = []
     check_java(directory, version, problems)
     for prefix, spec in NATIVE_JARS.items():

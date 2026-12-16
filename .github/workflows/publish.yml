@@ -47,8 +47,8 @@ jobs:
           TAG: ${{ steps.vars.outputs.tag }}
         run: |
           mkdir -p build/libs
-          gh release download "$TAG" --dir build/libs --pattern '*.jar' --pattern '*.aar'
-          python3 .github/scripts/verify_release_jars.py build/libs "$RELEASE_VERSION"
+          gh release download "$TAG" --dir build/libs --pattern '*.jar' --pattern '*.aar' --pattern SHA256SUMS.txt
+          python3 .github/scripts/verify_release_jars.py build/libs "$RELEASE_VERSION" --checksums
 
       - name: Delete package version if it already exists
         env:

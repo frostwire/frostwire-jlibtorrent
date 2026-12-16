@@ -260,13 +260,10 @@ jobs:
       # Every jar present, each native library for the right architecture at the path
       # NativeLibraryLoader looks in, carrying this version, and 64-bit Android 16 KB aligned;
       # the AAR holding exactly the jars' classes and libraries.
-      - name: Verify the jars and the AAR
-        run: python3 .github/scripts/verify_release_jars.py dist ${{ needs.prepare.outputs.version }}
-
-      - name: Checksums
+      - name: Verify the jars, AAR and checksum manifest
         run: |
-          cd dist
-          sha256sum *.jar *.aar | tee SHA256SUMS.txt
+          (cd dist && sha256sum -- *.jar *.aar > SHA256SUMS.txt)
+          python3 .github/scripts/verify_release_jars.py dist ${{ needs.prepare.outputs.version }} --checksums
 
       - uses: actions/upload-artifact@v7
         with:

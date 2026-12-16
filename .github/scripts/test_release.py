@@ -31,3 +31,31 @@ class SwigStatusTest(unittest.TestCase):
                         env=dict(os.environ, HOME=home), capture_output=True, text=True)
                     self.assertNotEqual(result.returncode, 0)
                     self.assertIn(f'{home}/src/libtorrent', result.stderr)
+
+
+class ManifestTest(unittest.TestCase):
+    def test_manifest_must_cover_every_asset_exactly_once(self):
+        import hashlib
+        from pathlib import Path
+        import tempfile
+        from verify_release_jars import release_files, check_checksums
+
+        version = '2.1.3.4'
+        with tempfile.TemporaryDirectory() as dest:
+            manifest = Path(dest) / 'SHA256SUMS.txt'
+            lines = []
+            for name in sorted(release_files(version)):
+                data = name.encode()
+                (Path(dest) / name).write_bytes(data)
+                lines.append(f'{hashlib.sha256(data).hexdigest()}  {name}\n')
+            self.assertEqual(len(lines), 13)
+            manifest.write_text(''.join(lines))
+            check_checksums(dest, version)
+            for bad in (lines[1:], lines * 2, lines + ['unexpected\n'], lines[::-1] + ['0' * 64 + '  ../extra']):
+                manifest.write_text(''.join(bad))
+                with self.assertRaises(ValueError):
+                    check_checksums(dest, version)
+            manifest.write_text(''.join(lines))
+            (Path(dest) / name).write_bytes(b'changed')
+            with self.assertRaisesRegex(ValueError, 'checksum mismatch'):
+                check_checksums(dest, version)
