@@ -1,3 +1,34 @@
+2.1.3.5 (2026-12-20)
+ * libtorrent upgraded to d18bf4287 (RC_2_1 head), from a23acb7b5 (41 commits, still libtorrent 2.1.3; ChangeLog 2.1.4
+   not released). SWIG glue regenerated: no binding changes. The upstream fixes:
+ * security and hardening (ANT-2026 advisories):
+   - fix a memory leak in SSL torrents (ANT-2026-YYQSULIH) and strengthen loading their certificates (ANT-2026-6BDHC65F)
+   - fix an unsolicited SOCKS5 authentication (ANT-2026-F2PQ58NQ)
+   - strengthen the parsing of a peer's request queue size, reqq (ANT-2026-ZH1G2GWS)
+   - strengthen sanitize_symlinks (ANT-2026-3FW0B1Z5) and hold posix_storage's FILE* in an owning pointer
+     (ANT-2026-OJE9UA9W)
+   - fix DHT item initialization (ANT-2026-IR6JG97P)
+   - UDP trackers: fix a tracker aborted in its timeout handler (ANT-2026-FJT1MQ1T) and trackers after changing
+     proxy_tracker_connections or socks5_udp_send_local_ep (ANT-2026-G7PFFXRB)
+   - fix the peer list's interaction with web seeds (ANT-2026-ZDBWAYCW) and clear stale web seed restart data
+     (ANT-2026-B0RYF6II)
+   - don't save merkle tree nodes below the piece layer in resume data (ANT-2026-2O6AT6WA)
+   - fix a typo in the piece picker's num_want_left (ANT-2026-2GBSIP75), an SSDP edge case (ANT-2026-H368RONY) and
+     printf format strings (ANT-2026-MEB454FN); faster peer lookups in the peer list (ANT-2026-58YHSDHB)
+   - UPnP: ignore devices whose control URL holds un-encoded control characters, and IPv4-mapped IPv6 device hosts
+     that resolve to the local host
+   - validate web seed and tracker URLs from magnet links and resume data
+ * I2P: peer destinations are looked up when connecting, not when they are learned (arvidn/libtorrent#9386), and
+   .b32.i2p peers from trackers are compact endpoints with deferred lookups too. A peer exchange message full of
+   I2P destinations no longer queues thousands of SAM name lookups at once
+ * BitTorrent v2 and hybrid torrents: fix hybrid torrents failing with "v1 and v2 hashes do not describe the same
+   data" when a piece failed twice, a hash request loop with peers that reject hash requests, verified pieces reported
+   as passed again by merkle_tree::add_hashes, the file index in handle_inconsistent_hashes, and loading a truncated
+   piece layer from resume data
+ * fix a data race adding a session plugin while another thread pops alerts, the re-entrancy of
+   peer_list::apply_ip_filter/apply_port_filter, update_peer_port, file_storage::map_block with size 0, and error
+   checking in write_torrent_file; trackers failing in a batch trigger one re-announce, not one each
+
 2.1.3.4 (2026-12-16)
  * Android and Windows: OpenSSL is built with thread support again. It was configured with no-threads, so its locks did
    nothing and all threads shared its error queue, while libtorrent's network and disk threads and WebTorrent's DTLS

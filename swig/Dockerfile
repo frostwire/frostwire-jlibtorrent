@@ -42,7 +42,7 @@ RUN apt install -y gcc-aarch64-linux-gnu g++-aarch64-linux-gnu libc6-dev-arm64-c
 # For testing and debugging
 RUN apt install -y emacs-nox
 
-ENV LIBTORRENT_REVISION="a23acb7b5c71692b05170d26453c994084c14dfc"
+ENV LIBTORRENT_REVISION="d18bf428793cfb202058aa04ea8654a906d6163b"
 ENV LIBTORRENT_BRANCH="RC_2_1"
 ENV SWIG_VERSION="4.5.1"
 # sha256 of swig-${SWIG_VERSION}.tar.gz (the SourceForge release, mirrored on dl.frostwire.com)

@@ -30,7 +30,7 @@ import java.util.List;
  * // LibTorrent version: 2.1.2
  * // LibTorrent version num: 20102
  * // LibTorrent revision: a23acb7b5c71692b05170d26453c994084c14dfc
- * // JLibTorrent version: 2.1.3.4
+ * // JLibTorrent version: 2.1.3.5
  * // Boost version: 1_78_0
  * // OpenSSL version: OpenSSL 4.1.1 1 Dec 2026
  * </pre>
