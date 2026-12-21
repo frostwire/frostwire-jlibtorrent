@@ -147,5 +147,15 @@ class FinalTest(unittest.TestCase):
             self.assertEqual(["preflight", "final"], ran, "finished phases are skipped on a rerun")
 
 
+    def test_a_phase_run_alone_on_a_fresh_checkout_has_its_state_folder(self):
+        # 2.1.3.5 was released before this script; its blog phase was the first to run.
+        with tempfile.TemporaryDirectory() as tmp:
+            r = release.Release("2.1.3.6", root=Path(tmp), blog_url="https://blog.frostwire.com/x")
+            with mock.patch.object(release, "fetch", return_value=""):
+                r.execute("blog")
+            self.assertEqual("https://blog.frostwire.com/x\n", (r.state / "blog-url.txt").read_text())
+            self.assertTrue(r.done("blog"))
+
+
 if __name__ == "__main__":
     unittest.main()

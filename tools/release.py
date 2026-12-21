@@ -334,6 +334,7 @@ class Release:
 
     def execute(self, only=None):
         """Run the phases not done yet in order (or only one), stopping at the first problem."""
+        self.state.mkdir(parents=True, exist_ok=True)
         for phase in PHASES:
             if only and phase != only:
                 continue
