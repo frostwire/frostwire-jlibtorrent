@@ -7,5 +7,5 @@ bump version number in:
 write the announcement before releasing:
  - RELEASE-x.y.z.w-blog-post.md at the repository root, title on the first line as "# ...", committed
 
-then release with tools/release.py x.y.z.w --go: it refuses to start without the post and does not
+then release with make release GO=1: it refuses to start without the post and does not
 finish until the post is on blog.frostwire.com

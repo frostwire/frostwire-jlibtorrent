@@ -2,11 +2,13 @@
 
 ## release.py: a release from version bump to blog post
 
-`tools/release.py <version>` shows the plan and runs the preflight checks; `--go` runs the phases
+Run it through make: `make release` shows the plan and runs the preflight checks for
+build.gradle's version (`VERSION=` for another); `make release GO=1` runs the phases
 (preflight, build, verify, publish, blog, tweet, final), asking before each public step and
 skipping the ones finished earlier (state in `.release/<version>/`). Preflight refuses a release
 without a committed `RELEASE-<version>-blog-post.md`, and `final` refuses to call it done until the
-post is on blog.frostwire.com. See "Building a release with GitHub Actions" in the README.
+post is on blog.frostwire.com. `make release-blog` runs only the blog step, which also puts the post
+on the GitHub release. See "Building a release with GitHub Actions" in the README.
 
 ## lt_docs.py: libtorrent's documentation in jlibtorrent's Javadoc
 

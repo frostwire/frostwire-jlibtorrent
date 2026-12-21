@@ -2,9 +2,12 @@
 """
 Release jlibtorrent end to end: build, verify, publish, Maven, blog post, tweet.
 
-    tools/release.py 2.1.3.6            # the plan and the preflight checks; changes nothing
-    tools/release.py 2.1.3.6 --go       # run every phase not done yet, asking before each public step
-    tools/release.py 2.1.3.6 --go --phase blog --blog-url URL   # record a post made by hand
+    make release                  # the plan and the preflight checks; changes nothing
+    make release GO=1             # run every phase not done yet, asking before each public step
+    make release-blog             # only the blog phase
+    make release GO=1 PHASE=blog BLOG_URL=URL   # record a post made by hand
+
+The Makefile passes build.gradle's version (VERSION= for another) to this script.
 
 A release is not done until its post is on blog.frostwire.com. The post is written before the
 release starts: preflight refuses to go on without a committed RELEASE-<version>-blog-post.md

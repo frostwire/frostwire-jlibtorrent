@@ -406,11 +406,12 @@ Building a release with GitHub Actions
 **The short way:** write the release's blog post as `RELEASE-<version>-blog-post.md` (title on the first line as `# ...`), commit it with the version bump, and run
 
 ```bash
-tools/release.py 2.1.3.5          # the plan and the preflight checks; changes nothing
-tools/release.py 2.1.3.5 --go     # build, verify, publish, Maven, blog post, tweet text
+make release          # the plan and the preflight checks for build.gradle's version; changes nothing
+make release GO=1     # build, verify, publish, Maven, blog post, tweet text
+make release-status   # which steps are done
 ```
 
-[`tools/release.py`](tools/release.py) runs the steps below in order, asks before each public one, and picks up where it stopped when run again (state in `.release/<version>/`). It refuses to start without the blog post and does not report the release done until the post is on blog.frostwire.com. The tweet text it writes is posted by hand. The rest of this section is what it does, step by step.
+Every build, test and release step, in CI and on a laptop, goes through the `Makefile` (`make` lists the targets), as in the other FrostWire projects. `make release` runs [`tools/release.py`](tools/release.py), which runs the steps below in order, asks before each public one, and picks up where it stopped when run again (state in `.release/<version>/`). It refuses to start without the blog post and does not report the release done until the post is on blog.frostwire.com. The tweet text it writes is posted by hand. The rest of this section is what it does, step by step.
 
 The **Build release** workflow ([`.github/workflows/build-release.yml`](.github/workflows/build-release.yml)) builds all 12 jars and the Android AAR on GitHub's runners and attaches them to a GitHub release. You don't need the Macs or the EC2 builder. It's free for this public repository.
 
@@ -442,7 +443,7 @@ What it does:
 - It checks that the tag's version matches `build.gradle`.
 - It builds the Docker image once per `swig/Dockerfile` revision and stores it in GHCR (`ghcr.io/frostwire/jlibtorrent-build:<hash of the Dockerfile>`). Later runs pull it. The first run after a Dockerfile change spends roughly an extra hour building OpenSSL for six targets and downloading the NDK.
 - It builds the Java jars, the seven Docker targets and the two macOS architectures in parallel. Expect one to two hours. The macOS jobs cache `~/src` (Boost, OpenSSL, libtorrent, SWIG), so their later runs are faster.
-- It runs [`.github/scripts/verify_release_jars.py`](.github/scripts/verify_release_jars.py) on the result. The script checks that all 12 jars and the AAR are present. For every native jar it checks that it holds exactly one library, at the path `NativeLibraryLoader` loads from, for the right CPU and with the release version, pinned libtorrent commit, OpenSSL version and linked thread backend (Windows or pthreads). It also checks the Java JNI version. It also checks that 64-bit Android libraries have 16 KB aligned segments, and that the AAR (packed by [`.github/scripts/build_android_aar.py`](.github/scripts/build_android_aar.py)) holds exactly the Java jar and the Android jars' libraries. You can run it locally too: `python3 .github/scripts/verify_release_jars.py build/libs 2.1.3.5`. For a downloaded release include `SHA256SUMS.txt` and append `--checksums` to verify every artifact before publication. Only a draft targeting the same commit can have its assets replaced.
+- It runs [`.github/scripts/verify_release_jars.py`](.github/scripts/verify_release_jars.py) on the result. The script checks that all 12 jars and the AAR are present. For every native jar it checks that it holds exactly one library, at the path `NativeLibraryLoader` loads from, for the right CPU and with the release version, pinned libtorrent commit, OpenSSL version and linked thread backend (Windows or pthreads). It also checks the Java JNI version. It also checks that 64-bit Android libraries have 16 KB aligned segments, and that the AAR (packed by [`.github/scripts/build_android_aar.py`](.github/scripts/build_android_aar.py)) holds exactly the Java jar and the Android jars' libraries. You can run it locally too: `make verify-release DIST=build/libs` (the directory must include `SHA256SUMS.txt`; `make checksums DIST=build/libs` writes it) verifies every artifact before publication. Only a draft targeting the same commit can have its assets replaced.
 - It writes `SHA256SUMS.txt`, saves everything as the run artifact `jlibtorrent-<version>`, and uploads the jars and checksums to the release. If the release doesn't exist yet, it creates it as a **draft** on the commit it built. Rerunning replaces the assets (`--clobber`).
 
 Leave the release tag empty for a trial build: you get the run artifacts and no release is touched.
@@ -460,7 +461,7 @@ If one platform fails, its error is in that job's log. The other platforms still
 
 ### 4. Announce
 
-A release is not done until it is announced. `tools/release.py` posts `RELEASE-<version>-blog-post.md` on blog.frostwire.com (categories jlibtorrent and releases, the jlibtorrent featured image) with the WordPress.com token from `$FW_WORDPRESS_TOKEN` or the Keychain item `frostwire-cli-wordpress`, and writes the tweet for @frostwire to `.release/<version>/tweet.txt`. A post published by hand is recorded with `tools/release.py <version> --go --phase blog --blog-url <url>`.
+A release is not done until it is announced. `tools/release.py` posts `RELEASE-<version>-blog-post.md` on blog.frostwire.com (categories jlibtorrent and releases, the jlibtorrent featured image) with the WordPress.com token from `$FW_WORDPRESS_TOKEN` or the Keychain item `frostwire-cli-wordpress`, and writes the tweet for @frostwire to `.release/<version>/tweet.txt`. The blog step also makes the GitHub release's notes a link to the post followed by its text. A post published by hand is recorded with `make release GO=1 PHASE=blog BLOG_URL=<url>`; `make release-blog` runs only the blog step.
 
 The local builds in **Building** above (macOS scripts, and Docker on any x86_64 Linux machine) still work and produce the same jars; use them when you need a build GitHub can't run, such as a debug build. The AWS EC2 builder was retired after 2.0.15.1, the first release built entirely by this workflow.
 
