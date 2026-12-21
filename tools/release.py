@@ -127,6 +127,11 @@ def parse_post(text, version):
     return title, body
 
 
+def release_notes(title, body, url):
+    """The GitHub release's notes: a link to the blog post, then the post's text."""
+    return f"**Blog post:** [{title}]({url})\n\n{body.strip()}\n"
+
+
 def slug(version):
     """The post's slug, jlibtorrent-2-1-3-5."""
     return "jlibtorrent-" + version.replace(".", "-")
@@ -262,31 +267,40 @@ class Release:
         raise ReleaseError(f"{MAVEN_METADATA} does not list {self.version} as the release; rerun publish.yml")
 
     def blog(self):
-        """Post RELEASE-<version>-blog-post.md on blog.frostwire.com and record its URL."""
+        """Post RELEASE-<version>-blog-post.md on blog.frostwire.com, record its URL and put it on the release."""
         url_file = self.state / "blog-url.txt"
-        if self.blog_url:
-            fetch(self.blog_url)
-            url_file.write_text(self.blog_url + "\n")
-            return
         title, body = parse_post(post_path(self.version, self.root).read_text(), self.version)
-        html = markdown_html(body)
-        (self.state / "blog-post.html").write_text(html)
-        try:
-            post = wordpress("posts/slug:" + slug(self.version))
-        except urllib.error.HTTPError as error:
-            require(error.code == 404, f"WordPress answered {error.code}; check the post by hand")
-            self.confirm(f"Publish the blog post {title!r} on blog.frostwire.com "
-                         f"(HTML in {self.state / 'blog-post.html'}).")
-            post = wordpress("posts/new", dict(title=title, content=html, slug=slug(self.version),
-                                               status="publish", categories=CATEGORIES,
-                                               featured_image=FEATURED_MEDIA))
-        url = https(post["URL"])
-        require(post["status"] == "publish" and url.startswith("https://blog.frostwire.com/"),
-                f"Check the post by hand: {post.get('URL')}")
-        print(run(str(x_share_tool()), "post", str(post["ID"]), "--apply"))
-        fetch(url)
+        if self.blog_url:
+            url = self.blog_url
+        else:
+            html = markdown_html(body)
+            (self.state / "blog-post.html").write_text(html)
+            try:
+                post = wordpress("posts/slug:" + slug(self.version))
+            except urllib.error.HTTPError as error:
+                require(error.code == 404, f"WordPress answered {error.code}; check the post by hand")
+                self.confirm(f"Publish the blog post {title!r} on blog.frostwire.com "
+                             f"(HTML in {self.state / 'blog-post.html'}).")
+                post = wordpress("posts/new", dict(title=title, content=html, slug=slug(self.version),
+                                                   status="publish", categories=CATEGORIES,
+                                                   featured_image=FEATURED_MEDIA))
+            url = https(post["URL"])
+            require(post["status"] == "publish" and url.startswith("https://blog.frostwire.com/"),
+                    f"Check the post by hand: {post.get('URL')}")
+            print(run(str(x_share_tool()), "post", str(post["ID"]), "--apply"))
+        page_loads(url)
         url_file.write_text(url + "\n")
+        self.link_release(title, body, url)
         print(url)
+
+    def link_release(self, title, body, url):
+        """Make the GitHub release's notes the post, unless they already link it."""
+        current = run("gh", "release", "view", self.tag, "--repo", REPO, "--json", "body", "--jq", ".body")
+        if url in current:
+            return
+        notes = self.state / "release-notes.md"
+        notes.write_text(release_notes(title, body, url))
+        run("gh", "release", "edit", self.tag, "--repo", REPO, "--notes-file", str(notes))
 
     def tweet(self):
         """Write tweet.txt; posting it is the maintainer's step."""
@@ -392,6 +406,16 @@ def fetch(url):
             return response.read().decode("utf-8", "replace")
     except urllib.error.URLError as error:
         raise ReleaseError(f"{url} does not load: {error}") from None
+
+
+def page_loads(url):
+    """Raise ReleaseError unless url answers 200. With curl: WordPress.com answers 403 to Python's
+    own HTTP client, whatever its headers, and 200 to curl."""
+    try:
+        run("curl", "--fail", "--silent", "--show-error", "--location", "--max-time", "60",
+            "--output", os.devnull, url)
+    except subprocess.CalledProcessError as error:
+        raise ReleaseError(f"{url} does not load: {(error.stderr or '').strip()}") from None
 
 
 def main(argv=None):

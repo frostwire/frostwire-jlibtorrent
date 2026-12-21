@@ -151,10 +151,64 @@ class FinalTest(unittest.TestCase):
         # 2.1.3.5 was released before this script; its blog phase was the first to run.
         with tempfile.TemporaryDirectory() as tmp:
             r = release.Release("2.1.3.6", root=Path(tmp), blog_url="https://blog.frostwire.com/x")
-            with mock.patch.object(release, "fetch", return_value=""):
+            (Path(tmp) / "RELEASE-2.1.3.6-blog-post.md").write_text(
+                "# jlibtorrent 2.1.3.6 is out\n\nOne.\n\nTwo.\n\nThree.\n")
+            with mock.patch.object(release, "page_loads"), \
+                    mock.patch.object(release, "run", return_value="https://blog.frostwire.com/x"):
                 r.execute("blog")
             self.assertEqual("https://blog.frostwire.com/x\n", (r.state / "blog-url.txt").read_text())
             self.assertTrue(r.done("blog"))
+
+
+class PageTest(unittest.TestCase):
+    def test_a_blog_page_is_checked_with_curl(self):
+        # WordPress.com answers 403 to Python's own HTTP client, whatever its headers, and 200 to
+        # curl: the 2.1.3.5 post was up while the script said it did not load.
+        with mock.patch.object(release, "run", return_value="") as run:
+            release.page_loads("https://blog.frostwire.com/x")
+        self.assertEqual("curl", run.call_args.args[0])
+        self.assertIn("https://blog.frostwire.com/x", run.call_args.args)
+        self.assertIn("--fail", run.call_args.args)
+
+    def test_a_page_that_does_not_load_stops_the_release(self):
+        error = subprocess.CalledProcessError(22, ["curl"], stderr="The requested URL returned error: 404")
+        with mock.patch.object(release, "run", side_effect=error):
+            with self.assertRaises(release.ReleaseError) as raised:
+                release.page_loads("https://blog.frostwire.com/x")
+        self.assertIn("404", str(raised.exception))
+
+
+class ReleaseNotesTest(unittest.TestCase):
+    def test_the_notes_lead_with_the_post_and_carry_its_text(self):
+        notes = release.release_notes("jlibtorrent 2.1.3.6 is out", "First.\n\nSecond.", "https://blog.frostwire.com/x/")
+        self.assertTrue(notes.startswith("**Blog post:** [jlibtorrent 2.1.3.6 is out](https://blog.frostwire.com/x/)"))
+        self.assertTrue(notes.endswith("First.\n\nSecond.\n"))
+
+    def test_the_blog_phase_puts_the_post_on_the_github_release(self):
+        # 2.1.3.5's release said "Release notes to come" after its post was up.
+        with tempfile.TemporaryDirectory() as tmp:
+            r = release.Release("2.1.3.6", root=Path(tmp), blog_url="https://blog.frostwire.com/x/")
+            (Path(tmp) / "RELEASE-2.1.3.6-blog-post.md").write_text(
+                "# jlibtorrent 2.1.3.6 is out\n\nOne.\n\nTwo.\n\nThree.\n")
+            calls = []
+
+            def run(*args, **_):
+                calls.append(args)
+                return "Release notes to come" if args[:3] == ("gh", "release", "view") else ""
+
+            with mock.patch.object(release, "page_loads"), mock.patch.object(release, "run", side_effect=run):
+                r.execute("blog")
+            edit = [c for c in calls if c[:3] == ("gh", "release", "edit")]
+            self.assertEqual(1, len(edit), calls)
+            notes = Path(edit[0][edit[0].index("--notes-file") + 1]).read_text()
+            self.assertIn("https://blog.frostwire.com/x/", notes)
+            self.assertIn("Three.", notes)
+            # Notes that already link the post are left alone.
+            calls.clear()
+            with mock.patch.object(release, "page_loads"), \
+                    mock.patch.object(release, "run", return_value="see https://blog.frostwire.com/x/") as again:
+                r.execute("blog")
+                self.assertFalse([c for c in again.call_args_list if c.args[:3] == ("gh", "release", "edit")])
 
 
 if __name__ == "__main__":
