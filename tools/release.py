@@ -33,6 +33,7 @@ import json
 import os
 import re
 import shutil
+import ssl
 import subprocess
 import sys
 import time
@@ -345,6 +346,14 @@ def markdown_html(markdown):
                           check=True, capture_output=True).stdout
 
 
+def tls_context():
+    """A TLS context that verifies certificates, also on a python.org Python without its own CAs."""
+    context = ssl.create_default_context()
+    if not context.get_ca_certs() and not os.getenv("SSL_CERT_FILE") and Path("/etc/ssl/cert.pem").exists():
+        context.load_verify_locations("/etc/ssl/cert.pem")
+    return context
+
+
 def wordpress_token():
     """The WordPress.com token, from the environment or the macOS Keychain."""
     token = os.getenv("FW_WORDPRESS_TOKEN")
@@ -361,14 +370,14 @@ def wordpress(path, fields=None):
     """Call the WordPress.com REST API for blog.frostwire.com."""
     data = urllib.parse.urlencode(fields).encode() if fields else None
     request = urllib.request.Request(SITE + path, data, {"Authorization": "Bearer " + wordpress_token()})
-    with urllib.request.urlopen(request, timeout=60) as response:
+    with urllib.request.urlopen(request, timeout=60, context=tls_context()) as response:
         return json.load(response)
 
 
 def fetch(url):
     """GET url and return its text; raise ReleaseError when it does not answer 200."""
     try:
-        with urllib.request.urlopen(url, timeout=60) as response:
+        with urllib.request.urlopen(url, timeout=60, context=tls_context()) as response:
             return response.read().decode("utf-8", "replace")
     except urllib.error.URLError as error:
         raise ReleaseError(f"{url} does not load: {error}") from None
