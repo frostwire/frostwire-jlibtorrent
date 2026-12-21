@@ -403,6 +403,15 @@ For detailed prerequisites and troubleshooting, see [BUILD_MANUAL.md](BUILD_MANU
 Building a release with GitHub Actions
 ================================
 
+**The short way:** write the release's blog post as `RELEASE-<version>-blog-post.md` (title on the first line as `# ...`), commit it with the version bump, and run
+
+```bash
+tools/release.py 2.1.3.5          # the plan and the preflight checks; changes nothing
+tools/release.py 2.1.3.5 --go     # build, verify, publish, Maven, blog post, tweet text
+```
+
+[`tools/release.py`](tools/release.py) runs the steps below in order, asks before each public one, and picks up where it stopped when run again (state in `.release/<version>/`). It refuses to start without the blog post and does not report the release done until the post is on blog.frostwire.com. The tweet text it writes is posted by hand. The rest of this section is what it does, step by step.
+
 The **Build release** workflow ([`.github/workflows/build-release.yml`](.github/workflows/build-release.yml)) builds all 12 jars and the Android AAR on GitHub's runners and attaches them to a GitHub release. You don't need the Macs or the EC2 builder. It's free for this public repository.
 
 | Jars | Runner |
@@ -416,8 +425,9 @@ The **Build release** workflow ([`.github/workflows/build-release.yml`](.github/
 
 1. Set the new version as the fallback in `build.gradle`, for example `?: '2.1.3.5'`. The native libraries embed this version (`run-swig.sh` reads it), and the Java side refuses a native library of another version. That's why the workflow refuses a release tag that doesn't match `build.gradle`.
 2. Regenerate the SWIG sources if the bindings or the version changed (`cd swig && ./run-swig.sh`).
-3. Add the release notes at the top of `changelog.txt`.
-4. Commit and push to master.
+3. Add the release notes at the top of `changelog.txt`, dated the release day: `2.1.3.5 (2026-12-20)`.
+4. Write the blog post as `RELEASE-<version>-blog-post.md` (see `RELEASE-2.1.3.5-blog-post.md`): what changed for the people who use the library, the upgrade-together warning, install snippet, links.
+5. Commit and push to master.
 
 ### 2. Run the workflow
 
@@ -447,6 +457,10 @@ If one platform fails, its error is in that job's log. The other platforms still
    gh workflow run publish.yml --repo frostwire/frostwire-jlibtorrent --ref master -f release_tag=release/2.1.3.5
    ```
 3. The Maven repository at `https://dl.frostwire.com/maven` is updated by the last job of the same workflow, `deploy-maven`. It connects to virginia1 with the restricted key `VIRGINIA1_DEPLOY_KEY` (it can only run `deploy X.Y.Z.W` or `rollback`; the forced command is `jlibtorrent-maven-deploy-receiver` in frostwire-tools), which runs [`deploy_jlibtorrent_maven_release.sh`](deploy_jlibtorrent_maven_release.sh). The www.frostwire.com/downloads page follows the metadata this writes, so the script cannot half-deploy: it downloads the `.pom` and `.sha1` files of the version from GitHub Packages into a staging directory (any HTTP error stops it), validates them, checks that every binary, the sources jar and the javadoc jar exist as release assets, takes a snapshot of the repository (`~/maven-backups` on virginia1, newest 20 kept), swaps the version directories in with renames and rewrites each `maven-metadata.xml` atomically. A failure before the snapshot changes nothing. The job then requests every `.pom`, `.jar`, the Android `.aar` and `.module` and both `maven-metadata.xml` files from `dl.frostwire.com`; if any is missing it restores the snapshot (`rollback`) and fails. Last it checks that the downloads page links the new jar. A green **Publish Java Package** run therefore means the repository and the website serve the release. To redo only this job, run the workflow again with the release tag (step 2). By hand, on virginia1: `deploy_jlibtorrent_maven_release 2.1.3.5`, and to undo a deploy: `deploy_jlibtorrent_maven_release --rollback`.
+
+### 4. Announce
+
+A release is not done until it is announced. `tools/release.py` posts `RELEASE-<version>-blog-post.md` on blog.frostwire.com (categories jlibtorrent and releases, the jlibtorrent featured image) with the WordPress.com token from `$FW_WORDPRESS_TOKEN` or the Keychain item `frostwire-cli-wordpress`, and writes the tweet for @frostwire to `.release/<version>/tweet.txt`. A post published by hand is recorded with `tools/release.py <version> --go --phase blog --blog-url <url>`.
 
 The local builds in **Building** above (macOS scripts, and Docker on any x86_64 Linux machine) still work and produce the same jars; use them when you need a build GitHub can't run, such as a debug build. The AWS EC2 builder was retired after 2.0.15.1, the first release built entirely by this workflow.
 

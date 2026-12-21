@@ -33,3 +33,4 @@ local.properties
 /fuzz/oom-*
 /fuzz/slow-unit-*
 __pycache__/
+/.release/

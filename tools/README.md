@@ -1,5 +1,13 @@
 # tools
 
+## release.py: a release from version bump to blog post
+
+`tools/release.py <version>` shows the plan and runs the preflight checks; `--go` runs the phases
+(preflight, build, verify, publish, blog, tweet, final), asking before each public step and
+skipping the ones finished earlier (state in `.release/<version>/`). Preflight refuses a release
+without a committed `RELEASE-<version>-blog-post.md`, and `final` refuses to call it done until the
+post is on blog.frostwire.com. See "Building a release with GitHub Actions" in the README.
+
 ## lt_docs.py: libtorrent's documentation in jlibtorrent's Javadoc
 
 jlibtorrent borrows as much documentation as possible from libtorrent. libtorrent documents
