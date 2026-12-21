@@ -18,7 +18,8 @@ Phases, in order (state in .release/<version>/, one file per finished phase):
     verify     downloads the draft's assets and runs verify_release_jars.py --checksums
     publish    publishes the draft (asks), waits for publish.yml (GitHub Packages and
                dl.frostwire.com/maven) and checks maven-metadata.xml serves the version
-    blog       posts the RELEASE file on blog.frostwire.com (asks) and records its URL
+    blog       posts the RELEASE file on blog.frostwire.com (asks), adds its "Post to X" buttons
+               (frostwire-tools bin/blog-x-share) and records its URL
     tweet      writes tweet.txt (at most 280 characters) for @frostwire; posting it stays a
                human step, after checking the X account in the browser
     final      refuses to report the release done without the post's URL
@@ -214,6 +215,7 @@ class Release:
         run("gh", "auth", "status")
         if not self.blog_url:
             require(shutil.which("pandoc"), "Install pandoc (brew install pandoc) for the blog phase")
+            x_share_tool()
             require(wordpress("")["ID"] == SITE_ID, "Check the WordPress token's site")
 
     def release_info(self):
@@ -281,6 +283,7 @@ class Release:
         url = https(post["URL"])
         require(post["status"] == "publish" and url.startswith("https://blog.frostwire.com/"),
                 f"Check the post by hand: {post.get('URL')}")
+        print(run(str(x_share_tool()), "post", str(post["ID"]), "--apply"))
         fetch(url)
         url_file.write_text(url + "\n")
         print(url)
@@ -338,6 +341,13 @@ class Release:
                 print(f"== {phase}", flush=True)
                 getattr(self, phase)()
                 self.mark(phase)
+
+
+def x_share_tool():
+    """frostwire-tools' blog-x-share, which adds the "Post to X" buttons every blog post carries."""
+    tool = Path(os.getenv("FROSTWIRE_TOOLS_DIR", Path.home() / "workspace/frostwire-tools")) / "bin/blog-x-share"
+    require(tool.is_file(), f"Missing {tool}: clone frostwire-tools or set FROSTWIRE_TOOLS_DIR")
+    return tool
 
 
 def markdown_html(markdown):
