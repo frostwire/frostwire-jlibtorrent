@@ -42,7 +42,7 @@ jobs:
       - uses: actions/checkout@v7
 
       - name: Test release checks before starting native builds
-        run: python3 -B -m unittest discover -s .github/scripts
+        run: make scripts-test
 
       # The native libraries embed build.gradle's version (run-swig.sh reads it) and the Java side
       # refuses a native library of another version, so a tag that disagrees would ship jars that
@@ -106,7 +106,7 @@ jobs:
       - name: Build the Java, sources and javadoc jars
         env:
           RELEASE_VERSION: ${{ needs.prepare.outputs.version }}
-        run: ./gradlew --no-daemon jar sourcesJar javadocJar
+        run: make jars
       - uses: actions/upload-artifact@v7
         with:
           name: jars-java
@@ -264,15 +264,13 @@ jobs:
 
       # The Android library (AAR), packed from the Android jars and the Java jar.
       - name: Build the Android AAR
-        run: python3 -I .github/scripts/build_android_aar.py dist ${{ needs.prepare.outputs.version }}
+        run: make android-aar VERSION=${{ needs.prepare.outputs.version }}
 
       # Every jar present, each native library for the right architecture at the path
       # NativeLibraryLoader looks in, carrying this version, and 64-bit Android 16 KB aligned;
       # the AAR holding exactly the jars' classes and libraries.
       - name: Verify the jars, AAR and checksum manifest
-        run: |
-          (cd dist && sha256sum -- *.jar *.aar > SHA256SUMS.txt)
-          python3 .github/scripts/verify_release_jars.py dist ${{ needs.prepare.outputs.version }} --checksums
+        run: make checksums verify-release VERSION=${{ needs.prepare.outputs.version }}
 
       - uses: actions/upload-artifact@v7
         with:
@@ -284,4 +282,4 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAG: ${{ inputs.release_tag }}
-        run: bash .github/scripts/attach_draft.sh
+        run: make attach-draft

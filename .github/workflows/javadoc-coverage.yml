@@ -5,9 +5,9 @@ name: Javadoc coverage
 on:
   push:
     branches: [master]
-    paths: ['.github/workflows/javadoc-coverage.yml', 'src/main/java/**', 'gradle/doc-coverage.gradle', 'doc-coverage-baseline.txt', 'build.gradle']
+    paths: ['.github/workflows/javadoc-coverage.yml', 'Makefile', 'src/main/java/**', 'gradle/doc-coverage.gradle', 'doc-coverage-baseline.txt', 'build.gradle']
   pull_request:
-    paths: ['.github/workflows/javadoc-coverage.yml', 'src/main/java/**', 'gradle/doc-coverage.gradle', 'doc-coverage-baseline.txt', 'build.gradle']
+    paths: ['.github/workflows/javadoc-coverage.yml', 'Makefile', 'src/main/java/**', 'gradle/doc-coverage.gradle', 'doc-coverage-baseline.txt', 'build.gradle']
   workflow_dispatch:
 
 jobs:
@@ -21,4 +21,4 @@ jobs:
           java-version: '21'
           distribution: 'temurin'
           cache: 'gradle'
-      - run: ./gradlew --no-daemon javadocCoverage
+      - run: make javadoc-coverage
