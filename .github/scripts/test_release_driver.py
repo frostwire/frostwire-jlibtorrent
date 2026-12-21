@@ -211,5 +211,60 @@ class ReleaseNotesTest(unittest.TestCase):
                 self.assertFalse([c for c in again.call_args_list if c.args[:3] == ("gh", "release", "edit")])
 
 
+class FeaturedImageTest(unittest.TestCase):
+    TITLE = "jlibtorrent 2.1.3.6 brings libtorrent's fixes & repairs hybrid torrents for everyone who seeds"
+
+    def test_the_card_shows_this_version_and_the_rest_of_the_title(self):
+        # The 2.1.3.5 post went out with the 2.1.3.3 card: one image for every release.
+        svg = release.card_svg("2.1.3.6", self.TITLE)
+        self.assertIn(">2.1.3.6<", svg)
+        self.assertNotIn("2.1.3.3", svg)
+        self.assertIn("libtorrent&#x27;s fixes &amp; repairs", svg)
+        self.assertEqual(svg, release.card_svg("2.1.3.6", self.TITLE), "the same release draws the same card")
+
+    def test_the_subtitle_wraps_into_two_lines_at_most(self):
+        lines = release.card_lines(self.TITLE, "2.1.3.6")
+        self.assertTrue(lines[0].startswith("Brings libtorrent's"))
+        self.assertLessEqual(len(lines), 2)
+        self.assertTrue(all(len(line) <= release.CARD_LINE for line in lines))
+
+    def post(self, featured):
+        return {"ID": 77, "URL": "https://blog.frostwire.com/2026/12/30/jlibtorrent-2-1-3-6/", "status": "publish",
+                "featured_image": featured}
+
+    def blog(self, featured):
+        with tempfile.TemporaryDirectory() as tmp:
+            r = release.Release("2.1.3.6", root=Path(tmp))
+            (Path(tmp) / "RELEASE-2.1.3.6-blog-post.md").write_text(f"# {self.TITLE}\n\nOne.\n\nTwo.\n\nThree.\n")
+            calls = []
+
+            def wordpress(path, fields=None):
+                calls.append((path, fields))
+                return self.post(featured)
+
+            def run(*args, **_):
+                if args[0] == "rsvg-convert":
+                    Path(args[args.index("-o") + 1]).write_bytes(b"png")
+                return "https://blog.frostwire.com/2026/12/30/jlibtorrent-2-1-3-6/"
+
+            with mock.patch.object(release, "wordpress", side_effect=wordpress), \
+                    mock.patch.object(release, "run", side_effect=run), \
+                    mock.patch.object(release, "markdown_html", return_value="<p>x</p>"), \
+                    mock.patch.object(release, "x_share_tool", return_value=Path("x")), \
+                    mock.patch.object(release, "page_loads"), \
+                    mock.patch.object(release, "upload_media", return_value={"ID": 901}) as upload:
+                r.execute("blog")
+            return calls, upload
+
+    def test_a_post_without_its_card_gets_one(self):
+        calls, upload = self.blog("https://frostwire.wordpress.com/wp-content/uploads/2026/12/jlibtorrent-featured.png")
+        self.assertEqual("jlibtorrent-2-1-3-6-featured.png", upload.call_args.args[0].name)
+        self.assertIn(("posts/77", {"featured_image": 901}), calls)
+
+    def test_a_post_with_its_card_keeps_it(self):
+        _, upload = self.blog("https://frostwire.wordpress.com/wp-content/uploads/2026/12/jlibtorrent-2-1-3-6-featured.png")
+        upload.assert_not_called()
+
+
 if __name__ == "__main__":
     unittest.main()

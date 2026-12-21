@@ -29,9 +29,14 @@ Phases, in order (state in .release/<version>/, one file per finished phase):
 
 The WordPress token comes from $FW_WORDPRESS_TOKEN or the macOS Keychain item
 frostwire-cli-wordpress (the one the FrostWire CLI release uses). Python 3.9+, stdlib only;
-the blog phase also needs pandoc to turn the Markdown post into HTML.
+the blog phase also needs pandoc to turn the Markdown post into HTML and rsvg-convert (librsvg)
+to draw the post's featured image, a card with the version (make release-card shows it).
 """
 import argparse
+import html
+import random
+import textwrap
+import uuid
 import datetime
 import json
 import os
@@ -50,7 +55,9 @@ ROOT = Path(__file__).resolve().parents[1]
 REPO = "frostwire/frostwire-jlibtorrent"
 SITE = "https://public-api.wordpress.com/rest/v1.1/sites/2359367/"
 SITE_ID = 2359367
-FEATURED_MEDIA = 5427  # jlibtorrent-featured.png on blog.frostwire.com
+# The featured image: a card with the version, drawn for each release (see card_svg).
+CARD_WIDTH, CARD_HEIGHT = 1200, 630
+CARD_LINE = 48  # characters per subtitle line
 CATEGORIES = "jlibtorrent,releases"
 MAVEN_METADATA = "https://dl.frostwire.com/maven/com/frostwire/jlibtorrent/maven-metadata.xml"
 PHASES = ("preflight", "build", "verify", "publish", "blog", "tweet", "final")
@@ -133,6 +140,57 @@ def parse_post(text, version):
 def release_notes(title, body, url):
     """The GitHub release's notes: a link to the blog post, then the post's text."""
     return f"**Blog post:** [{title}]({url})\n\n{body.strip()}\n"
+
+
+def card_lines(title, version):
+    """The card's subtitle: the post's title after the version, at most two lines."""
+    rest = title.split(version, 1)[-1].strip(" :-")
+    rest = rest[:1].upper() + rest[1:]
+    lines = textwrap.wrap(rest, CARD_LINE)
+    if len(lines) > 2:
+        lines = [lines[0], textwrap.shorten(" ".join(lines[1:]), CARD_LINE, placeholder="...")]
+    return lines
+
+
+def card_svg(version, title):
+    """The post's featured image as SVG, 1200x630: "FROSTWIRE", "jlibtorrent", the version and the
+    rest of the title on the left, a peer network around a hub on the right. The network is drawn
+    from the version, so a release always gets the same card."""
+    rng = random.Random(version)
+    hub = (900, 315)
+    nodes = []
+    while len(nodes) < 46:
+        x, y = rng.uniform(640, 1170), rng.uniform(50, 600)
+        if (x - hub[0]) ** 2 + (y - hub[1]) ** 2 > 60 ** 2:
+            nodes.append((round(x), round(y), round(rng.uniform(4, 8), 1)))
+    lines = [(hub, node) for node in rng.sample(nodes, 18)]
+    for a in nodes:
+        near = sorted(nodes, key=lambda b: (a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2)[1:3]
+        lines += [(a, b) for b in near]
+    edges = "".join(f'<line x1="{a[0]}" y1="{a[1]}" x2="{b[0]}" y2="{b[1]}"/>' for a, b in lines)
+    dots = "".join(f'<circle cx="{x}" cy="{y}" r="{r}"/>' for x, y, r in nodes)
+    subtitle = "".join(f'<text x="100" y="{442 + 42 * i}" class="sub">{html.escape(line)}</text>'
+                       for i, line in enumerate(card_lines(title, version)))
+    bar = 450 + 42 * (len(card_lines(title, version)) - 1)
+    font = "Helvetica Neue, Helvetica, Arial, sans-serif"
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" width="{CARD_WIDTH}" height="{CARD_HEIGHT}" viewBox="0 0 {CARD_WIDTH} {CARD_HEIGHT}">
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0a1a3a"/><stop offset="1" stop-color="#0d2f5c"/></linearGradient>
+<radialGradient id="glow" cx="{hub[0]}" cy="{hub[1]}" r="330" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#2f7fd0" stop-opacity="0.55"/><stop offset="1" stop-color="#2f7fd0" stop-opacity="0"/></radialGradient>
+<style>.sub{{font:400 34px {font};fill:#e8f1fb}}</style>
+</defs>
+<rect width="{CARD_WIDTH}" height="{CARD_HEIGHT}" fill="url(#bg)"/>
+<rect width="{CARD_WIDTH}" height="{CARD_HEIGHT}" fill="url(#glow)"/>
+<g stroke="#9fd3ff" stroke-opacity="0.35" stroke-width="1.2">{edges}</g>
+<g fill="#a8dcff">{dots}</g>
+<circle cx="{hub[0]}" cy="{hub[1]}" r="28" fill="#ffffff"/><circle cx="{hub[0]}" cy="{hub[1]}" r="18" fill="#1e88e5"/>
+<rect x="70" y="120" width="6" height="{bar - 120}" fill="#4fc3f7"/>
+<text x="100" y="168" style="font:600 28px {font};letter-spacing:5px;fill:#4fc3f7">FROSTWIRE</text>
+<text x="96" y="282" style="font:700 104px {font};fill:#ffffff">jlibtorrent</text>
+<text x="96" y="386" style="font:700 100px {font};fill:#4fc3f7">{html.escape(version)}</text>
+{subtitle}
+</svg>
+"""
 
 
 def slug(version):
@@ -223,6 +281,7 @@ class Release:
         run("gh", "auth", "status")
         if not self.blog_url:
             require(shutil.which("pandoc"), "Install pandoc (brew install pandoc) for the blog phase")
+            require(shutil.which("rsvg-convert"), "Install librsvg (brew install librsvg) for the post's card")
             x_share_tool()
             require(wordpress("")["ID"] == SITE_ID, "Check the WordPress token's site")
 
@@ -285,16 +344,31 @@ class Release:
                 self.confirm(f"Publish the blog post {title!r} on blog.frostwire.com "
                              f"(HTML in {self.state / 'blog-post.html'}).")
                 post = wordpress("posts/new", dict(title=title, content=html, slug=slug(self.version),
-                                                   status="publish", categories=CATEGORIES,
-                                                   featured_image=FEATURED_MEDIA))
+                                                   status="publish", categories=CATEGORIES))
             url = https(post["URL"])
             require(post["status"] == "publish" and url.startswith("https://blog.frostwire.com/"),
                     f"Check the post by hand: {post.get('URL')}")
+            self.feature(post, title)
             print(run(str(x_share_tool()), "post", str(post["ID"]), "--apply"))
         page_loads(url)
         url_file.write_text(url + "\n")
         self.link_release(title, body, url)
         print(url)
+
+    def feature(self, post, title):
+        """Give the post this release's card as its featured image, unless it has it."""
+        name = f"{slug(self.version)}-featured"
+        if name in (post.get("featured_image") or ""):
+            return
+        svg, png = self.state / f"{name}.svg", self.state / f"{name}.png"
+        self.card(svg, png, title)
+        media = upload_media(png)
+        wordpress(f"posts/{post['ID']}", {"featured_image": media["ID"]})
+
+    def card(self, svg, png, title):
+        """Draw the release's card as SVG and PNG."""
+        svg.write_text(card_svg(self.version, title))
+        run("rsvg-convert", "-w", str(CARD_WIDTH), "-h", str(CARD_HEIGHT), "-o", str(png), str(svg))
 
     def link_release(self, title, body, url):
         """Make the GitHub release's notes the post, unless they already link it."""
@@ -402,6 +476,20 @@ def wordpress(path, fields=None):
         return json.load(response)
 
 
+def upload_media(path):
+    """Upload a file to blog.frostwire.com's media library; the new item's fields."""
+    boundary = uuid.uuid4().hex
+    body = (f"--{boundary}\r\nContent-Disposition: form-data; name=\"media[]\"; filename=\"{path.name}\"\r\n"
+            f"Content-Type: image/png\r\n\r\n").encode() + path.read_bytes() + f"\r\n--{boundary}--\r\n".encode()
+    request = urllib.request.Request(SITE + "media/new", body, {
+        "Authorization": "Bearer " + wordpress_token(),
+        "Content-Type": f"multipart/form-data; boundary={boundary}"})
+    with urllib.request.urlopen(request, timeout=120, context=tls_context()) as response:
+        media = json.load(response).get("media") or []
+    require(media, f"WordPress did not take {path.name}")
+    return media[0]
+
+
 def fetch(url):
     """GET url and return its text; raise ReleaseError when it does not answer 200."""
     try:
@@ -428,8 +516,16 @@ def main(argv=None):
     parser.add_argument("--phase", choices=PHASES, help="run only this phase (again)")
     parser.add_argument("--yes", action="store_true", help="do not ask before public steps")
     parser.add_argument("--blog-url", help="record a post already published by hand instead of posting")
+    parser.add_argument("--card", action="store_true", help="only draw the post's featured image, to look at it")
     args = parser.parse_args(argv)
     release = Release(args.version, yes=args.yes, blog_url=args.blog_url)
+    if args.card:
+        title, _ = parse_post(post_path(args.version, release.root).read_text(), args.version)
+        release.state.mkdir(parents=True, exist_ok=True)
+        name = f"{slug(args.version)}-featured"
+        release.card(release.state / f"{name}.svg", release.state / f"{name}.png", title)
+        print(release.state / f"{name}.png")
+        return
     release.plan()
     if not args.go:
         release.preflight()

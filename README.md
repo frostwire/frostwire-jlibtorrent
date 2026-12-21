@@ -461,7 +461,7 @@ If one platform fails, its error is in that job's log. The other platforms still
 
 ### 4. Announce
 
-A release is not done until it is announced. `tools/release.py` posts `RELEASE-<version>-blog-post.md` on blog.frostwire.com (categories jlibtorrent and releases, the jlibtorrent featured image) with the WordPress.com token from `$FW_WORDPRESS_TOKEN` or the Keychain item `frostwire-cli-wordpress`, and writes the tweet for @frostwire to `.release/<version>/tweet.txt`. The blog step also makes the GitHub release's notes a link to the post followed by its text. A post published by hand is recorded with `make release GO=1 PHASE=blog BLOG_URL=<url>`; `make release-blog` runs only the blog step.
+A release is not done until it is announced. `tools/release.py` posts `RELEASE-<version>-blog-post.md` on blog.frostwire.com (categories jlibtorrent and releases) with a featured image drawn for the release: the version and the rest of the post's title on a card (`make release-card` draws it to look at first), with the WordPress.com token from `$FW_WORDPRESS_TOKEN` or the Keychain item `frostwire-cli-wordpress`, and writes the tweet for @frostwire to `.release/<version>/tweet.txt`. The blog step also makes the GitHub release's notes a link to the post followed by its text. A post published by hand is recorded with `make release GO=1 PHASE=blog BLOG_URL=<url>`; `make release-blog` runs only the blog step.
 
 The local builds in **Building** above (macOS scripts, and Docker on any x86_64 Linux machine) still work and produce the same jars; use them when you need a build GitHub can't run, such as a debug build. The AWS EC2 builder was retired after 2.0.15.1, the first release built entirely by this workflow.
 

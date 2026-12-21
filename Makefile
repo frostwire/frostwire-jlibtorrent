@@ -5,7 +5,7 @@
 # Gradle lines. The native libraries are built by the swig/build-*.sh scripts that
 # build-release.yml runs on each platform.
 .PHONY: help jars javadoc-coverage scripts-test gates android-aar checksums verify-release \
-	attach-draft maven-dry-run maven release release-status release-blog
+	attach-draft maven-dry-run maven release release-status release-blog release-card
 
 default: help
 
@@ -70,3 +70,6 @@ release-status: ## Which release phases are done for VERSION, then the preflight
 
 release-blog: ## Post VERSION's RELEASE-<version>-blog-post.md on blog.frostwire.com (asks first)
 	$(MAKE) release GO=1 PHASE=blog
+
+release-card: ## Draw VERSION's blog post card (featured image) into .release/VERSION/ to look at it
+	$(PYTHON) tools/release.py $(VERSION) --card
