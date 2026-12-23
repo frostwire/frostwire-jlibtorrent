@@ -19,8 +19,8 @@ namespace libtorrent {
             string_t,
             list_t,
             dictionary_t,
-            undefined_t,
-            preformatted_t
+            preformatted_t,
+            undefined_t
         };
 
         data_type type() const;

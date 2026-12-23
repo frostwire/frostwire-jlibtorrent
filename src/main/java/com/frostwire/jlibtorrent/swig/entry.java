@@ -183,8 +183,8 @@ public class entry {
     public final static entry.data_type string_t = new entry.data_type("string_t");
     public final static entry.data_type list_t = new entry.data_type("list_t");
     public final static entry.data_type dictionary_t = new entry.data_type("dictionary_t");
-    public final static entry.data_type undefined_t = new entry.data_type("undefined_t");
     public final static entry.data_type preformatted_t = new entry.data_type("preformatted_t");
+    public final static entry.data_type undefined_t = new entry.data_type("undefined_t");
 
     public final int swigValue() {
       return swigValue;
@@ -220,7 +220,7 @@ public class entry {
       swigNext = this.swigValue+1;
     }
 
-    private static data_type[] swigValues = { int_t, string_t, list_t, dictionary_t, undefined_t, preformatted_t };
+    private static data_type[] swigValues = { int_t, string_t, list_t, dictionary_t, preformatted_t, undefined_t };
     private static int swigNext = 0;
     private final int swigValue;
     private final String swigName;

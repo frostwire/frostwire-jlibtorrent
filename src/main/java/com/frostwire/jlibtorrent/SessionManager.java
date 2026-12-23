@@ -1381,14 +1381,9 @@ public class SessionManager {
         return result[0];
     }
 
-    /**
-     * libtorrent 2.1 declares {@code entry::undefined_t} after {@code preformatted_t}
-     * (native value 5), while the swig generated {@code entry.data_type} has them the
-     * other way around, so comparing with {@code data_type.undefined_t} never matches;
-     * the native value is what's reliable.
-     */
+    /** Tells libtorrent's "no value" entry, what a DHT get answers when nothing was found. */
     private static boolean isUninitialized(entry e) {
-        return e.type().swigValue() == 5;
+        return e.type() == entry.data_type.undefined_t;
     }
 
     /**
