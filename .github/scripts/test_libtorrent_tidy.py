@@ -50,6 +50,11 @@ class WarningsTest(unittest.TestCase):
                       tidy.warned(output, "/r"))
         self.assertIn(("include/libtorrent/a.hpp", 47, READ), tidy.warned(output, "/r"))
 
+    def test_a_warning_in_the_source_itself_counts(self):
+        """The compiler gives the source's path relative to the checkout."""
+        output = "src/a.cpp:291:47: warning: loses precision [-Wshorten-64-to-32]\n  291 | a: 1:2: warning: b\n"
+        self.assertEqual(tidy.warned(output, "/r"), {("src/a.cpp", 291, "loses precision [-Wshorten-64-to-32]")})
+
     def test_the_flags_are_those_for_clang(self):
         jamfile = """
 rule linking ( properties * )
@@ -96,7 +101,7 @@ class ChangedFilesTest(unittest.TestCase):
                 write(name, "2")
             git("add", ".")
             git("commit", "-qm", "change")
-            self.assertEqual(tidy.changed_files(repo, "base", "HEAD"), {"include/a.hpp", "src/new.cpp"})
+            self.assertEqual(tidy.changed_files(repo, "base", "HEAD"), {"include/a.hpp", "src/new.cpp", "test/test_a.cpp"})
 
 
 if __name__ == "__main__":

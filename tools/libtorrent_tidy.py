@@ -32,6 +32,7 @@ import subprocess
 import sys
 import tempfile
 
+WARNING = re.compile(r"^([^:\s][^:\n]*):(\d+):\d+: (?:warning|error): (.*)$", re.M)
 FINDING = re.compile(r"^(/[^:\n]+):(\d+):\d+: (?:warning|error): (.*)$", re.M)
 WARNING_FLAG = re.compile(r"<cxxflags>(-W\S+)")
 TARGETS = ("aarch64-linux-android35", "armv7a-linux-androideabi35")
@@ -49,8 +50,8 @@ def git(repo, *args):
 
 
 def changed_files(repo, base, rev):
-    """C++ files under src/ and include/ that differ between `base` and `rev`."""
-    names = git(repo, "diff", "--name-only", "--diff-filter=d", base, rev, "--", "src", "include").split()
+    """C++ files under src/, include/ and test/ that differ between `base` and `rev`."""
+    names = git(repo, "diff", "--name-only", "--diff-filter=d", base, rev, "--", "src", "include", "test").split()
     return {name for name in names if name.endswith((".cpp", ".hpp", ".h", ".c"))}
 
 
@@ -86,10 +87,11 @@ def warning_flags(jamfile):
 
 
 def warned(output, root):
-    """The compiler warnings in `output`, as {(file, line, message)}, wherever they are."""
+    """The compiler warnings in `output`, as {(file, line, message)}, wherever they are. The compiler
+    names the source as it was given, relative to `root`."""
     seen = set()
-    for path, line, message in FINDING.findall(output):
-        real = os.path.realpath(path)
+    for path, line, message in WARNING.findall(output):
+        real = os.path.realpath(os.path.join(root, path))
         seen.add((os.path.relpath(real, root) if real.startswith(root + os.sep) else path, int(line), message))
     return seen
 
@@ -136,8 +138,8 @@ class Tree:
         out = ["-std=c++20", "-Wno-unknown-warning-option", *self.tools.system]
         return out + [f"-D{it}" for it in DEFINES] + [f"-I{self.root}/{it}" for it in ours]
 
-    def sources_using(self, names, pool):
-        """Files in src/ that are among `names` or include one of them."""
+    def sources_using(self, names, pool, folder="src"):
+        """Files in `folder` that are among `names` or include one of them."""
         def uses(source):
             run = subprocess.run([self.tools.clang, "-MM", *self.flags(), source],
                                  cwd=self.root, capture_output=True, text=True)
@@ -147,7 +149,7 @@ class Tree:
                     for it in run.stdout.replace("\\\n", " ").split()[1:]}
             return source if read & names else None
         sources = sorted(os.path.relpath(it, self.root)
-                         for it in glob.glob(f"{self.root}/src/**/*.cpp", recursive=True))
+                         for it in glob.glob(f"{self.root}/{folder}/**/*.cpp", recursive=True))
         return [it for it in pool.map(uses, sources) if it]
 
     def tidy(self, sources, pool):
@@ -224,7 +226,7 @@ def main():
     print(misformatted + "clang-format: run it on the lines above" if misformatted else "clang-format: fine")
     names = changed_files(args.checkout, base, rev)
     if not names:
-        print("clang-tidy: no C++ file under src/ or include/ changed")
+        print("clang-tidy: no C++ file under src/, include/ or test/ changed")
         return 1 if misformatted else 0
     with tempfile.TemporaryDirectory(prefix="lt-tidy-") as folder, \
             concurrent.futures.ThreadPoolExecutor(args.jobs) as pool:
@@ -233,7 +235,10 @@ def main():
         print(f"{rev[:9]} against {base[:9]}: {len(names)} files changed, checking {len(sources)} sources", flush=True)
         theirs = None
         failed = bool(misformatted)
-        for name, run, read in (("clang-tidy", Tree.tidy, found), ("warnings", Tree.warnings, warned)):
+        # CI runs clang-tidy on src/ only, but compiles the tests too
+        tests = ours.sources_using(names, pool, "test")
+        for name, sources, run, read in (("clang-tidy", sources, Tree.tidy, found),
+                                         ("warnings", sources + tests, Tree.warnings, warned)):
             by_source = {it: read(text, ours.root) for it, text in run(ours, sources, pool).items()}
             after, before = set().union(*by_source.values()), set()
             if after:
