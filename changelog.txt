@@ -1,4 +1,5 @@
 2.1.3.6 (unreleased)
+ * add opt-in i2p_dht port exchange for bootstrapping an I2P DHT from peers on public torrents
  * fix entry.data_type: undefined_t and preformatted_t were swapped, so the type of an entry without a value read as
    preformatted_t (#355)
 

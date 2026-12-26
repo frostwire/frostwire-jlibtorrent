@@ -124,6 +124,53 @@ public class SessionManager {
     private final ReentrantLock syncMagnet;
 
     private volatile session session;
+    private final Object i2pLock = new Object();
+    private i2p_dht_ports i2pPorts;
+
+    /**
+     * Enables the {@code i2p_dht} peer extension with this node's query port,
+     * or disables it and discards pending contacts. Each session starts disabled.
+     * The reply port is the query port plus one. This does not start a DHT node.
+     * Only I2P connections with known, public torrent metadata participate.
+     * Existing peers can learn the port through an updated extension handshake.
+     * Disabling cannot retract messages already sent or buffered.
+     * Safe to call concurrently with polling.
+     *
+     * @param port query port from 1 through 65534, or zero to disable
+     * @throws IllegalArgumentException if the port is outside 0 through 65534
+     * @throws IllegalStateException if the session is stopped
+     */
+    public void setI2pDhtPort(int port) {
+        if (port < 0 || port >= 65535) {
+            throw new IllegalArgumentException("I2P DHT query port must be in 0..65534");
+        }
+        synchronized (i2pLock) {
+            if (i2pPorts == null) {
+                throw new IllegalStateException("Session is stopped");
+            }
+            i2pPorts.set_port(port);
+        }
+    }
+
+    /**
+     * Removes the oldest I2P DHT contact without waiting for a message.
+     * On success the peer's 32-byte destination hash is copied into the supplied
+     * array. Otherwise the array is unchanged. Each connection can contribute
+     * at most once. Reports may be dropped on contention or when the 128-entry
+     * queue is full. Concurrent callers consume distinct queue entries.
+     *
+     * @param destinationHash writable array of exactly 32 bytes
+     * @return the peer's query port, or zero if empty, disabled or stopped
+     * @throws IllegalArgumentException if the array is null or not 32 bytes long
+     */
+    public int pollI2pDhtPort(byte[] destinationHash) {
+        if (destinationHash == null || destinationHash.length != 32) {
+            throw new IllegalArgumentException("Expected a 32-byte I2P destination hash");
+        }
+        synchronized (i2pLock) {
+            return i2pPorts == null ? 0 : i2pPorts.poll(destinationHash);
+        }
+    }
 
     private final SessionStats stats;
     private long lastStatsRequestTime;
@@ -313,7 +360,12 @@ public class SessionManager {
                 sp.setString(fingerprintKey, peerFingerprint("FW"));
             }
 
-            session = new session(params.swig());
+            // Register before publishing the session. add_extension only covers future torrents.
+            session started = new session(params.swig());
+            synchronized (i2pLock) {
+                i2pPorts = new i2p_dht_ports(started);
+                session = started;
+            }
             alertsLoop();
 
             // block all connections to port < 1024, but
@@ -424,7 +476,12 @@ public class SessionManager {
             onBeforeStop();
 
             session s = session;
-            session = null; // stop alerts loop and session methods
+            synchronized (i2pLock) {
+                session = null; // stop alerts loop and session methods
+                i2pPorts.set_port(0);
+                i2pPorts.delete();
+                i2pPorts = null;
+            }
 
             // guarantee one more alert is post and detected
             s.post_session_stats();

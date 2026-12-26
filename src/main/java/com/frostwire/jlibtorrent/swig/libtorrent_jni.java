@@ -3611,6 +3611,10 @@ public class libtorrent_jni {
   public final static native long new_session__SWIG_2(long jarg1, session jarg1_);
   public final static native void delete_session(long jarg1);
   public final static native long session_abort(long jarg1, session jarg1_);
+  public final static native long new_i2p_dht_ports(long jarg1, session_handle jarg1_);
+  public final static native void i2p_dht_ports_set_port(long jarg1, i2p_dht_ports jarg1_, int jarg2);
+  public final static native int i2p_dht_ports_poll(long jarg1, i2p_dht_ports jarg1_, byte[] jarg2);
+  public final static native void delete_i2p_dht_ports(long jarg1);
   public final static native long new_create_file_entry__SWIG_0(byte[] jarg1, long jarg2, long jarg3, file_flags_t jarg3_, long jarg4, byte[] jarg5);
   public final static native long new_create_file_entry__SWIG_1(byte[] jarg1, long jarg2, long jarg3, file_flags_t jarg3_, long jarg4);
   public final static native long new_create_file_entry__SWIG_2(byte[] jarg1, long jarg2, long jarg3, file_flags_t jarg3_);

@@ -1008,6 +1008,7 @@ using file_index_t = libtorrent::file_index_t;
 using queue_position_t = libtorrent::queue_position_t;
 
 #include "libtorrent.hpp"
+#include "i2p_dht.hpp"
 
 
 
@@ -102812,6 +102813,135 @@ SWIGEXPORT jlong JNICALL Java_com_frostwire_jlibtorrent_swig_libtorrent_1jni_ses
   }
   *(libtorrent::session_proxy **)&jresult = new libtorrent::session_proxy(result); 
   return jresult;
+}
+
+
+SWIGEXPORT jlong JNICALL Java_com_frostwire_jlibtorrent_swig_libtorrent_1jni_new_1i2p_1dht_1ports(JNIEnv *jenv, jclass jcls, jlong jarg1, jobject jarg1_) {
+  jlong jresult = 0 ;
+  libtorrent::session_handle *arg1 = 0 ;
+  i2p_dht_ports *result = 0 ;
+  
+  (void)jenv;
+  (void)jcls;
+  (void)jarg1_;
+  arg1 = *(libtorrent::session_handle **)&jarg1;
+  if (!arg1) {
+    SWIG_JavaThrowException(jenv, SWIG_JavaNullPointerException, "libtorrent::session_handle & is null");
+    return 0;
+  } 
+  {
+    try {
+      result = (i2p_dht_ports *)new i2p_dht_ports(*arg1);
+    } catch (std::exception& e) {
+      SWIG_JavaThrowException(jenv, SWIG_JavaRuntimeException, jlibtorrent_jni_safe_message(e.what()).c_str());
+      return 0;
+    } catch (...) {
+      SWIG_JavaThrowException(jenv, SWIG_JavaRuntimeException, "Unknown exception type");
+      return 0;
+    }
+  }
+  *(i2p_dht_ports **)&jresult = result; 
+  return jresult;
+}
+
+
+SWIGEXPORT void JNICALL Java_com_frostwire_jlibtorrent_swig_libtorrent_1jni_i2p_1dht_1ports_1set_1port(JNIEnv *jenv, jclass jcls, jlong jarg1, jobject jarg1_, jint jarg2) {
+  i2p_dht_ports *arg1 = 0 ;
+  int arg2 ;
+  
+  (void)jenv;
+  (void)jcls;
+  (void)jarg1_;
+  arg1 = *(i2p_dht_ports **)&jarg1; 
+  arg2 = (int)jarg2; 
+  
+  if (!arg1) {
+    SWIG_JavaThrowException(jenv, SWIG_JavaIllegalStateException, "i2p_dht_ports used after delete()");
+    return ;
+  }
+  
+  {
+    try {
+      (arg1)->set_port(arg2);
+    } catch (std::exception& e) {
+      SWIG_JavaThrowException(jenv, SWIG_JavaRuntimeException, jlibtorrent_jni_safe_message(e.what()).c_str());
+      return ;
+    } catch (...) {
+      SWIG_JavaThrowException(jenv, SWIG_JavaRuntimeException, "Unknown exception type");
+      return ;
+    }
+  }
+}
+
+
+SWIGEXPORT jint JNICALL Java_com_frostwire_jlibtorrent_swig_libtorrent_1jni_i2p_1dht_1ports_1poll(JNIEnv *jenv, jclass jcls, jlong jarg1, jobject jarg1_, jbyteArray jarg2) {
+  jint jresult = 0 ;
+  i2p_dht_ports *arg1 = 0 ;
+  std::int8_t *arg2 = 0 ;
+  std::size_t arg3 ;
+  int result;
+  
+  (void)jenv;
+  (void)jcls;
+  (void)jarg1_;
+  arg1 = *(i2p_dht_ports **)&jarg1; 
+  
+  if (!jarg2) {
+    SWIG_JavaThrowException(jenv, SWIG_JavaNullPointerException, "null byte array");
+    return 0;
+  }
+  arg3 = static_cast<std::size_t>(jenv->GetArrayLength(jarg2));
+  arg2 = (std::int8_t *) jenv->GetByteArrayElements(jarg2, nullptr);
+  if (!arg2) return 0;
+  
+  
+  if (!arg1) {
+    SWIG_JavaThrowException(jenv, SWIG_JavaIllegalStateException, "i2p_dht_ports used after delete()");
+    return 0;
+  }
+  
+  {
+    try {
+      result = (int)(arg1)->poll(arg2,SWIG_STD_MOVE(*(&arg3)));
+    } catch (std::exception& e) {
+      SWIG_JavaThrowException(jenv, SWIG_JavaRuntimeException, jlibtorrent_jni_safe_message(e.what()).c_str());
+      return 0;
+    } catch (...) {
+      SWIG_JavaThrowException(jenv, SWIG_JavaRuntimeException, "Unknown exception type");
+      return 0;
+    }
+  }
+  jresult = (jint)result; 
+  
+  jenv->ReleaseByteArrayElements(jarg2, (jbyte*) arg2, 0);
+  
+  return jresult;
+}
+
+
+SWIGEXPORT void JNICALL Java_com_frostwire_jlibtorrent_swig_libtorrent_1jni_delete_1i2p_1dht_1ports(JNIEnv *jenv, jclass jcls, jlong jarg1) {
+  i2p_dht_ports *arg1 = 0 ;
+  
+  (void)jenv;
+  (void)jcls;
+  arg1 = *(i2p_dht_ports **)&jarg1; 
+  
+  if (!arg1) {
+    SWIG_JavaThrowException(jenv, SWIG_JavaIllegalStateException, "i2p_dht_ports used after delete()");
+    return ;
+  }
+  
+  {
+    try {
+      delete arg1;
+    } catch (std::exception& e) {
+      SWIG_JavaThrowException(jenv, SWIG_JavaRuntimeException, jlibtorrent_jni_safe_message(e.what()).c_str());
+      return ;
+    } catch (...) {
+      SWIG_JavaThrowException(jenv, SWIG_JavaRuntimeException, "Unknown exception type");
+      return ;
+    }
+  }
 }
 
 

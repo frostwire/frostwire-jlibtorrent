@@ -87,6 +87,7 @@ using file_index_t = libtorrent::file_index_t;
 using queue_position_t = libtorrent::queue_position_t;
 
 #include "libtorrent.hpp"
+#include "i2p_dht.hpp"
 
 %}
 %include "includes/libtorrent_typed_bitfield.i"
@@ -293,6 +294,13 @@ TYPE_INTEGRAL_CONVERSION_EX(peer_class_t, std::uint32_t, std::int32_t, int)
 %include "includes/libtorrent_session_params.i"
 %include "includes/libtorrent_session_handle.i"
 %include "includes/libtorrent_session.i"
+
+class i2p_dht_ports {
+public:
+    explicit i2p_dht_ports(libtorrent::session_handle& session);
+    void set_port(int port);
+    int poll(std::int8_t* JBYTES_OUT, std::size_t JLENGTH);
+};
 %include "includes/libtorrent_file_storage.i"
 %include "includes/libtorrent_create_torrent.i"
 %include "includes/libtorrent_session_stats.i"
