@@ -5,7 +5,7 @@
 # Gradle lines. The native libraries are built by the swig/build-*.sh scripts that
 # build-release.yml runs on each platform.
 .PHONY: help jars javadoc-coverage scripts-test gates android-aar checksums verify-release \
-	attach-draft maven-dry-run maven release release-status release-blog release-card
+	attach-draft maven-dry-run maven release release-status release-blog release-card libtorrent-tidy
 
 default: help
 
@@ -34,6 +34,14 @@ scripts-test: ## Tests of the release tooling (.github/scripts, tools/release.py
 	$(PYTHON) -B -m unittest discover -s .github/scripts
 
 gates: scripts-test javadoc-coverage ## What a commit must pass
+
+# A libtorrent checkout with its submodules, the commit to check and the branch it goes to.
+LT ?= libtorrent
+REV ?= HEAD
+BASE ?= origin/RC_2_1
+
+libtorrent-tidy: ## clang-tidy and clang-format on a libtorrent branch (LT=, REV=, BASE=) before it goes upstream
+	$(PYTHON) -B tools/libtorrent_tidy.py $(LT) --rev $(REV) --base $(BASE)
 
 # ----------------------------------------------------------------------------------------------------------------------
 # Release artifacts (build-release.yml and publish.yml run these)

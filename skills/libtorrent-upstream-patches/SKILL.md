@@ -151,17 +151,25 @@ cd build/test && ./test_fast_extension      # the whole file
 - Reuse an existing error code or setting when one fits; a new public enum value or setting is more for arvidn to review, so mention the alternative.
 - ChangeLog: only for a fix users would notice, one line at the **top** of the unreleased section, tab-indented, lower case, about 60 characters at most, naming the area and not the mechanism (see §0b). One line for a group of related fixes. A range check, a limit or a counter gets none.
 
-## 5. Format before the first push
+## 5. clang-tidy and clang-format, before every push
 
-CI's `pre-commit` job runs `git-clang-format-18 --binary clang-format-18 --diff HEAD^1`: clang-format **18** on the changed lines, and any difference fails the PR. The surrounding legacy style (one-line `if (x) return;`, leading-comma continuation lines) is rejected on new lines.
+**The clang-tidy gate must never fail on a patch of ours** (the maintainer, 2026-12-26, after #9476 failed it on its first push). Run this for every branch, after the last commit and before every push, the first one and each later one; it has to end with "0 new findings" and "clang-format: fine":
 
 ```sh
-python3 -m venv cfvenv && cfvenv/bin/pip install clang-format==18.1.8   # Homebrew's is a different version
-export PATH=$PWD/cfvenv/bin:$PATH
-git add -A <changed files>
-git clang-format --binary cfvenv/bin/clang-format --force origin/<base>
+cd ~/workspace/frostwire-jlibtorrent
+make libtorrent-tidy LT=<checkout> REV=<branch> BASE=origin/<base>
+```
+
+It checks commits, so commit first, and leaves the checkout alone. It uses clang-tidy and clang-format 18, CI's version, from Android NDK 27, on every source that the branch changes or that includes a changed header. It compiles for Android, so code behind other platforms is not seen: still read the clang-tidy job after pushing.
+
+CI (`b2 clang_tidy webtorrent=on`) runs over `src/` and its headers and treats every warning as an error. What trips new code most: parameter names that differ between declaration and definition (also in the anonymous parts of a header), a needless `.c_str()`, `const` on a by-value parameter in a declaration, functions defined in a header without `inline`, members initialised in the constructor instead of in the class, by-value-and-move, a type repeated next to a cast instead of `auto`, `return T(x)` instead of `return {x}`, a move constructor without `noexcept`.
+
+CI's `pre-commit` job runs clang-format **18** on the changed lines, tests included, and any difference fails the PR. The surrounding legacy style (one-line `if (x) return;`, leading-comma continuation lines) is rejected on new lines. To apply it:
+
+```sh
+NDK=$(ls -d ~/Library/Android/sdk/ndk/27.*/toolchains/llvm/prebuilt/*/bin | tail -1)
 git add <changed files>
-git clang-format --binary cfvenv/bin/clang-format --diff origin/<base>   # must say "did not modify any files"
+python3 $NDK/git-clang-format --binary $NDK/clang-format --force origin/<base>
 ```
 
 Rebuild and re-run the tests after formatting, then commit.
