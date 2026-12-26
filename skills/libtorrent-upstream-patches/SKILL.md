@@ -153,7 +153,7 @@ cd build/test && ./test_fast_extension      # the whole file
 
 ## 5. clang-tidy and clang-format, before every push
 
-**The clang-tidy gate must never fail on a patch of ours** (the maintainer, 2026-12-26, after #9476 failed it on its first push). Run this for every branch, after the last commit and before every push, the first one and each later one; it has to end with "0 new findings" and "clang-format: fine":
+**The clang-tidy gate must never fail on a patch of ours** (the maintainer, 2026-12-26, after #9476 failed it on its first push). Run this for every branch, after the last commit and before every push, the first one and each later one; it has to end with "0 new findings" twice (clang-tidy and warnings) and say "clang-format: fine":
 
 ```sh
 cd ~/workspace/frostwire-jlibtorrent
@@ -174,7 +174,7 @@ python3 $NDK/git-clang-format --binary $NDK/clang-format --force origin/<base>
 
 Rebuild and re-run the tests after formatting, then commit.
 
-**Compile with CI's warning flags too.** The clang jobs build with `-Weverything -Werror` (minus a list of `-Wno-...`; copy the flags from a CI log line). Compile each changed `.cpp` with them and `-fsyntax-only`, and look only at diagnostics on your own lines (a newer local clang reports extra warnings in untouched code). The one that bit us: a test helper outside the anonymous namespace is `-Wmissing-prototypes`. Adding a parameter to a `torrent` member also breaks `torrent_handle.cpp`, which calls members through `async_call` and explicit template instantiations: build the library, not just the file you changed.
+**CI's warning flags.** The clang jobs build with `-Weverything -Werror`, minus a list of `-Wno-...` in the Jamfile. `make libtorrent-tidy` compiles the affected sources in `src/` with them, for 64 and 32 bit, and has to end with "warnings: 0 new findings" too. Warnings in Boost's headers count: #9483 failed for including `boost/asio/read_until.hpp`. Put `libtorrent/aux_/disable_warnings_push.hpp` and `disable_warnings_pop.hpp` around Boost includes. It does not compile tests and simulations, so build those with `warnings-as-errors=on`; the one that bit us there is a test helper outside the anonymous namespace (`-Wmissing-prototypes`). Adding a parameter to a `torrent` member also breaks `torrent_handle.cpp`, which calls members through `async_call` and explicit template instantiations: build the library, not just the file you changed.
 
 ## 6. Commit, review, push, pull request
 

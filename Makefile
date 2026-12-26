@@ -40,7 +40,7 @@ LT ?= libtorrent
 REV ?= HEAD
 BASE ?= origin/RC_2_1
 
-libtorrent-tidy: ## clang-tidy and clang-format on a libtorrent branch (LT=, REV=, BASE=) before it goes upstream
+libtorrent-tidy: ## clang-tidy, clang-format and warnings on a libtorrent branch (LT=, REV=, BASE=) before it goes upstream
 	$(PYTHON) -B tools/libtorrent_tidy.py $(LT) --rev $(REV) --base $(BASE)
 
 # ----------------------------------------------------------------------------------------------------------------------

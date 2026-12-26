@@ -42,6 +42,38 @@ class FindingsTest(unittest.TestCase):
         self.assertEqual(tidy.covering({"e": set()}), [])
 
 
+class WarningsTest(unittest.TestCase):
+    def test_a_warning_in_a_boost_header_counts(self):
+        """#9483 failed CI for including one, with nothing wrong on its own lines."""
+        output = "/boost/asio/read_until.hpp:47:51: warning: use of old-style cast [-Wold-style-cast]\n" + OUTPUT
+        self.assertIn(("/boost/asio/read_until.hpp", 47, "use of old-style cast [-Wold-style-cast]"),
+                      tidy.warned(output, "/r"))
+        self.assertIn(("include/libtorrent/a.hpp", 47, READ), tidy.warned(output, "/r"))
+
+    def test_the_flags_are_those_for_clang(self):
+        jamfile = """
+rule linking ( properties * )
+{
+	result += <cxxflags>-Wno-linking ;
+}
+
+rule warnings ( properties * )
+{
+	if <toolset>clang in $(properties)
+	{
+		result += <cxxflags>-Weverything ;
+		result += <cxxflags>-Wno-c++98-compat-pedantic ;
+	}
+	if <toolset>gcc in $(properties)
+	{
+		result += <cxxflags>-Wvla ;
+	}
+}
+"""
+        self.assertEqual(tidy.warning_flags(jamfile), ["-Weverything", "-Wno-c++98-compat-pedantic"])
+        self.assertRaises(SystemExit, tidy.warning_flags, "rule other ( )")
+
+
 class ChangedFilesTest(unittest.TestCase):
     def test_only_sources_and_headers_that_still_exist(self):
         with tempfile.TemporaryDirectory() as repo:

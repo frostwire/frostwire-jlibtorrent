@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Run libtorrent's clang-tidy and clang-format gates on a branch before it is pushed upstream.
+Run libtorrent's clang-tidy, clang-format and compiler warning gates on a branch before it is pushed upstream.
 
     make libtorrent-tidy LT=~/src/libtorrent                       # HEAD against origin/RC_2_1
     make libtorrent-tidy LT=~/src/libtorrent BASE=origin/master REV=my-branch
@@ -13,6 +13,10 @@ base has too comes from that difference.
 
 It reads commits, not the working tree: commit first. The checkout is not touched; both revisions
 are checked out into a temporary folder, with the submodules of LT.
+
+CI also compiles with nearly every clang warning on and treats them as errors, in Boost's headers too: a
+template of theirs that only our code uses fails the build. So the same sources are compiled with the
+warning flags of the branch's Jamfile, for 64 and 32 bit.
 
 What it cannot see: code that Android leaves out. So look at the clang-tidy job of the pull request too.
 """
@@ -29,6 +33,8 @@ import sys
 import tempfile
 
 FINDING = re.compile(r"^(/[^:\n]+):(\d+):\d+: (?:warning|error): (.*)$", re.M)
+WARNING_FLAG = re.compile(r"<cxxflags>(-W\S+)")
+TARGETS = ("aarch64-linux-android35", "armv7a-linux-androideabi35")
 # What Jamfile sets for `b2 clang_tidy webtorrent=on`.
 DEFINES = ["TORRENT_USE_I2P=1", "TORRENT_USE_RTC=1", "TORRENT_USE_OPENSSL", "TORRENT_USE_LIBCRYPTO",
            "TORRENT_SSL_PEERS", "TORRENT_BUILDING_LIBRARY", "OPENSSL_NO_SSL2", "OPENSSL_NO_SSL3",
@@ -67,6 +73,24 @@ def found(output, root):
         path = os.path.relpath(os.path.realpath(path), root)
         if not path.startswith("..") and not path.startswith("deps/"):
             seen.add((path, int(line), message))
+    return seen
+
+
+def warning_flags(jamfile):
+    """The warnings that the text of libtorrent's Jamfile turns on and off for clang."""
+    rule = jamfile.partition("\nrule warnings ")[2].partition("\nrule ")[0]
+    flags = WARNING_FLAG.findall(rule.partition("<toolset>gcc")[0])
+    if "-Weverything" not in flags:
+        raise SystemExit("found no clang warnings in the Jamfile, has its `rule warnings` changed?")
+    return flags
+
+
+def warned(output, root):
+    """The compiler warnings in `output`, as {(file, line, message)}, wherever they are."""
+    seen = set()
+    for path, line, message in FINDING.findall(output):
+        real = os.path.realpath(path)
+        seen.add((os.path.relpath(real, root) if real.startswith(root + os.sep) else path, int(line), message))
     return seen
 
 
@@ -137,6 +161,27 @@ class Tree:
         return dict(zip(sources, pool.map(check, sources)))
 
 
+    def warnings(self, sources, pool):
+        """The compiler's output for each of `sources`, with libtorrent's warnings on."""
+        with open(os.path.join(self.root, "Jamfile"), encoding="utf-8") as jamfile:
+            wanted = warning_flags(jamfile.read())
+        # warnings in system headers are not shown, and Boost isn't one in CI
+        flags = ["-I" if it == "-isystem" else it for it in self.flags()]
+
+        def compile_for(job):
+            source, target = job
+            run = subprocess.run([self.tools.clang, *flags, "-target", target, *wanted, "-ferror-limit=0",
+                                  "-fsyntax-only", source], cwd=self.root, capture_output=True, text=True)
+            if run.returncode:
+                raise SystemExit(f"{source} does not compile for {target}:\n{run.stderr[-3000:]}")
+            return run.stderr
+        jobs = [(source, target) for source in sources for target in TARGETS]
+        out = dict.fromkeys(sources, "")
+        for (source, _), text in zip(jobs, pool.map(compile_for, jobs)):
+            out[source] += text
+        return out
+
+
 class Tools:
     """clang-tidy, clang and the system headers of an Android NDK. The NDK comes for macOS and Linux
     with everything of one clang version, and compiles libtorrent's Linux code, as CI does."""
@@ -186,18 +231,22 @@ def main():
         ours = Tree(args.checkout, rev, os.path.join(folder, "ours"), tools)
         sources = ours.sources_using(names, pool)
         print(f"{rev[:9]} against {base[:9]}: {len(names)} files changed, checking {len(sources)} sources", flush=True)
-        by_source = {it: found(text, ours.root) for it, text in ours.tidy(sources, pool).items()}
-        after, before = set().union(*by_source.values()), set()
-        if after:
-            theirs = Tree(args.checkout, base, os.path.join(folder, "base"), tools)
-            old = [it for it in covering(by_source) if os.path.exists(os.path.join(theirs.root, it))]
-            before = set().union(*(found(text, theirs.root) for text in theirs.tidy(old, pool).values()))
-    new = new_findings(count(before), count(after))
-    lines = {(path, message): line for path, line, message in sorted(after, reverse=True)}
-    for path, message in new:
-        print(f"{path}:{lines[path, message]}: {message}")
-    print(f"clang-tidy: {len(new)} new findings, {len(after) - len(new)} others")
-    return 1 if new or misformatted else 0
+        theirs = None
+        failed = bool(misformatted)
+        for name, run, read in (("clang-tidy", Tree.tidy, found), ("warnings", Tree.warnings, warned)):
+            by_source = {it: read(text, ours.root) for it, text in run(ours, sources, pool).items()}
+            after, before = set().union(*by_source.values()), set()
+            if after:
+                theirs = theirs or Tree(args.checkout, base, os.path.join(folder, "base"), tools)
+                old = [it for it in covering(by_source) if os.path.exists(os.path.join(theirs.root, it))]
+                before = set().union(*(read(text, theirs.root) for text in run(theirs, old, pool).values()))
+            new = new_findings(count(before), count(after))
+            lines = {(path, message): line for path, line, message in sorted(after, reverse=True)}
+            for path, message in new:
+                print(f"{path}:{lines[path, message]}: {message}")
+            print(f"{name}: {len(new)} new findings, {len(after) - len(new)} others", flush=True)
+            failed = failed or bool(new)
+    return 1 if failed else 0
 
 
 if __name__ == "__main__":
